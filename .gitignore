@@ -2,6 +2,7 @@
 venv/
 .venv/
 .delayed-venv/
+.autogluon-venv/
 env/
 .odds-classification-deps/
 
@@ -21,6 +22,7 @@ ModelStrategy/LogisticRegression/AutogluonModels/
 /Data/bootstrapped_paths/
 /Data/train_val_test/
 /Data/saved_models/glm_open_train.joblib
+/Data/saved_models/autogluon/
 /.fixed-open-deps/
 
 
@@ -34,3 +36,5 @@ __pycache__/
 /scraper_debug/
 
 /Data/bets/betting_results/backups/
+
+

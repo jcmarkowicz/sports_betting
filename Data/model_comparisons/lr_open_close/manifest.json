@@ -3,14 +3,14 @@
   "test_start": "2026-02-21 00:00:00",
   "alphas": {
     "train": {
-      "open": 6.985,
-      "close1": 6.985,
-      "close2": 6.985
+      "open": 3.66,
+      "close1": 4.5,
+      "close2": 4.5
     },
     "trainval": {
       "open": 3.66,
-      "close1": 3.66,
-      "close2": 3.66
+      "close1": 4.5,
+      "close2": 4.5
     }
   },
   "features": {
@@ -102,11 +102,11 @@
     "inference"
   ],
   "n_bins": 10,
-  "raw_rows": 8934,
-  "common_rows": 5040,
+  "raw_rows": 8960,
+  "common_rows": 5060,
   "cohort_sizes": {
     "train": 3994,
     "val": 671,
-    "test": 295
+    "test": 315
   }
 }

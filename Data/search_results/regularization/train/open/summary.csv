@@ -1,0 +1,2 @@
+model_type,cv_objective,cv_brier,weighted_cv_brier,unweighted_cv_brier,weighted_cv_accuracy,unweighted_cv_accuracy,weighted_cv_ece,unweighted_cv_ece,metric,direction,fold_half_life_days,alpha
+logit,0.11207691386202481,0.21749943956144863,0.21749943956144863,0.22081804570621,0.6550181804479198,0.6446682677837978,0.11207691386202481,0.1175133053162738,ece,minimize,730,19.479749241730428

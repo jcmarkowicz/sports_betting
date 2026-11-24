@@ -1,0 +1,1 @@
+autogluon.tabular[tabarena]>=1.6,<1.7

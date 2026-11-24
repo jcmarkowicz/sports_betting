@@ -1,0 +1,26 @@
+{
+  "z": null,
+  "N": 179,
+  "N_parlay": 189,
+  "mdd": 0.5535066535361125,
+  "mdd_parlay": 0.04431904015628546,
+  "moneyline_max_american": null,
+  "decay_rates": {
+    "k_down": 31.388227935410413,
+    "k_up": 7.546029997647892,
+    "k_parlay_down": 0.6163349686040991,
+    "k_parlay_up": 2.9752851034076198
+  },
+  "opening_params": {
+    "z": null,
+    "N": 136,
+    "N_parlay": 124,
+    "mdd": 0.5051559786192348,
+    "mdd_parlay": 0.21487706407236984,
+    "moneyline_max_american": null,
+    "decay_rates": null,
+    "opening_params": null,
+    "moneyline_min_american": -200.0
+  },
+  "moneyline_min_american": -225.0
+}

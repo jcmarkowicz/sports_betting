@@ -16,6 +16,7 @@ def plot_comparison_results(
     fit_mode, model_type, probability_model, split, odds_type, *,
     initial_bankroll=500, use_decay=None,
     show_conservative_edge_returns=False,
+    show_probability_diagnostics=None,
     predictions_root=None, output_dir=None, params_dir=None,
 ):
     """Plot a saved comparison and export moneylines/parlays; return both frames.
@@ -28,6 +29,8 @@ def plot_comparison_results(
     recent inference search use settings.data_dir / 'kelly_params/inference_market_models'.
     None preserves the original parameters. Custom parameter folders get a
     separate output subfolder when output_dir is omitted.
+    Probability diagnostics default off for validation; pass
+    show_probability_diagnostics=True to restore them. Other splits retain them.
     Diagnostic panels compare placed choices' actual win rate against no-vig
     Vegas probability and show rolling predicted/realized edge and calibration
     gap with event-bootstrap intervals over event dates,
@@ -93,10 +96,13 @@ def plot_comparison_results(
         moneylines, parlays, odds_type=odds_type)
     accuracy_fig.savefig(destination / f'{tag}_event_accuracy.png',
                          dpi=300, bbox_inches='tight')
-    calibration_fig, _ = plot_comparison_calibration(
-        moneylines, odds_type=odds_type, period_label={
-            "val": "Validation", "test": "Test", "train": "Training"}[split])
-    calibration_fig.savefig(destination / f'{tag}_calibration.png',
-                            dpi=300, bbox_inches='tight')
+    if show_probability_diagnostics is None:
+        show_probability_diagnostics = split != 'val'
+    if show_probability_diagnostics:
+        calibration_fig, _ = plot_comparison_calibration(
+            moneylines, odds_type=odds_type, period_label={
+                "val": "Validation", "test": "Test", "train": "Training"}[split])
+        calibration_fig.savefig(destination / f'{tag}_calibration.png',
+                                dpi=300, bbox_inches='tight')
     print(f'Saved moneylines, parlays, and plots: {destination.resolve()} / {tag}_*')
     return moneylines, parlays

@@ -54,8 +54,18 @@ jobs:
           MPLBACKEND: Agg
           EMAIL_PASSWORD: ${{ secrets.GMAIL_PASSWORD }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   
+          RESULTS_PUBLICATION_RECOVERY: ${{ runner.temp }}/results-publication-recovery.zip
         run: |
           python -m ufc_betting.Results.results_tracking
+
+      - name: Upload results publication recovery
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-publication-recovery
+          path: ${{ runner.temp }}/results-publication-recovery.zip
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload scraper diagnostics
         if: failure()

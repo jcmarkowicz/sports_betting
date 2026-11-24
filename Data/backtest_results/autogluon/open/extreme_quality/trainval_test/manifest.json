@@ -1,0 +1,22 @@
+{
+  "source_predictions": "C:\\Users\\jcmar\\my_files\\SportsBetting\\Data\\saved_models\\autogluon\\open\\extreme_quality\\trainval_test\\predictions.csv",
+  "source_params": "C:\\Users\\jcmar\\my_files\\SportsBetting\\Data\\kelly_params\\inference\\open_models",
+  "model_source": "autogluon",
+  "split": "test",
+  "markets": [
+    "open",
+    "close1",
+    "close2"
+  ],
+  "fit_mode": "trainval",
+  "source_run_complete": false,
+  "evaluation_rows": 278,
+  "uncertainty_adjustment": "disabled for market and embedded opening policies: no probability SE",
+  "original_z": {
+    "open": 0.12,
+    "close1": 0.71,
+    "close2": 0.58
+  },
+  "effective_z": null,
+  "prediction_policy": "frozen opening-model probabilities for all markets"
+}

@@ -18,6 +18,23 @@ from ufc_betting.Models.LogisticRegression.utils import save_results
 
 winner_col, date_col = 'winner', 'date'
 
+def load_search_alphas(search_dir=None):
+    """Load the exact market/fit-mode Logit alpha; never substitute old defaults."""
+    root = Path(search_dir) if search_dir is not None else settings.data_dir / 'search_results/regularization'
+    paths = {(mode, market): root/mode/market/'logit_best_params.json'
+             for mode in ('train', 'trainval') for market in ('open', 'close1', 'close2')}
+    missing = [str(path) for path in paths.values() if not path.is_file()]
+    if missing:
+        raise FileNotFoundError('Missing market regularization searches. Complete regularization_search.py first:\n' + '\n'.join(missing))
+    alphas = {mode: {} for mode in ('train', 'trainval')}
+    for (mode, market), path in paths.items():
+        value = json.loads(path.read_text(encoding='utf-8'))['alpha']
+        if isinstance(value, bool) or not np.isfinite(float(value)) or float(value) < 0:
+            raise ValueError(f'Invalid alpha in {path}')
+        alphas[mode][market] = float(value)
+    return alphas
+
+
 def score_predictions(frame, n_bins=10):
     """Binary red-win metrics; ECE uses fixed equal-width bins, including p=1."""
     from sklearn.metrics import accuracy_score, brier_score_loss, f1_score

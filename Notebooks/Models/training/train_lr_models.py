@@ -9,7 +9,7 @@ import json
 import numpy as np
 import pandas as pd
 from ufc_betting.config import config, settings
-from lr_workflow import run_comparison, score_predictions
+from lr_workflow import run_comparison, score_predictions, load_search_alphas
 
 INDEX = ['fit_mode', 'split', 'model', 'odds', 'probability_model']
 METRICS = ['accuracy', 'parlay_accuracy_pct', 'f1', 'brier',
@@ -128,10 +128,11 @@ def main():
     parser.add_argument('--test-data', type=Path, default=config.test_feats_file)
     parser.add_argument('--output-dir', type=Path, default=settings.data_dir / 'model_comparisons/lr_open_close')
     parser.add_argument('--reports-only', action='store_true')
+    parser.add_argument('--regularization-dir', type=Path, default=settings.data_dir / 'search_results/regularization')
     parser.add_argument('--alphas-json', type=Path, help='JSON mapping train/trainval to open/close1/close2 alpha values.')
     args = parser.parse_args()
     if not args.reports_only:
-        alphas = json.loads(args.alphas_json.read_text()) if args.alphas_json else None
+        alphas = json.loads(args.alphas_json.read_text()) if args.alphas_json else load_search_alphas(args.regularization_dir)
         run_comparison(pd.read_csv(args.history), pd.read_csv(args.test_data), args.output_dir, alphas=alphas)
     metrics = save_reports(args.output_dir)
     print(f'Saved {len(metrics)} metric rows and reports to {args.output_dir}')

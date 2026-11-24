@@ -223,45 +223,112 @@ def plot_search_results(results, *, show=True):
                 plt.show()
     return figures
 
+def run_model_searches(*, search_setup="opening_models", probability_model="inference",
+                      search_opening=True,
+                      n_trials=300, n_paths=None, seed=42,
+                      comparison_dir=None, paths_path=None, params_dir=None,
+                      score_kwargs=None):
+    """Search opening once, then the requested closing model family.
+
+    search_setup: market_models = market-matched models; opening_models =
+    opening model at all prices. probability_model selects the actual fit.
+    Outputs use <probability_model>/<open_models|market_models>.
+    The shared opening policy always lives in open_models/open.json.
+    """
+    if search_setup not in ('opening_models', 'market_models'):
+        raise ValueError('search_setup must be opening_models or market_models')
+    if probability_model not in ('inference', 'regularized'):
+        raise ValueError('probability_model must be inference or regularized')
+    root = Path(comparison_dir) if comparison_dir is not None else settings.data_dir / "model_comparisons/lr_open_close"
+    destination = Path(params_dir) if params_dir is not None else settings.data_dir / "kelly_params"
+    paths = Path(paths_path) if paths_path is not None else settings.data_dir / "bootstrapped_paths/sampled_fights_recorded_prices_val"
+    destination = destination / probability_model
+    opening_dir = destination / 'open_models'
+    opening_policy = opening_dir / "open.json"
+    common = dict(n_trials=n_trials, n_paths=n_paths, seed=seed,
+                  initial_bankroll=500, paths_path=paths,
+                  probability_model=probability_model, **(score_kwargs or {}))
+    artifacts = root / "train" / "open"
+    results = {}
+    if search_opening:
+        results['opening'] = run_search(
+            search_market="open", prediction_model_type="open",
+            prediction_artifacts_dir=artifacts,
+            predictions_path=artifacts / probability_model / "val_with_open.csv",
+            params_dir=opening_dir, opening_params_path=opening_policy, **common)
+    elif not opening_policy.is_file():
+        raise FileNotFoundError(f'Missing shared opening policy: {opening_policy}')
+    setups = {'market_models': ('market_models',),
+              'opening_models': ('open_models',)}
+    for setup in setups[search_setup]:
+        results[setup] = {}
+        for market in ("close1", "close2"):
+            model = market if setup == "market_models" else "open"
+            artifacts = root / "train" / model
+            results[setup][market] = run_search(
+                search_market=market, prediction_model_type=model,
+                prediction_artifacts_dir=artifacts,
+                predictions_path=artifacts / probability_model / f"val_with_{market}.csv",
+                params_dir=destination / setup,
+                opening_params_path=opening_policy, **common)
+    return results
+
+
+def run_full_search_sweep(*, n_trials=1000, n_paths=None, seed=42,
+                          comparison_dir=None, paths_path=None, params_dir=None,
+                          score_kwargs=None):
+    """Run ten searches: one opening and four closing per probability fit."""
+    root = Path(comparison_dir) if comparison_dir is not None else settings.data_dir / 'model_comparisons/lr_open_close'
+    paths = Path(paths_path) if paths_path is not None else settings.data_dir / 'bootstrapped_paths/sampled_fights_recorded_prices_val'
+    # Fail before any optimization if any sweep input is missing.
+    required = [paths]
+    for probability in ('regularized', 'inference'):
+        for model in ('open', 'close1', 'close2'):
+            artifacts = root/'train'/model
+            required.extend(artifacts/name for name in (
+                'model.pkl' if probability=='regularized' else 'model_se.pkl',
+                'scaler.pkl', 'encoder.pkl'))
+            for market in (('open', 'close1', 'close2') if model=='open' else (model,)):
+                required.append(artifacts/probability/f'val_with_{market}.csv')
+    missing = sorted({str(path) for path in required if not path.exists()})
+    if missing:
+        raise FileNotFoundError('Missing sweep inputs:\n'+'\n'.join(missing))
+    results = {}
+    for probability in ('regularized', 'inference'):
+        results[probability] = {}
+        for family in ('opening_models', 'market_models'):
+            results[probability][family] = run_model_searches(
+                probability_model=probability, search_setup=family,
+                search_opening=family=='opening_models',
+                n_trials=n_trials, n_paths=n_paths, seed=seed,
+                comparison_dir=root, paths_path=paths, params_dir=params_dir,
+                score_kwargs=score_kwargs)
+    return results
+
+
 if __name__ == "__main__":
-    # This must match output_path in src/ufc_betting/BettingStrategy/MonteCarlo/generate_paths.py.
-    # Select the DIRECTORY itself, not metadata.json, source.pkl, or a .npy file.
-    paths_path = settings.data_dir / "bootstrapped_paths" / "sampled_fights_recorded_prices_val"
+    from ufc_betting.config import settings
 
-    # Other saved runs work by changing only paths_path:
-    # paths_path = settings.data_dir / "bootstrapped_paths" / "intact_cards_recorded_prices_val"
-    # paths_path = settings.data_dir / "bootstrapped_paths" / "sampled_fights_sampled_prices_val"
-    # paths_path = settings.data_dir / "bootstrapped_paths" / "intact_cards_sampled_prices_val"
-    # Folder names are examples; use the exact name you saved. Price mode is detected.
+    root = settings.data_dir / "model_comparisons/lr_open_close"
+    paths = settings.data_dir / "bootstrapped_paths/sampled_fights_recorded_prices_val"
 
-    # Recorded prices: open first, then closing searches use its saved open.json.
-    markets = ("open", "close1", "close2")
-    # Sampled prices: use markets = ("close1", "close2") and an existing open.json.
-    risk_penalty = {"open": 0.15, "close1": 0.25, "close2": 0.25}
-    # Average log bankroll growth over all scheduled events, then across paths.
-    # risk_penalty is used only for mean_std and event_mean_std.
+    # Same objective settings for a comparable search.
     score_kwargs = {
         "score_type": "event_log_growth",
-        "drawdown_penalty": 0.05,  # 40% tail-average drawdown subtracts 0.0268.
-        "ulcer_penalty": 0.015,  # Starting weight: mean Ulcer Index of 20% subtracts 0.002.
-        "drawdown_tail_fraction": 0.4,  # Average the worst 40% of path drawdowns.
-        "wealth_floor": 0.001,  # Scoring floor: 0.1% of initial bankroll.
+        "drawdown_penalty": 0.01,
+        "ulcer_penalty": 0.02,
+        "drawdown_tail_fraction": 0.4,
+        "wealth_floor": 0.001,
     }
-    # Other objectives: "mean_std" (terminal returns), "log_growth", "event_mean_std".
-    results = {}
-    for market in markets:
-        results[market] = run_search(
-            search_market=market,
-            **score_kwargs,
-            paths_path=paths_path,
-            n_paths=None,                    # Select 100 saved paths; None uses all.
-            seed=42,                        # Same subset for every market.
-            n_trials=500,
-            risk_penalty=risk_penalty[market],
-            initial_bankroll=500,
-            prediction_model_type="open",  # Inference model for sampled prices.
-            predictions_path=settings.model_predictions_folder / f"val_logit_open_with_{market}.csv",
-            params_dir=settings.data_dir / "kelly_params",
-            opening_params_path=settings.data_dir / "kelly_params" / "open.json",
-        )
-    print("Search completed. Results saved to kelly_params/search_results/*.pkl")
+
+    # Extensive sweep: 2 probability fits x (1 shared opening + 4 closing searches).
+    # 1,000 trials per search = 10,000 trials total; all saved paths.
+    results = run_full_search_sweep(
+        n_trials=300,
+        n_paths=None,
+        seed=42,
+        comparison_dir=root,
+        paths_path=paths,
+        params_dir=settings.data_dir / "kelly_params",
+        score_kwargs=score_kwargs,
+    )

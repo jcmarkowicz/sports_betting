@@ -1,6 +1,8 @@
 
 import pandas as pd 
-from ufc_betting.DataPipeline.utils.github_utils import commit_if_changed, delete_and_commit
+from ufc_betting.DataPipeline.utils.github_utils import (
+    PublicationBatch, commit_if_changed, delete_and_commit,
+)
 from ufc_betting.DataPipeline.utils.bets_utils import generate_bets
 from ufc_betting.DataPipeline.dataset_workers.update_datasets import get_missing_stats
 
@@ -114,7 +116,7 @@ def delete_old_files(date_str):
 
 
 
-if __name__ == "__main__":
+def _generate_results():
     archive_results()
     bankroll_results = returns_by_date()
 
@@ -151,3 +153,13 @@ if __name__ == "__main__":
 
 
     generate_return_plots(ml_results, parlay_results, bankroll_results)
+
+
+def main():
+    with PublicationBatch() as publication:
+        _generate_results()
+        publication.publish()
+
+
+if __name__ == "__main__":
+    main()
