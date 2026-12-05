@@ -1,28 +1,14 @@
-blue_fighter,open_blue,close1_blue,close2_blue,red_fighter,open_red,close1_red,close2_red,og_blue_name,event_date,og_red_fighter
-Hecher Sosa,128,140,170,Abdul Hussein,-150,-215,-175,Hecher Sosa,2026-12-05,Abdul Hussein
-Sergei Pavlovich,-140,-205,-190,Alex Pereira,110,158,169,Sergei Pavlovich,2026-12-13,Alex Pereira
-Robert Bryczek,285,210,240,Anvarbek Daniyalbekov,-350,-300,-275,Robert Bryczek,2026-12-05,
-Robert Whittaker,-150,-150,-138,Bogdan Guskov,128,110,120,Robert Whittaker,2027-02-06,Bogdan Guskov
-Charles Johnson,232,163,185,Brandon Moreno,-280,-225,-205,Charles Johnson,2026-12-13,Brandon Moreno
-Jafel Filho,-150,-139,-130,Bruno Silva,128,110,118,Jafel Filho,2026-12-05,Bruno Silva
-Diego Lopes,145,118,126,Charles Oliveira,-190,-162,-140,Diego Lopes,2026-12-13,Charles Oliveira
-Chris Padilla,-150,-250,-225,Chase Hooper,128,163,201,Chris Padilla,2026-12-12,Chase Hooper
-Cody Haddon,-325,-335,-330,Chris Gutierrez,265,225,269,Cody Haddon,2026-12-12,Chris Gutierrez
-Chris Ewert,500,500,500,Damian Pinas,-1000,-1000,-1000,Chris Ewert,2026-12-13,Damian Pinas
-Sean Brady,116,120,132,Gabriel Bonfim,-135,-155,-150,Sean Brady,2027-01-23,Gabriel Bonfim
-Yaroslav Amosov,140,120,140,Ian Machado Garry,-175,-165,-150,Yaroslav Amosov,2026-12-05,Ian Machado Garry
-Roman Kopylov,228,130,150,Israel Adesanya,-275,-182,-163,Roman Kopylov,2026-12-05,Israel Adesanya
-Michelle Montague,-144,-140,-138,Jacqueline Cavalcanti,123,105,120,Michelle Montague,2026-12-13,Jacqueline Cavalcanti
-Ethyn Ewing,-300,-280,-275,Kyler Phillips,247,200,230,Ethyn Ewing,2026-12-13,Kyler Phillips
-Islam Dulatov,-265,-167,-150,Levan Chokheli,220,125,138,Islam Dulatov,2026-12-05,Levan Chokheli
-Gabriel Santos,157,100,110,Luke Riley,-185,-130,-118,Gabriel Santos,2026-12-05,Luke Riley
-Ion Cutelaba,164,138,169,Magomed Tuchalov,-194,-200,-172,Ion Cutelaba,2026-12-05,Magomed Tuchalov
-Akbar Abdullaev,-260,-335,-305,Mairon Santos,216,250,260,Akbar Abdullaev,2026-12-05,Mairon Santos
-Junyong Park,157,140,169,Marco Tulio,-185,-200,-175,JunYong Park,2026-12-05,Marco Tulio
-Elves Brener,185,110,121,Mateusz Rebecki,-220,-143,-132,Elves Brener,2026-12-05,Mateusz Rebecki
-Matthieu Duclos,-240,-130,-123,Modestino Rodrigues,201,100,110,Matthieu Letho-Duclos,2026-12-05,Modestino Rodrigues
-Mahammadali Osmanli,254,102,116,Pavel Andrusca,-310,-138,-127,Mahammadali Osmanli,2026-12-05,Pavel Andrusca
-Junior Tafa,265,275,284,Quentin Pasley,-325,-400,-350,Junior Tafa,2026-12-13,Quentin Pasley
-Benoit Saint-Denis,169,210,284,Quillan Salkilld,-200,-350,-280,Benoit Saint Denis,2027-02-06,
-Nilson Rojas,149,175,201,Roque Conceicao,-175,-250,-240,Nilson Rojas,2026-12-12,Roque Conceicao
-Ivan Gnizditskiy,-150,116,128,Uran Satybaldiev,128,-152,-143,Ivan Gnizditskiy,2026-12-05,
+red_fighter,blue_fighter,open_blue,close1_blue,close2_blue,open_red,close1_red,close2_red,og_blue_name,event_date,og_red_fighter
+Alex Pereira,Sergei Pavlovich,-140,-205,-195,110,158,169,Sergei Pavlovich,2026-12-13,Alex Pereira
+Bogdan Guskov,Robert Whittaker,-150,-150,-138,128,110,120,Robert Whittaker,2027-02-06,Bogdan Guskov
+Brandon Moreno,Charles Johnson,232,163,185,-280,-225,-220,Charles Johnson,2026-12-13,Brandon Moreno
+Charles Oliveira,Diego Lopes,145,118,126,-190,-162,-140,Diego Lopes,2026-12-13,Charles Oliveira
+Chase Hooper,Chris Padilla,-150,-250,-215,128,163,195,Chris Padilla,2026-12-12,Chase Hooper
+Chris Gutierrez,Cody Haddon,-325,-400,-333,265,225,300,Cody Haddon,2026-12-12,Chris Gutierrez
+Damian Pinas,Chris Ewert,500,500,650,-1000,-1000,-1000,Chris Ewert,2026-12-12,Damian Pinas
+Gabriel Bonfim,Sean Brady,116,120,132,-135,-155,-150,Sean Brady,2027-01-23,Gabriel Bonfim
+Jacqueline Cavalcanti,Michelle Montague,-144,-140,-138,123,105,120,Michelle Montague,2026-12-13,Jacqueline Cavalcanti
+Kyler Phillips,Ethyn Ewing,-300,-290,-275,247,200,230,Ethyn Ewing,2026-12-13,Kyler Phillips
+Quentin Pasley,Junior Tafa,265,275,284,-325,-400,-350,Junior Tafa,2026-12-13,Quentin Pasley
+Quillan Salkilld,Benoit Saint-Denis,169,210,284,-200,-350,-280,Benoit Saint Denis,2027-02-06,
+Roque Conceicao,Nilson Rojas,149,175,201,-175,-250,-240,Nilson Rojas,2026-12-12,Roque Conceicao
