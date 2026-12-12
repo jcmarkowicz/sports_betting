@@ -45,8 +45,11 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install -r requirements.txt
-          python -m pip install -e .
+          pip install -r requirements.txt -c requirements-models.txt
+          python -m pip install -e . -c requirements-models.txt
+
+      - name: Check selected upcoming models
+        run: python -m ufc_betting.UpcomingPicks.generate_bets --check
 
 
       - name: Run script

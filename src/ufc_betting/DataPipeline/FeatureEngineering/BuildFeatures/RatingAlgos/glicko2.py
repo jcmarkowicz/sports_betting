@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from math import log, exp, sqrt, pi
+from scipy.special import expit
 
 # -------------------------
 # Glicko-2 utility functions
@@ -15,7 +16,7 @@ def g(phi):
 
 # E(mu, mu_j, phi_j)
 def E(mu, mu_j, phi_j):
-    return 1.0 / (1.0 + np.exp(-g(phi_j) * (mu - mu_j)))
+    return expit(g(phi_j) * (mu - mu_j))
 
 # scaling helpers (Glicko-2 scales)
 Q = log(10) / 400.0  # sometimes used; we'll keep scale conversion functions
@@ -145,13 +146,14 @@ def glicko2_run(df,
 
     # per-fighter storage: mu, phi, sigma, last_date
     players = {}
-    def ensure_player(p):
+    def ensure_player(p, first_date):
         if p not in players:
             players[p] = {
                 'mu': scale_down(initial_rating),
                 'phi': initial_rd / 173.7178,
                 'sigma': initial_sigma,
-                'last_date': df['date'].min()  # assume started at first date
+                # A debutant has no inactivity history before their first fight.
+                'last_date': first_date
             }
 
     # history records
@@ -166,7 +168,7 @@ def glicko2_run(df,
             raise ValueError(f'Invalid Glicko outcome: {outcome!r}')
 
         # ensure players exist
-        ensure_player(red); ensure_player(blue)
+        ensure_player(red, row['date']); ensure_player(blue, row['date'])
 
         # increase RD (phi) due to inactivity since last fight (simple linear approx)
         for p in (red, blue):
@@ -178,7 +180,10 @@ def glicko2_run(df,
                     # simple approach: scale RD proportionally to inactivity_days / inactivity_scaling_days
                     growth = (days / inactivity_scaling_days)
                     # make phi larger; here we use a moderate scheme (can be tuned)
-                    players[p]['phi'] = players[p]['phi'] * (1.0 + 0.5 * growth)
+                    # Inactivity can return uncertainty to the unrated prior,
+                    # not inflate it without bound across decades of history.
+                    players[p]['phi'] = min(initial_rd / 173.7178,
+                        players[p]['phi'] * (1.0 + 0.5 * growth))
 
         # read pre-match values
         red_pre = players[red].copy()

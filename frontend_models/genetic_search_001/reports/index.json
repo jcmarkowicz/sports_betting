@@ -1487,12 +1487,12 @@
       "built_at": "2026-12-12T22:58:41.178292+00:00"
     },
     "upcoming": {
-      "signature": "88cc0287a6bfb59a6c90bbfaf8b6e3c38a3c2061c0287643ebffadcdfb93cd15",
+      "signature": "4b0f96bffac16dbf39bf7497a8717cc9124d230e0f366c2df8c89cbe8ecf5e8c",
       "items": [
         {
           "kind": "csv",
           "title": "Regenerated upcoming model inputs",
-          "path": "reports/upcoming/88cc0287a6bfb59a/000.csv",
+          "path": "reports/upcoming/4b0f96bffac16dbf/000.csv",
           "market": null,
           "group": "2026-12-12",
           "hidden": true
@@ -1500,21 +1500,21 @@
         {
           "kind": "csv",
           "title": "Moneyline Wagers",
-          "path": "reports/upcoming/88cc0287a6bfb59a/001.csv",
+          "path": "reports/upcoming/4b0f96bffac16dbf/001.csv",
           "market": null,
           "group": "2026-12-12"
         },
         {
           "kind": "csv",
           "title": "Parlay Wagers",
-          "path": "reports/upcoming/88cc0287a6bfb59a/002.csv",
+          "path": "reports/upcoming/4b0f96bffac16dbf/002.csv",
           "market": null,
           "group": "2026-12-12"
         },
         {
           "kind": "csv",
           "title": "Regenerated upcoming model inputs",
-          "path": "reports/upcoming/88cc0287a6bfb59a/003.csv",
+          "path": "reports/upcoming/4b0f96bffac16dbf/003.csv",
           "market": null,
           "group": "2027-01-30",
           "hidden": true
@@ -1522,14 +1522,14 @@
         {
           "kind": "csv",
           "title": "Moneyline Wagers",
-          "path": "reports/upcoming/88cc0287a6bfb59a/004.csv",
+          "path": "reports/upcoming/4b0f96bffac16dbf/004.csv",
           "market": null,
           "group": "2027-01-30"
         },
         {
           "kind": "csv",
           "title": "Parlay Wagers",
-          "path": "reports/upcoming/88cc0287a6bfb59a/005.csv",
+          "path": "reports/upcoming/4b0f96bffac16dbf/005.csv",
           "market": null,
           "group": "2027-01-30"
         }
@@ -1592,7 +1592,7 @@
         "upcoming_bankroll": 3500.0
       },
       "filters_sha256": "954eb10eec3f5fb6af051db89d125d970d5a0c602d4533b555b5dda96b6bed02",
-      "built_at": "2026-12-12T22:59:46.211244+00:00"
+      "built_at": "2026-12-12T23:45:35.855866+00:00"
     }
   },
   "configuration": {

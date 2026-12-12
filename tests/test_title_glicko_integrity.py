@@ -74,6 +74,29 @@ class TitleGlickoIntegrityTests(unittest.TestCase):
             np.testing.assert_allclose(actual.rating_red_post, 1500)
             np.testing.assert_allclose(actual.rating_blue_post, 1500)
 
+    def test_glicko_late_debut_does_not_inherit_decades_of_inactivity(self):
+        frame = pd.DataFrame([
+            ('1993-01-01','A','B',1),
+            ('2026-01-01','C','D',1),
+        ],columns=['date','fighter_red','fighter_blue','winner'])
+        with np.errstate(over='raise', divide='raise', invalid='raise'):
+            actual,_=glicko2_run(frame)
+        self.assertAlmostEqual(actual.phi_red_pre.iloc[1],350/173.7178)
+        self.assertAlmostEqual(actual.phi_blue_pre.iloc[1],350/173.7178)
+        self.assertAlmostEqual(actual.rating_red_post.iloc[0],actual.rating_red_post.iloc[1])
+
+    def test_glicko_long_inactivity_stays_finite_and_bounded(self):
+        frame = pd.DataFrame([
+            ('1993-01-01','A','B',1),
+            ('2026-01-01','A','B',0),
+            ('2027-01-01','A','B',1),
+        ],columns=['date','fighter_red','fighter_blue','winner'])
+        with np.errstate(over='raise', divide='raise', invalid='raise'):
+            actual,_=glicko2_run(frame)
+        self.assertTrue(np.isfinite(actual.select_dtypes('number')).all().all())
+        self.assertTrue(actual.phi_red_pre.le(350/173.7178).all())
+        self.assertTrue(actual.phi_blue_pre.le(350/173.7178).all())
+
 
 if __name__ == '__main__':
     unittest.main()

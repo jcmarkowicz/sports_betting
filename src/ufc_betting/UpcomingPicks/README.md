@@ -1,10 +1,13 @@
 # Upcoming betting policies
 
 `generate_bets(df, return_event_ev=True)` in `UpcomingPicks/generate_bets.py` uses
-each market's inference model: open with open, close1 with close1, and close2
-with close2. Each `model_se.pkl` supplies both probabilities and standard errors,
-with its own scaler and encoder. Artifacts default to
-`Data/model_comparisons/lr_open_close/trainval/<market>/`. Pass `fit_mode="train"`
+the model enabled for each market by `display.upcoming` in
+`frontend_models/registry.json`. The current selections use the opening inference
+Logit for all three markets, substituting closing odds inputs at inference.
+Each `model_se.pkl` supplies probabilities and standard errors with its fitted
+scaler and optional encoder. A numeric-only fit may save `encoder.pkl` as `None`.
+Artifacts default to the selected bundle's `models/trainval/open/` directory.
+Pass `fit_mode="train"`
 to use the train-only fits used during validation search, or `comparison_dir`
 to select another artifact root. The existing `DataPipeline.utils.bets_utils`
 import forwards to this entry point. Models are loaded when generating picks.
@@ -14,8 +17,8 @@ feature lists. Input rows must contain the current model features and decimal
 offered/fair odds; rebuild older event feature files before using the new model.
 
 `betting_pipeline` loads `open.json`, `close1.json`, and `close2.json` from
-`settings.data_dir / "kelly_params/inference_market_models"` on each call.
-These are the policies exported by `run_inference_search.py`; no search is run
+the selected bundle's `kelly` directory on each call (currently
+`frontend_models/genetic_search_001/kelly`). No search is run
 when generating picks. JSON files are not modified, and missing artifacts raise
 an error instead of falling back to the older models or parameters.
 It reuses `BettingReturnCalculator` for moneyline limits, Kelly sizing, top-two-EV
@@ -32,6 +35,22 @@ The existing moneyline, two-row parlay, and optional event-EV output schemas are
 preserved. Parlay stake and fraction repeat on both leg rows and represent one
 ticket. Missing rows retain their positions and cannot enter the ticket. A card
 with fewer than two eligible rows has no parlay. Each call accepts one event.
+
+Published allocations are raw for settlement accounting. Frontend report builds
+apply the selected `best_filter` once when constructing wager previews. Changing
+the registry changes model selection for future generations; it does not rewrite
+previously published bets.
+
+Both GitHub workflows check selected artifacts before scraping or sending any
+reports using `python -m ufc_betting.UpcomingPicks.generate_bets --check`.
+`requirements-models.txt` constrains scikit-learn to the version used by the
+current saved preprocessors; update it alongside a new bundle trained with a
+different version.
+
+After scraping finishes, the data workflow runs
+`python -m ufc_betting.Frontend.refresh_upcoming --publish` to refresh and publish
+the selected bundles' upcoming report assets. Training and Kelly search are not
+rerun. Omitting `--publish` builds reports locally without Git/network writes.
 
 For a custom evaluation, pass `params_dir=...` or
 `betting_params={"open": ..., "close1": ..., "close2": ...}` to

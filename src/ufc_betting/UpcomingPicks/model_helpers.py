@@ -43,22 +43,10 @@ def logit_predict(
             for f in num_feats
         ]
 
-    # scale numeric features
-    # use transform for scaler to avoid data leakage 
-    scaled_num = pd.DataFrame(
-        scaler.transform(df.loc[valid_mask, num_feats]), # ~nan rows, numerical columns 
-        columns=num_feats,
-        index=required_df_idx[valid_mask]
-    ) # len valid mask = len X_valid
-
-    # handle categorical features that come from TrainTestBuilder
-    encoded = pd.DataFrame(
-        cat_encoder.transform(df.loc[valid_mask, cat_feats]),
-        columns=cat_encoder.get_feature_names_out(cat_feats),
-        index=required_df_idx[valid_mask],
-    )
-    # combine them
-    scaled_valid = pd.concat([scaled_num, encoded], axis=1)
+    # Use the fitted schemas, rather than inferring input types from today's
+    # frame. Numeric-only fits legitimately save encoder=None (and vice versa).
+    scaled_valid = TrainTestBuilder.transform_features(
+        df.loc[valid_mask, feats], scaler, cat_encoder)
 
     # alwaysadd constant , check below that its not duplicated, other cat cols might trigger as constant 
     X_valid = sm.add_constant(scaled_valid, has_constant='add')

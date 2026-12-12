@@ -115,6 +115,13 @@ page loads still perform no inference or report generation. Build a subset with:
 python frontend_models/build_config.py --reports-only --sections live upcoming
 ```
 
+The data-scraping GitHub workflow automatically refreshes and publishes the
+Upcoming Picks report section after successful feature/bet generation using
+`python -m ufc_betting.Frontend.refresh_upcoming --publish`. It also uses the
+registry's `display.upcoming` model selections for wager generation and checks
+the selected artifacts before scraping. Running the refresh command without
+`--publish` builds only local report files.
+
 Live reports use the bundled model on locally available tracked fight features,
 and explicitly save coverage of omitted fights. They do not reuse old published
 model probabilities: existing dates use this bundle's verified saved predictions;

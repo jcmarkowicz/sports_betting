@@ -48,8 +48,11 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install -r requirements.txt
-          python -m pip install -e .
+          pip install -r requirements.txt -c requirements-models.txt
+          python -m pip install -e . -c requirements-models.txt
+
+      - name: Check selected upcoming models
+        run: python -m ufc_betting.UpcomingPicks.generate_bets --check
 
       - name: Run script
         env:
@@ -62,6 +65,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   
         run: |
           python -m ufc_betting.DataPipeline.dataset_workers.build_datasets_github
+
+      - name: Refresh Upcoming Picks reports
+        env:
+          MPLBACKEND: Agg
+        run: python -m ufc_betting.Frontend.refresh_upcoming --publish
 
       - name: Upload scraper diagnostics
         if: failure()

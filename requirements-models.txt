@@ -1,0 +1,3 @@
+# Match the preprocessing artifacts shipped in frontend_models. A future model
+# trained with another sklearn version should update this constraint alongside it.
+scikit-learn==1.9.0
