@@ -1,0 +1,17 @@
+Parameter,Value
+z,0.44
+N,387
+N_parlay,16
+mdd,0.42812160009768446
+mdd_parlay,0.037446365992096706
+decay_rates.k_down,25.570306281867254
+decay_rates.k_up,24.59563889607005
+decay_rates.k_parlay_down,16.372276175056495
+decay_rates.k_parlay_up,0.5519602026924582
+opening_params.z,0.54
+opening_params.N,12
+opening_params.N_parlay,508
+opening_params.mdd,0.25074596404481475
+opening_params.mdd_parlay,0.3673294830220056
+opening_params.moneyline_min_american,-475.0
+moneyline_min_american,-250.0

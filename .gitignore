@@ -11,8 +11,8 @@ chrome-win64/
 
 OldStuff/
 
-models/
-reports/
+/models/
+/reports/
 Notebooks/
 
 Sports_betting.ipynb
@@ -25,6 +25,9 @@ ModelStrategy/LogisticRegression/AutogluonModels/
 # Local generated datasets, large model, and dependency cache
 /Data/bootstrapped_paths/
 /Data/train_val_test/
+# Deprecated feature-build experiments: retain locally, exclude from Git.
+/Data/feature_regeneration/
+/data/feature_regeneration/
 /Data/saved_models/glm_open_train.joblib
 /Data/saved_models/autogluon/
 /.fixed-open-deps/

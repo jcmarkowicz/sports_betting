@@ -9,6 +9,7 @@ import sys
 
 from ufc_betting.config import settings, config
 from .registry import ROOT, MARKETS, PAGES, digest, inside, load_registry, read_json, write_json
+from .prediction_exports import copy_predictions
 
 
 def copy_file(source, target, records):
@@ -55,13 +56,14 @@ def register(sources, root=ROOT):
             for execution in MARKETS:
                 for split in splits:
                     relative = Path(fit) / market / 'inference' / f'{split}_with_{execution}.csv'
-                    copy_file(origin('predictions_dir') / relative, bundle / 'predictions' / relative, records)
+                    copy_predictions(origin('predictions_dir') / relative, bundle / 'predictions' / relative, records)
         copy_file(origin('predictions_dir') / 'metadata.json', bundle / 'predictions' / 'metadata.json', records)
         for execution in MARKETS:
             copy_file(origin('kelly_dir') / f'{execution}.json', bundle / 'kelly' / f'{execution}.json', records)
             for folder, filename in [('search_results', f'{execution}_search_results.pkl'),
                                      ('search_inputs', f'val_with_{execution}.csv')]:
-                copy_file(origin('kelly_dir') / folder / filename, bundle / 'kelly' / folder / filename, records)
+                exporter = copy_predictions if folder == 'search_inputs' else copy_file
+                exporter(origin('kelly_dir') / folder / filename, bundle / 'kelly' / folder / filename, records)
         filters_path = bundle / 'filters.json'
         if not filters_path.exists():
             write_json(filters_path, default_filters())

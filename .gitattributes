@@ -1,0 +1,3 @@
+# Portable bundle provenance hashes refer to exact bytes. Do not rewrite line
+# endings when checking these artifacts out on Windows or Linux.
+frontend_models/** -text

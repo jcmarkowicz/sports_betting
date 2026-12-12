@@ -1,0 +1,4 @@
+market,period,fights,accuracy_pct
+close2,Train,3131,65.37847333120409
+close2,Validation,522,71.0727969348659
+close2,Test,250,70.39999999999999

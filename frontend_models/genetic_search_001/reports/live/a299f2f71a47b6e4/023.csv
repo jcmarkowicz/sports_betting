@@ -1,0 +1,3 @@
+filter,filter_id,starting_bankroll,ending_bankroll,retained_events,events
+Raw,raw,500.0,1158.8066873535329,35,35
+Flat only | EWMA 15 +/-0.02 | opening history,flat_ewma15,500.0,1636.3150924347458,32,35

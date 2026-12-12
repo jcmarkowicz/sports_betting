@@ -1,0 +1,3 @@
+filter,filter_id,starting_bankroll,ending_bankroll,retained_events,events
+Raw,raw,500.0,2744.3350952966516,35,35
+Flat only | MA 5 +/-0.02 | opening history,flat_ma5,500.0,9549.191923212637,32,35

@@ -2,36 +2,43 @@
   {
     "model": "genetic_search_001",
     "section": "training",
-    "rebuilt": false
+    "rebuilt": true,
+    "artifacts": 24
   },
   {
     "model": "genetic_search_001",
     "section": "backtest",
-    "rebuilt": false
+    "rebuilt": true,
+    "artifacts": 15
   },
   {
     "model": "genetic_search_001",
     "section": "strategy",
-    "rebuilt": false
+    "rebuilt": true,
+    "artifacts": 17
   },
   {
     "model": "genetic_search_001",
     "section": "event_scaling",
-    "rebuilt": false
+    "rebuilt": true,
+    "artifacts": 56
   },
   {
     "model": "genetic_search_001",
     "section": "vegas",
-    "rebuilt": false
+    "rebuilt": true,
+    "artifacts": 12
   },
   {
     "model": "genetic_search_001",
     "section": "live",
-    "rebuilt": false
+    "rebuilt": true,
+    "artifacts": 36
   },
   {
     "model": "genetic_search_001",
     "section": "upcoming",
-    "rebuilt": false
+    "rebuilt": true,
+    "artifacts": 6
   }
 ]

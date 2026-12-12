@@ -1,0 +1,7 @@
+regime,trend,events,winning_events,losing_events,zero_return_events,event_accuracy_pct
+Above mean,Flat,3,2,1,0,66.66666666666667
+At/below mean,Flat,4,4,0,0,100.0
+Above mean,Uptrend,38,26,11,1,68.42105263157895
+At/below mean,Uptrend,14,6,8,0,42.857142857142854
+Above mean,Downtrend,13,8,5,0,61.53846153846154
+At/below mean,Downtrend,35,22,13,0,62.857142857142854

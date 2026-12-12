@@ -1,8 +1,0 @@
-{
-  "source": "Data\\feature_regeneration\\calendar_v1\\competitions.csv",
-  "matched_fights": 8700,
-  "total_fights": 8961,
-  "applied": true,
-  "unmatched_fights": 261,
-  "fetch_errors": []
-}

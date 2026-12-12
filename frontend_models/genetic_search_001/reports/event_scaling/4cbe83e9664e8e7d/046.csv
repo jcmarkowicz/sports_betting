@@ -1,0 +1,13 @@
+market,history,regime,trend,events,wins,losses,zeros,accuracy_pct
+close1,Opening history,Above mean,Flat,3,3,0,0,100.0
+close1,Opening history,At/below mean,Flat,4,3,1,0,75.0
+close1,Closing history,Above mean,Flat,3,3,0,0,100.0
+close1,Closing history,At/below mean,Flat,4,3,1,0,75.0
+close1,Opening history,Above mean,Uptrend,38,25,10,3,65.78947368421052
+close1,Opening history,At/below mean,Uptrend,14,8,6,0,57.142857142857146
+close1,Closing history,Above mean,Uptrend,38,25,10,3,65.78947368421052
+close1,Closing history,At/below mean,Uptrend,13,7,6,0,53.84615384615385
+close1,Opening history,Above mean,Downtrend,13,8,5,0,61.53846153846154
+close1,Opening history,At/below mean,Downtrend,35,24,11,0,68.57142857142857
+close1,Closing history,Above mean,Downtrend,12,6,6,0,50.0
+close1,Closing history,At/below mean,Downtrend,37,27,10,0,72.97297297297297

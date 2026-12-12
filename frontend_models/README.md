@@ -41,6 +41,15 @@ Each market uses its `genetic_search_001` Kelly policy, including embedded openi
 controls and decay for closing odds. `provenance.json` records source paths and
 SHA-256 checksums. Original source artifacts are left in place.
 
+Frozen prediction exports contain only report/betting inputs: fight identities,
+outcomes, probabilities and uncertainty, all three markets' prices, card order
+and prediction metadata. Full engineered feature frames remain in the original
+local prediction directories. Exporting preserves the literal CSV values and row
+order, including missing cells; it never recomputes probabilities or selects a
+different cohort. `provenance.json` stores both source and compact-export hashes.
+The Kelly `search_inputs` copies use the same compact format; saved studies stay
+intact. Later builds continue producing compact exports.
+
 ```
 frontend_models/
   build_config.py

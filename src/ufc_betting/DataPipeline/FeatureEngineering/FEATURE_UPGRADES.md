@@ -52,42 +52,48 @@ when the bout ended in round one. Other missing rounds stay missing. The standar
 five-minute-round duration assumption matches the existing pipeline; early UFC
 nonstandard-duration bouts should not be used as modern-duration comparisons.
 
-## Backfill and rebuild
+## Build current datasets
 
-From the project root, using a Python environment with the project dependencies:
+The normal dataset pipeline calls `apply_rolling_stats`, which calls
+`build_calendar_features`. Calendar/Bayesian, opponent-adjusted, productivity,
+style and first-round features are part of the current feature definitions for
+historical and upcoming rows. First-round values require the underlying round
+observations; missing observations remain missing.
+
+For a local feature-only refresh from existing scraped history:
 
 ```powershell
-$env:PYTHONPATH = 'src'
-python -m ufc_betting.DataPipeline.dataset_workers.backfill_first_round --download --fetch-missing --browser --apply
-python -m ufc_betting.DataPipeline.dataset_workers.rebuild_calendar_features
+$env:GET_ALL_STATS = "false"
+$env:GET_ALL_ODDS = "false"
+$env:GET_NEXT_FIGHT_STATS_ODDS = "false"
+$env:GENERATE_HISTORICAL_FEATS = "true"
+$env:GENERATE_MODEL_DF = "false"
+python -m ufc_betting.DataPipeline.dataset_workers.build_datasets_github
 ```
 
-The backfill matches both fighters and the event date from mma-ai's public CSV,
-then uses saved UFCStats URLs for missing multi-round bouts. It preserves local
-observations and backs up raw files before applying updates. `--competitions`
-accepts an already-downloaded CSV. Browser mode renders JavaScript normally.
-Failures are recorded in `round_backfill.json`; unavailable control statistics
-remain missing. Newly scraped fights include round-one columns automatically.
+The active historical dataset is saved under
+`Data/train_val_test/all_feats/entire_odds_stats_<date>.csv`.
+`TrainTestBuilder` saves the canonical opening and market-specific train,
+validation and test CSVs under `Data/train_val_test/splits`.
 
-The rebuild writes `Data/feature_regeneration/calendar_v1/`: upgraded features,
-nine cohort-preserving market splits, candidate JSON lists, and a manifest.
-Only affected statistical features are replaced in staged splits. Their labels,
-quotes, cohort order and existing rating features remain intact. Existing active
-datasets and saved models are not overwritten. The model candidates combine the
-existing top-150 ranking with new feature differences, without looking at held-out
-labels. Re-run feature selection inside chronological training folds to reassess
-the ranking; these are candidates, not claims of improved accuracy.
+The GitHub workflow separately enables its normal upcoming-data steps. Upcoming
+feature construction uses the same calendar calculations with earlier historical
+observations; it does not read a staged feature-regeneration dataset.
 
-## Train with the regenerated features
+## Train and select features
 
-The AutoGluon script's `run_config` now sets `input_dir` to
-`Data/feature_regeneration/calendar_v1`. Leave `features_json=None` to use the
-generated list for the selected market. This mode requires all inputs in the
-staged splits and never joins missing columns from the old full-feature CSV.
-Models go under `Data/saved_models/autogluon/calendar_bayes_v1/`.
+Lasso reads `settings.split_feats_dir` (`train_val_test/splits`) and its candidate
+list from `src/ufc_betting/Models/FeatureSelection/nbs/feats_to_test.json`.
+AutoGluon and Logit configurations also use the canonical train/validation/test
+dataset paths. Fit missing-value handling and scaling using training rows only.
+Models and saved predictions retain their original feature definitions until
+explicitly retrained.
 
-For logistic regression, load the staged split CSVs and select desired columns
-from the generated candidate lists. Fit any imputation/scaling on training data
-only; missing historical stats should not silently change evaluation cohorts.
-Existing trained models and cached predictions predate these definitions. No
-predictive improvement is established until retraining and chronological testing.
+## Legacy experiment files
+
+`Data/feature_regeneration/calendar_v1` and the dated feature-regeneration
+backups are historical experiment exports. Active pipeline/model consumers no
+longer depend on them. They are ignored by Git and may be deleted locally if you
+do not need to reproduce those old experiments. The calendar feature calculation
+code lives in `BuildFeatures/calendar_features.py`; deleting the legacy exported
+data does not remove that code or the canonical current datasets.
