@@ -19,6 +19,6 @@ cvxopt
 
 pyarrow
 
-plotly>=5.18
+plotly>=6.1.2,<8
 
 beautifulsoup4

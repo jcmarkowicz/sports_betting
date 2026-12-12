@@ -12,5 +12,5 @@ scikit-learn
 seaborn
 matplotlib
 pyarrow
-plotly>=5.18
+plotly>=6.1.2,<8
 streamlit>=1.51

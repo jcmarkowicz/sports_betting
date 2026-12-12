@@ -2,10 +2,10 @@
 from pathlib import Path
 
 import pandas as pd
-import plotly.io as pio
 import streamlit as st
 
 from ufc_betting.Frontend.registry import ROOT, inside, load_registry, read_json, digest, selected_models
+from ufc_betting.Frontend.plotly_reports import load_plotly_report
 
 BUILD_COMMAND = 'python frontend_models/build_config.py'
 
@@ -53,7 +53,7 @@ def render_asset(bundle, item, *, key=''):
     if item['kind'] == 'image':
         st.image(str(path), width='stretch')
     elif item['kind'] == 'plotly':
-        figure = pio.from_json(plotly_json(str(path), path.stat().st_mtime_ns))
+        figure = load_plotly_report(plotly_json(str(path), path.stat().st_mtime_ns))
         figure.update_layout(template='none', plot_bgcolor='rgba(0,0,0,0)', paper_bgcolor='rgba(0,0,0,0)', font=dict(color=None))
         st.plotly_chart(figure, width='stretch', theme='streamlit', key=f'{key}_{item["path"]}',
                         config={'displaylogo':False, 'scrollZoom':False})
