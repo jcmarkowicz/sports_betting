@@ -1,4 +1,4 @@
-# Ignore Python virtual environment
+# Use .venv as the only Python environment; ignore legacy remnants too
 venv/
 .venv/
 .delayed-venv/
@@ -10,6 +10,10 @@ chrome-win64/
 *.dll
 
 OldStuff/
+
+models/
+reports/
+Notebooks/
 
 Sports_betting.ipynb
 ufc_strat.ipynb

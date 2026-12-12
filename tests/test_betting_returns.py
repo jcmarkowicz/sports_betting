@@ -4,11 +4,11 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from ufc_betting.Models.Search.frozen_betting import FrozenBettingSearch
-from ufc_betting.BettingStrategy.MonteCarlo.mc_engine import simulate_bankroll_paths
-from ufc_betting.BettingStrategy.betting_returns import BettingReturnCalculator
-from ufc_betting.BettingStrategy.MonteCarlo.schedule_sampling import sample_schedule
-from ufc_betting.Models.RiskManagement.delayed_bayesian_search import (
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import FrozenBettingSearch
+from ufc_betting.BettingStrategy.monte_carlo.engine import simulate_bankroll_paths
+from ufc_betting.BettingStrategy.settlement.betting_returns import BettingReturnCalculator
+from ufc_betting.BettingStrategy.paths.schedule_sampling import sample_schedule
+from ufc_betting.BettingStrategy.search.kelly.delayed_bayesian_search import (
     FrozenBettingSearch as LegacyFrozenBettingSearch,
 )
 
@@ -94,7 +94,7 @@ class BettingReturnCalculatorTests(unittest.TestCase):
 
     def test_replacement_schedules_are_reproducible_and_reused(self):
         frame = self.predictions()
-        target = 'ufc_betting.Models.Search.frozen_betting.sample_schedule'
+        target = 'ufc_betting.BettingStrategy.search.kelly.frozen_betting.sample_schedule'
         with patch(target, wraps=sample_schedule) as sampler:
             search = FrozenBettingSearch(frame, k=4, seed=42)
             self.assertEqual(sampler.call_count, 4)

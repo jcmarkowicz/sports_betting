@@ -3,8 +3,8 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from ufc_betting.BettingStrategy.betting_returns import BettingReturnCalculator as Calculator
-from ufc_betting.BettingStrategy.betting_params import BettingParams
+from ufc_betting.BettingStrategy.settlement.betting_returns import BettingReturnCalculator as Calculator
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
 
 
 class VoidReturnsTests(unittest.TestCase):

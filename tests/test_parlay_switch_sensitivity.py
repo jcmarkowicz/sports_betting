@@ -3,7 +3,7 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from ufc_betting.Models.RiskManagement.parlay_switch_sensitivity import build_paths, switch_intervals
+from ufc_betting.BettingStrategy.scenario_analysis.parlay_switch_sensitivity import build_paths, switch_intervals
 
 
 class SensitivityTests(unittest.TestCase):
@@ -18,7 +18,7 @@ class SensitivityTests(unittest.TestCase):
             dec_open_red=[2.5, 2., 1.2], dec_open_blue=[2., 2., 2.],
             dec_close1_red=[1.2, 2., 2.5], dec_close1_blue=[2., 2., 2.]))
         # Freeze probabilities for this fixture to isolate odds interpolation.
-        with patch('ufc_betting.Models.RiskManagement.parlay_switch_sensitivity.predict',
+        with patch('ufc_betting.BettingStrategy.scenario_analysis.parlay_switch_sensitivity.predict',
                    return_value=np.array([.8, .8, .8])):
             paths, legs = build_paths(frame, None, None, steps=2)
         self.assertEqual(paths.opening_fighters.unique().tolist(), ['A | B'])

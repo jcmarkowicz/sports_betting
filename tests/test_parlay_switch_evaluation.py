@@ -2,7 +2,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from ufc_betting.Models.RiskManagement.parlay_switch_evaluation import (
+from ufc_betting.BettingStrategy.scenario_analysis.parlay_switch_evaluation import (
     select_legs, ticket, apply_rule, evaluate,
 )
 

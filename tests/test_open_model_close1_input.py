@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from ufc_betting.Models.RiskManagement.open_model_close1_input import (
+from ufc_betting.BettingStrategy.inputs.open_model_close1_input import (
     _align_model_design,
 )
 

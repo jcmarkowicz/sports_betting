@@ -7,7 +7,7 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from ufc_betting.Models.LogisticRegression.train_test_builder import TrainTestBuilder
+from ufc_betting.Models.datasets.train_test_builder import TrainTestBuilder
 
 
 class SavedSplitTests(unittest.TestCase):
@@ -99,7 +99,7 @@ class SavedSplitTests(unittest.TestCase):
     def test_default_split_saves_train_and_validation_full_rows(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            with patch('ufc_betting.Models.LogisticRegression.train_test_builder.settings',
+            with patch('ufc_betting.Models.datasets.train_test_builder.settings',
                        SimpleNamespace(data_dir=root)):
                 result = self.builder().prepare_train_test(scale=False, save_split=True)
             self.assertEqual(len(result['train_df']), 16)

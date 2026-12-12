@@ -126,9 +126,9 @@ def to_plotly(source):
 def live_figures(moneylines, parlays, balances, market):
     from ufc_betting.Results.live_calibration import plot_live_calibration
     from ufc_betting.Results.returns import prepare_return_plot_data
-    from ufc_betting.BettingStrategy.Backtest.backtest_plots import (
-        plot_backtest, plot_bankroll_distributions, plot_event_accuracy_distributions,
-    )
+    from ufc_betting.BettingStrategy.backtesting.plots import plot_backtest
+    from ufc_betting.BettingStrategy.backtesting.plots import plot_bankroll_distributions
+    from ufc_betting.BettingStrategy.backtesting.plots import plot_event_accuracy_distributions
     events, ml, pl = prepare_return_plot_data(moneylines, parlays, balances, market)
     initial = events.iloc[0].bankroll_postevent - events.iloc[0].event_payout_money_line - events.iloc[0].parlay_net
     figures = {}
@@ -152,9 +152,8 @@ def scaled_live_figures(moneylines, parlays, balances, market, opening, closing=
     from ufc_betting.Results.live_calibration import plot_live_calibration
     from ufc_betting.Results.returns import prepare_return_plot_data
     from ufc_betting.Results.live_scaling import scaled_live_paths, reconstruct_scaled_events
-    from ufc_betting.BettingStrategy.Backtest.backtest_plots import (
-        plot_bankroll_distributions, plot_event_accuracy_distributions,
-    )
+    from ufc_betting.BettingStrategy.backtesting.plots import plot_bankroll_distributions
+    from ufc_betting.BettingStrategy.backtesting.plots import plot_event_accuracy_distributions
     events,ml,pl=prepare_return_plot_data(moneylines,parlays,balances,market)
     events=events.sort_values('date')
     initial=events.iloc[0].bankroll_postevent-events.iloc[0].event_payout_money_line-events.iloc[0].parlay_net

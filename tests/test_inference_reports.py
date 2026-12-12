@@ -21,8 +21,10 @@ class InferenceReportTests(unittest.TestCase):
             root = Path(directory)
             metrics = pd.DataFrame([dict(model='close1', odds='close1', accuracy=.7,
                 f1=.6, brier=.2, expected_calibration_error=.1, mean_calibration_error=.15)])
-            metrics.to_csv(root / 'train_val_inference_metrics.csv', index=False)
-            path = root / 'report_predictions/train/close1/inference'
+            report_dir = root / 'train/reports'
+            report_dir.mkdir(parents=True)
+            metrics.to_csv(report_dir / 'val_inference_metrics.csv', index=False)
+            path = root / 'train/close1/inference'
             path.mkdir(parents=True)
             frame = pd.DataFrame({'winner': [0, 1, 1, 2], 'proba_red': [.1, .6, .9, .7],
                                   'probability_model': ['inference'] * 4})

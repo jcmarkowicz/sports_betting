@@ -7,11 +7,14 @@ import numpy as np
 import pandas as pd
 
 from test_joint_kelly_decay_search import JointKellyDecayTests
-from ufc_betting.Models.Search.engine import optimize_kelly_params
-from ufc_betting.Models.Search.frozen_betting import FrozenBettingSearch, JointDecayBettingSearch, terminal_return_score
-from ufc_betting.BettingStrategy.MonteCarlo.sampled_paths import load_sampled_paths
-from ufc_betting.BettingStrategy.MonteCarlo.mc_engine import simulate, simulate_bankroll_paths
-from ufc_betting.BettingStrategy.betting_params import BettingParams
+from ufc_betting.BettingStrategy.search.kelly.engine import optimize_kelly_params
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import FrozenBettingSearch
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import JointDecayBettingSearch
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import terminal_return_score
+from ufc_betting.BettingStrategy.paths.sampled_paths import load_sampled_paths
+from ufc_betting.BettingStrategy.monte_carlo.engine import simulate
+from ufc_betting.BettingStrategy.monte_carlo.engine import simulate_bankroll_paths
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
 
 
 class SampledFightPathTests(unittest.TestCase):
@@ -33,7 +36,7 @@ class SampledFightPathTests(unittest.TestCase):
                 filename = Path(tmp) / 'paths.pkl'
                 pd.to_pickle(self.paths, filename)
                 extra = dict(use_decay=True, opening_params=BettingParams()) if decay else {}
-                with patch('ufc_betting.Models.Search.frozen_betting.sample_schedule',
+                with patch('ufc_betting.BettingStrategy.search.kelly.frozen_betting.sample_schedule',
                            side_effect=AssertionError('Saved paths must not be resampled')):
                     result = optimize_kelly_params(validation_data={market: self.frame},
                         sampled_paths=filename, n_trials=1, parallel=False,
@@ -48,7 +51,7 @@ class SampledFightPathTests(unittest.TestCase):
                     expected.append(simulate_bankroll_paths(events, np.arange(3)[None], 500)['bankroll'][0])
                 np.testing.assert_allclose(result['sampled_bankroll_paths'], expected)
                 self.assertAlmostEqual(result['best_value'], terminal_return_score(np.array(expected)[:, -1]/500-1))
-                with patch('ufc_betting.BettingStrategy.MonteCarlo.mc_engine._event_paths',
+                with patch('ufc_betting.BettingStrategy.monte_carlo.engine._event_paths',
                            side_effect=AssertionError('No schedules')), patch('statsmodels.api.load',
                            side_effect=AssertionError('No inference model loading')):
                     actual = simulate(sampled_paths=filename, odds_type=market,
@@ -75,7 +78,7 @@ class SampledFightPathTests(unittest.TestCase):
 
     def test_market_mapping_and_prediction_specific_results(self):
         altered = [path.assign(proba_red=.51) for path in self.paths]
-        with patch('ufc_betting.Models.Search.frozen_betting.sample_schedule',
+        with patch('ufc_betting.BettingStrategy.search.kelly.frozen_betting.sample_schedule',
                    side_effect=AssertionError('No resampling')):
             result = {market: optimize_kelly_params(validation_data={market: self.frame},
                 sampled_paths={market: samples}, n_trials=1, parallel=True)
@@ -92,7 +95,7 @@ class SampledFightPathTests(unittest.TestCase):
                             recorded_close2_red=path.dec_close2_red,
                             recorded_close2_blue=path.dec_close2_blue) for path in self.paths]
         policies = dict(close1=BettingParams(), close2=BettingParams())
-        with patch('ufc_betting.BettingStrategy.MonteCarlo.price_sampling.load_density_models',
+        with patch('ufc_betting.BettingStrategy.paths.price_sampling.load_density_models',
                    side_effect=AssertionError('No new prices')):
             result = simulate(sampled_paths=paths, odds_type='intermediate',
                               closing_params=policies, use_decay=False, return_details=True)

@@ -2,7 +2,8 @@ import unittest
 
 import pandas as pd
 
-from ufc_betting.BettingStrategy.kelly_worker import cap_event_exposure, parlay_top_ev
+from ufc_betting.BettingStrategy.policies.stake_allocation import cap_event_exposure
+from ufc_betting.BettingStrategy.policies.stake_allocation import parlay_top_ev
 
 
 def parlay_candidates(

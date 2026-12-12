@@ -1,6 +1,7 @@
 import unittest
 import numpy as np
-from ufc_betting.BettingStrategy.Convergence.odds_scenarios import sample_prices, sample_movements
+from ufc_betting.BettingStrategy.scenario_analysis.odds_scenarios import sample_prices
+from ufc_betting.BettingStrategy.scenario_analysis.odds_scenarios import sample_movements
 
 
 class SamplePricesTests(unittest.TestCase):

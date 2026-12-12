@@ -13,6 +13,12 @@ from ufc_betting.Results.test_simulation import simulate_saved_predictions
 
 KEYS = ['date', 'fighter_red', 'fighter_blue']
 
+def event_period(frame, period='Validation'):
+    """Select the evaluation period without mixing its performance with other splits."""
+    if period not in ('Validation', 'Test', 'Combined'):
+        raise ValueError('Period must be Validation, Test or Combined')
+    return frame if period == 'Combined' else frame.loc[frame.split.eq(period)]
+
 def score_fights(frame, market):
     """Score settled, valid-odds fights in stable event-date order."""
     frame = frame.copy()
@@ -59,6 +65,7 @@ class BrierAnalysis:
     brier_min_events: int = 20
     brier_ridge: float = 10.
     opening_flat_band: float = .03
+    params_layout: str = 'families'
     _simulation_cache: dict = field(default_factory=dict, repr=False, compare=False)
 
     def __post_init__(self):
@@ -68,6 +75,8 @@ class BrierAnalysis:
             raise ValueError(f'Unknown probability model: {self.probability_model}')
         if self.model_family not in {'open_models', 'market_models'}:
             raise ValueError(f'Unknown model family: {self.model_family}')
+        if self.params_layout not in {'families', 'flat'}:
+            raise ValueError('params_layout must be families or flat')
 
     def model_for_market(self, market):
         return 'open' if self.model_family == 'open_models' else market
@@ -75,7 +84,8 @@ class BrierAnalysis:
     def strategy_moneylines(self, market, fit, split, model_type=None):
         """Simulate the selected saved policy; return a copy with datetime dates."""
         model_type = self.model_for_market(market) if model_type is None else model_type
-        directory = self.params_root / ('open_models' if market == 'open' or model_type == 'open' else 'market_models')
+        directory = (self.params_root if self.params_layout == 'flat' else
+                     self.params_root / ('open_models' if market == 'open' or model_type == 'open' else 'market_models'))
         policy = directory / f'{market}.json'
         prediction = self.predictions / fit / model_type / self.probability_model / f'{split}_with_{market}.csv'
         if not policy.is_file():
@@ -131,7 +141,9 @@ class BrierAnalysis:
             pred = pd.read_csv(root / f'{split}_with_{market}.csv', parse_dates=['date'])
             warm = score_fights(pd.read_csv(root / f'train_with_{market}.csv'), market)
             saved = self.strategy_moneylines(market, fit, split, model_type)
-            assert pred.probability_model.eq(self.probability_model).all()
+            if 'probability_model' not in pred.columns:
+                raise ValueError(f'Missing probability_model metadata in {root}; use verified Logit exports')
+            assert pred['probability_model'].eq(self.probability_model).all()
             saved['date'] = saved.date.dt.normalize()
             pred['date'] = pred.date.dt.normalize()
             check = saved.merge(pred[KEYS + ['proba_red']], on=KEYS, how='outer', validate='one_to_one', indicator=True, suffixes=('', '_reference'))

@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import pandas as pd
 
-from ufc_betting.Models.RiskManagement.odds_sensitivity import (
+from ufc_betting.BettingStrategy.scenario_analysis.odds_sensitivity import (
     american_to_decimal, decimal_to_american, improve_prices, solve_bin, load_paired,
 )
 

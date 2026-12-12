@@ -10,11 +10,11 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from ufc_betting.BettingStrategy.betting_params import BettingParams
-from ufc_betting.BettingStrategy.betting_returns import BettingReturnCalculator as Calculator
-from ufc_betting.BettingStrategy.Convergence import realized_ev_target_bands as workflow
-from ufc_betting.BettingStrategy.Convergence import model_input
-from ufc_betting.BettingStrategy.kelly_scaling import scale_kelly_for_mdd
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+from ufc_betting.BettingStrategy.settlement.betting_returns import BettingReturnCalculator as Calculator
+from ufc_betting.BettingStrategy.scenario_analysis import realized_ev_target_bands as workflow
+from ufc_betting.BettingStrategy.inputs import model_predictions as model_input
+from ufc_betting.BettingStrategy.policies.kelly_scaling import scale_kelly_for_mdd
 
 
 class ConvergenceCalculatorTests(unittest.TestCase):
@@ -108,7 +108,8 @@ class ConvergenceCalculatorTests(unittest.TestCase):
         full = (p * odds - 1) / (odds - 1)
         batch = scale_kelly_for_mdd(p, odds, full, 500, .3)
         # Scalar reference bisection kept only here as an independent regression oracle.
-        from ufc_betting.BettingStrategy.kelly_scaling import log_return_volatility, expected_max_drawdown
+        from ufc_betting.BettingStrategy.policies.kelly_scaling import log_return_volatility
+        from ufc_betting.BettingStrategy.policies.kelly_scaling import expected_max_drawdown
         expected = []
         for prob, price, fraction in zip(p, odds, full):
             low, high = 0., 1.

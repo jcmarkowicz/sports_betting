@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 from test_search_exponential_decay import SearchDecayTests
-from ufc_betting.Models.Search.parlay_decay import ParlayDecaySearch
+from ufc_betting.BettingStrategy.search.decay.parlay_decay import ParlayDecaySearch
 
 
 class JointDecayTests(unittest.TestCase):

@@ -8,7 +8,7 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from ufc_betting.Models.Search import regularization_search as search
+from ufc_betting.Models.logit.search import regularization_search as search
 
 
 class RegularizationSearchTests(unittest.TestCase):
@@ -34,6 +34,8 @@ class RegularizationSearchTests(unittest.TestCase):
         command = train.call_args.args[0]
         self.assertEqual(command[0], search.sys.executable)
         self.assertEqual(Path(command[1]).name, 'train_lr_models.py')
+        self.assertTrue(Path(command[1]).is_file())
+        self.assertEqual(Path(command[1]).parent.name, 'LogisticRegression')
         self.assertEqual(command[2:], ['--regularization-dir', str(Path('custom_search').resolve())])
         self.assertTrue(train.call_args.kwargs['check'])
         self.assertNotIn('--reports-only', command)

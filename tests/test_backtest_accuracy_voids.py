@@ -5,8 +5,10 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from ufc_betting.BettingStrategy.Backtest.analysis_functions import pick_accuracy, bin_parlay_prob
-from ufc_betting.BettingStrategy.Backtest.backtest_plots import summary_stats, parlay_analysis
+from ufc_betting.BettingStrategy.backtesting.analysis import pick_accuracy
+from ufc_betting.BettingStrategy.backtesting.analysis import bin_parlay_prob
+from ufc_betting.BettingStrategy.backtesting.plots import summary_stats
+from ufc_betting.BettingStrategy.backtesting.plots import parlay_analysis
 from ufc_betting.Results.vegas_accuracy import score_predictions
 
 

@@ -1,0 +1,123 @@
+# Frontend model bundles
+
+This folder is the self-contained source for the report pages. It lives outside
+`src`; application code lives in `src/ufc_betting/Frontend`.
+
+Run from the project root with `.venv` activated:
+
+```powershell
+python frontend_models/build_config.py
+```
+
+This snapshots the configured models and current Kelly searches, then builds only
+changed reports. It does not train a model, optimize Kelly parameters, scrape data,
+send emails, or publish picks. Unchanged builds preserve report files and timestamps.
+To keep the pinned model artifacts and only rebuild changed reports:
+
+```powershell
+python frontend_models/build_config.py --reports-only
+```
+
+Streamlit **only reads the exported assets**. It never invokes this builder. Ship
+this entire folder with the application, including `registry.json` and each
+bundle's models, predictions, Kelly files, filters, report index and report assets.
+The original data/report directories are not required for viewing exported pages.
+
+## Current bundle
+
+`genetic_search_001` holds the latest regenerated **opening inference Logit**:
+
+| Execution odds | Input at inference | Default filter | History |
+|---|---|---|---|
+| open | proba_fair_open_diff | Flat only, Rolling mean 5, ±0.02 | Opening |
+| close1 | proba_fair_close1_diff | Flat only, EWMA 15, ±0.02 | Opening |
+| close2 | proba_fair_close2_diff | Flat only, Rolling mean 5, ±0.02 | Opening |
+
+The smoothing window counts completed **events**, matching the filter notebooks.
+All three use the opening model's fitted coefficients and preprocessing. No
+separately trained closing model is included. Both train and train+validation
+fits are saved. Validation uses train; test/live/upcoming use train+validation.
+Each market uses its `genetic_search_001` Kelly policy, including embedded opening
+controls and decay for closing odds. `provenance.json` records source paths and
+SHA-256 checksums. Original source artifacts are left in place.
+
+```
+frontend_models/
+  build_config.py
+  registry.json
+  lasso/                         # latest exported Lasso ranking and plots
+  genetic_search_001/
+    models/train/open/           # model, inference fit, scaler, encoder, metadata
+    models/trainval/open/
+    predictions/                 # each fit's matching warmup/evaluation predictions
+    kelly/                       # policies + frozen search inputs + Optuna studies
+    filters.json
+    provenance.json
+    reports/index.json           # successful build manifest
+    reports/<section>/<hash>/    # PNG, Plotly JSON, CSV
+```
+
+## Choose what each page displays
+
+Edit `registry.json`, then run the builder. Under a model's `markets`, each odds
+type has independent `display` booleans:
+
+- `training`: accuracy, ROC AUC, probability plots/tables and available coefficients.
+- `backtest`: historical validation simulation using **raw**, unfiltered returns.
+- `strategy`: saved Kelly parameters, optimization history, importance and decay.
+- `event_scaling`: all filter diagnostics, complete smoothing sweep and bankrolls.
+- `live`: recalculated tracked-fight results for that model and its selected filter.
+- `upcoming`: this model/policy/filter supplies that market's upcoming wager tables.
+- `vegas`: validation model-versus-Vegas reports.
+
+Only one model/policy may be enabled per market for `backtest`, `strategy` and
+`upcoming`. These flags explicitly select the default when more models are added.
+Training, event scaling and Vegas may display several enabled models.
+
+`best_filter` names a filter ID in that bundle's `filters.json`. Add filters there;
+the event-scaling reports include every configured filter. Live defaults to that
+pair rather than choosing a winner retrospectively from live returns. Set
+`show_other_live_filters: true` for a market or the root `show_other_live_pairs:
+true` to expand comparisons by default; the page also has an optional checkbox.
+Set `live_default: true` on exactly one enabled model per odds type to choose the
+default live model/filter pair; other enabled models appear with the comparison flag.
+`upcoming_bankroll` is the dollar bankroll used for upcoming wager previews. It is
+initialized from your existing betting config and saved with the model selection,
+so its changes invalidate the exported tables. Historical reports start at $500.
+
+To add a model, append its explicit source directories to `BUNDLES` in
+`build_config.py`, then run the file. Give it a unique ID and choose the desired
+page indicators in `registry.json`. The builder preserves existing flags and
+filter definitions, rather than resetting them on every run.
+
+## Refresh behavior
+
+Static report fingerprints include bundled model/prediction/policy bytes, filter
+settings, page flags and report code. They rebuild when those change. Saved Optuna
+studies contain trials and diagnostics: **a new Kelly search is not needed** to
+generate the Betting Strategy page. Backtest Monte Carlo is unchanged.
+
+Live/upcoming reports also depend on local result-history/event-feature files.
+Run the builder after those files update to refresh their saved reports. These
+sections must refresh as new events arrive, even when the model stays the same;
+page loads still perform no inference or report generation. Build a subset with:
+
+```powershell
+python frontend_models/build_config.py --reports-only --sections live upcoming
+```
+
+Live reports use the bundled model on locally available tracked fight features,
+and explicitly save coverage of omitted fights. They do not reuse old published
+model probabilities: existing dates use this bundle's verified saved predictions;
+new tracked dates are inferred locally at build time. Upcoming reports apply the selected model/policy/filter and
+save only Moneyline Wagers and Parlay Wagers tables per event for display, including choice
+fighter odds. These are report previews; they do not overwrite published bets.
+When upcoming CSVs lack calendar features, the builder regenerates them from the
+local statistical history in memory and saves the enriched inputs inside the
+bundle for audit. It does not change the original feature CSVs or fetch data.
+
+The AI Input Features page uses the newest exported `ranked_features.csv` under
+`reports/feature_selection` or `reports/feature_selection/lasso/**`, selected by
+modification time at bundle build. Its accompanying Lasso plots are copied from
+the same directory. The report records that source. No training-input distribution
+plot is displayed.

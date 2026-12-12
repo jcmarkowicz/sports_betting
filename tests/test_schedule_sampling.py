@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from ufc_betting.BettingStrategy.MonteCarlo.schedule_sampling import sample_schedule
+from ufc_betting.BettingStrategy.paths.schedule_sampling import sample_schedule
 
 
 class ScheduleSamplingTests(unittest.TestCase):

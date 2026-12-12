@@ -9,8 +9,8 @@ import pandas as pd
 
 from ufc_betting.config import config, settings
 from ufc_betting.UpcomingPicks.generate_bets import generate_bets
-from ufc_betting.BettingStrategy.betting_params import BettingParams
-from ufc_betting.BettingStrategy.Backtest.backtest_functions import simulate_kelly
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+from ufc_betting.BettingStrategy.backtesting.engine import simulate_kelly
 
 
 class UpcomingInferenceTests(unittest.TestCase):

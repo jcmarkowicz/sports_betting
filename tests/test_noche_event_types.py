@@ -2,8 +2,8 @@ import unittest
 
 import pandas as pd
 
-from ufc_betting.BettingStrategy.MonteCarlo.event_types import event_types
-from ufc_betting.BettingStrategy.MonteCarlo.ordered_sampling import sample_ordered_fights
+from ufc_betting.BettingStrategy.paths.event_types import event_types
+from ufc_betting.BettingStrategy.paths.ordered_sampling import sample_ordered_fights
 
 
 class NocheEventTests(unittest.TestCase):

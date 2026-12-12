@@ -3,9 +3,8 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from ufc_betting.BettingStrategy.MonteCarlo.mc_engine import (
-    settle_bankroll_paths, simulate_bankroll_paths,
-)
+from ufc_betting.BettingStrategy.monte_carlo.engine import settle_bankroll_paths
+from ufc_betting.BettingStrategy.monte_carlo.engine import simulate_bankroll_paths
 
 
 class BankrollSettlementTests(unittest.TestCase):

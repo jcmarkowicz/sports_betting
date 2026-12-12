@@ -7,12 +7,12 @@ from unittest.mock import patch
 import numpy as np
 
 from test_frozen_bootstrap_paths import FrozenBootstrapPathTests as Fixtures
-from ufc_betting.Models.Search.engine import optimize_kelly_params
-from ufc_betting.Models.Search.decay_workflow import optimize_decay_params
-from ufc_betting.BettingStrategy.betting_params import BettingParams
-from ufc_betting.BettingStrategy.Backtest.kelly_sim_input import KellySimInput
-from ufc_betting.BettingStrategy.Backtest.backtest_functions import simulate_kelly
-from ufc_betting.BettingStrategy.MonteCarlo.mc_engine import simulate_bankroll_paths
+from ufc_betting.BettingStrategy.search.kelly.engine import optimize_kelly_params
+from ufc_betting.BettingStrategy.workflows.run_decay_search import optimize_decay_params
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+from ufc_betting.BettingStrategy.inputs.kelly_sim_input import KellySimInput
+from ufc_betting.BettingStrategy.backtesting.engine import simulate_kelly
+from ufc_betting.BettingStrategy.monte_carlo.engine import simulate_bankroll_paths
 
 
 class DecayWorkflowTests(unittest.TestCase):
@@ -33,7 +33,7 @@ class DecayWorkflowTests(unittest.TestCase):
                 opening_params=root / 'open.json', closing_params=root / 'close1.json',
                 bootstrap_dir=root / 'paths', n_trials=1, bootstrap_mode='auto',
             )
-            with patch('ufc_betting.Models.Search.frozen_betting.sample_schedule',
+            with patch('ufc_betting.BettingStrategy.search.kelly.frozen_betting.sample_schedule',
                        side_effect=AssertionError('Must load saved schedules')):
                 result = optimize_decay_params(**kwargs, output_dir=root / 'decay')
             self.assertEqual(set(result['best_params']),

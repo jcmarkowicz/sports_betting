@@ -1,0 +1,50 @@
+{
+  "open": [
+    {
+      "id": "raw",
+      "filter": "Raw",
+      "label": "Raw"
+    },
+    {
+      "id": "flat_ma5",
+      "filter": "Flat only",
+      "method": "Rolling mean",
+      "window": 5,
+      "band": 0.02,
+      "history": "Opening history",
+      "label": "Flat only | MA 5 +/-0.02 | opening history"
+    }
+  ],
+  "close1": [
+    {
+      "id": "raw",
+      "filter": "Raw",
+      "label": "Raw"
+    },
+    {
+      "id": "flat_ewma15",
+      "filter": "Flat only",
+      "method": "EWMA",
+      "window": 15,
+      "band": 0.02,
+      "history": "Opening history",
+      "label": "Flat only | EWMA 15 +/-0.02 | opening history"
+    }
+  ],
+  "close2": [
+    {
+      "id": "raw",
+      "filter": "Raw",
+      "label": "Raw"
+    },
+    {
+      "id": "flat_ma5",
+      "filter": "Flat only",
+      "method": "Rolling mean",
+      "window": 5,
+      "band": 0.02,
+      "history": "Opening history",
+      "label": "Flat only | MA 5 +/-0.02 | opening history"
+    }
+  ]
+}

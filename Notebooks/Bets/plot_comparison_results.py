@@ -6,10 +6,8 @@ module does not run a simulation or write files.
 from Notebooks.Bets.simulate_and_plot import simulate_and_plot
 from ufc_betting.config import settings
 from ufc_betting.Results.comparison_calibration import plot_comparison_calibration
-from ufc_betting.BettingStrategy.Backtest.backtest_plots import (
-    plot_bankroll_distributions,
-    plot_event_accuracy_distributions,
-)
+from ufc_betting.BettingStrategy.backtesting.plots import plot_bankroll_distributions
+from ufc_betting.BettingStrategy.backtesting.plots import plot_event_accuracy_distributions
 
 
 def plot_comparison_results(

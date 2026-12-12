@@ -2,7 +2,8 @@ import unittest
 import numpy as np
 import pandas as pd
 from ufc_betting.Results.live_scaling import scaled_live_paths, reconstruct_scaled_events
-from ufc_betting.BettingStrategy.Scaling import apply_event_filters, ScalingConfig
+from ufc_betting.BettingStrategy.policies import apply_event_filters
+from ufc_betting.BettingStrategy.policies import ScalingConfig
 
 
 class LiveScalingTests(unittest.TestCase):

@@ -7,8 +7,7 @@ import unittest
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'Notebooks/Models/training'))
-from train_lr_models import placed_parlay_accuracy
+from ufc_betting.Models.logit.train_lr_models import placed_parlay_accuracy
 
 
 class ComparisonReportTests(unittest.TestCase):
@@ -32,7 +31,7 @@ class ComparisonReportTests(unittest.TestCase):
         self.assertEqual(placed_parlay_accuracy(tickets, moneylines), 100.)
 
     def test_manual_viewer_has_five_groups_and_separate_probability_tables(self):
-        notebook = json.loads((ROOT/'Notebooks/Models/training/lr_open_close_manual.ipynb').read_text(encoding='utf-8'))
+        notebook = json.loads((ROOT/'src/ufc_betting/Models/LogisticRegression/notebooks/lr_open_close_manual.ipynb').read_text(encoding='utf-8'))
         source = '\n'.join(''.join(c['source']) for c in notebook['cells'] if c['cell_type']=='code')
         ast.parse(source)
         self.assertNotIn('trainval_val', source)

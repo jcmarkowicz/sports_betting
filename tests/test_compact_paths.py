@@ -7,12 +7,13 @@ import numpy as np
 import pandas as pd
 
 import test_joint_kelly_decay_search as fixtures
-from ufc_betting.BettingStrategy.MonteCarlo.compact_paths import CompactPaths
-from ufc_betting.BettingStrategy.MonteCarlo.ordered_sampling import generate_ordered_paths
-from ufc_betting.BettingStrategy.MonteCarlo.sampled_paths import load_sampled_paths
-from ufc_betting.BettingStrategy.betting_returns import BettingReturnCalculator
-from ufc_betting.BettingStrategy.betting_params import BettingParams
-from ufc_betting.Models.Search.frozen_betting import FrozenBettingSearch, JointDecayBettingSearch
+from ufc_betting.BettingStrategy.paths.compact_paths import CompactPaths
+from ufc_betting.BettingStrategy.paths.ordered_sampling import generate_ordered_paths
+from ufc_betting.BettingStrategy.paths.sampled_paths import load_sampled_paths
+from ufc_betting.BettingStrategy.settlement.betting_returns import BettingReturnCalculator
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import FrozenBettingSearch
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import JointDecayBettingSearch
 
 
 class CompactPathTests(unittest.TestCase):
@@ -57,8 +58,8 @@ class CompactPathTests(unittest.TestCase):
             def sample(self, frame):
                 return self.rng.uniform(1.5, 3., (len(frame), 2))
         with tempfile.TemporaryDirectory() as tmp, patch(
-                'ufc_betting.BettingStrategy.MonteCarlo.price_sampling.load_density_models', return_value={}), patch(
-                'ufc_betting.BettingStrategy.MonteCarlo.price_sampling.ConditionalPriceSampler', Sampler):
+                'ufc_betting.BettingStrategy.paths.price_sampling.load_density_models', return_value={}), patch(
+                'ufc_betting.BettingStrategy.paths.price_sampling.ConditionalPriceSampler', Sampler):
             args = dict(n_paths=3, sample_prices=True, odds_type=None, progress_every=0)
             expected = generate_ordered_paths(self.frame(), **args)
             actual = generate_ordered_paths(self.frame(), storage='compact', output_path=Path(tmp)/'paths', **args)

@@ -14,6 +14,8 @@ from ufc_betting.DataPipeline.webscrapers.scraping_pipeline import (
     UFC_Webscraper,
 )
 from ufc_betting.config import config, settings
+from ufc_betting.config import TRAIN_START_YEAR, TRAIN_START_MONTH, TRAIN_START_DAY, VAL_START_DATE, TEST_START_DATE
+from ufc_betting.Models.datasets.train_test_builder import TrainTestBuilder
 
 history_dir = settings.data_dir / "scraped" / "historic"
 history_dir.mkdir(parents=True, exist_ok=True)
@@ -38,9 +40,31 @@ def env_bool(name, default):
 
 get_all_stats = env_bool("GET_ALL_STATS", False)
 get_all_odds = env_bool("GET_ALL_ODDS", False)
-generate_historical_feats = env_bool("GENERATE_HISTORICAL_FEATS", False)
-get_next_fight_stats_odds = env_bool("GET_NEXT_FIGHT_STATS_ODDS", True)
-generate_model_df = env_bool("GENERATE_MODEL_DF", True)
+generate_historical_feats = env_bool("GENERATE_HISTORICAL_FEATS", True)
+# Local execution defaults to feature regeneration from the existing combined
+# history. The GitHub workflow explicitly enables scraping/upcoming generation.
+get_next_fight_stats_odds = env_bool("GET_NEXT_FIGHT_STATS_ODDS", False)
+generate_model_df = env_bool("GENERATE_MODEL_DF", False)
+
+
+def save_model_splits(all_feats):
+    """Refresh every canonical market split from the same calendar dataset."""
+    directory = settings.data_dir / 'train_val_test' / 'splits'
+    for market, feats in (('open', config.open_feats),
+                          ('close1', config.open_close1_feats),
+                          ('close2', config.open_close2_feats)):
+        builder = TrainTestBuilder(
+            all_feats, feats, 'winner', 'date', market,
+            TRAIN_START_YEAR, TRAIN_START_MONTH, TRAIN_START_DAY,
+            required_features_only=True, retain_void_evaluation=True,
+        )
+        packet = builder.prepare_train_test(
+            val_start_date=VAL_START_DATE, test_start_date=TEST_START_DATE,
+            scale=False, save_split=True, output_dir=directory,
+        )
+        if market == 'open':
+            for split in ('train', 'val', 'test'):
+                packet[f'{split}_df'].to_csv(directory / f'{split}.csv', index=False)
 
 
 stats_repo = StatsRepository(
@@ -58,7 +82,9 @@ odds_history = None if get_all_odds else odds_repo.load_combined()
 
 
 if __name__ == "__main__":
-    scraper = UFC_Webscraper()
+    scraper = (UFC_Webscraper()
+               if (get_all_stats or get_all_odds or get_next_fight_stats_odds)
+               else None)
     features = FeatureEngineering()
 
     # scrape all stats
@@ -85,6 +111,8 @@ if __name__ == "__main__":
             ignore_upcoming=True,
         )
 
+        # build_all_stats already uses the shared calendar feature builder.
+
         output_dir = settings.data_dir / "train_val_test" / "all_feats"
         output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -92,6 +120,10 @@ if __name__ == "__main__":
             output_dir / f"entire_odds_stats_{date_today}.csv",
             index=False,
         )
+
+        # Recreate the canonical train/validation/test CSVs through the shared
+        # date-aware builder, using the same opening-model feature definition.
+        save_model_splits(all_feats)
 
 
     # get upcoming fight stats
@@ -126,6 +158,7 @@ if __name__ == "__main__":
 
         # FEATURES DATAFRAMES 
         odds_stats_df, upcoming_df = features.build_all_stats(stats_history, next_stats_df, odds_history, next_odds_df)
+        # Upcoming rows use the same calendar builder and historical context.
 
         upcoming_groups = upcoming_df.groupby('date')
         for date, group in upcoming_groups:

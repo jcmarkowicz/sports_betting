@@ -1,4 +1,4 @@
-from ufc_betting.BettingStrategy.betting_returns import BettingReturnCalculator
+from ufc_betting.BettingStrategy.settlement.betting_returns import BettingReturnCalculator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Self

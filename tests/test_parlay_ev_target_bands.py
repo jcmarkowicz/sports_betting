@@ -1,9 +1,10 @@
 import unittest
 import numpy as np
 import pandas as pd
-from ufc_betting.Models.RiskManagement.parlay_ev_target_bands import evaluate_parlays
-from ufc_betting.BettingStrategy.Backtest.backtest_functions import simulate_kelly, run_per_bet_scaling
-from ufc_betting.BettingStrategy.kelly_scaling import kelly_edge
+from ufc_betting.BettingStrategy.scenario_analysis.parlay_ev_target_bands import evaluate_parlays
+from ufc_betting.BettingStrategy.backtesting.engine import simulate_kelly
+from ufc_betting.BettingStrategy.backtesting.engine import run_per_bet_scaling
+from ufc_betting.BettingStrategy.policies.kelly_scaling import kelly_edge
 
 
 class ParlayBandsTests(unittest.TestCase):

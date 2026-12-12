@@ -1,0 +1,37 @@
+[
+  {
+    "model": "genetic_search_001",
+    "section": "training",
+    "rebuilt": false
+  },
+  {
+    "model": "genetic_search_001",
+    "section": "backtest",
+    "rebuilt": false
+  },
+  {
+    "model": "genetic_search_001",
+    "section": "strategy",
+    "rebuilt": false
+  },
+  {
+    "model": "genetic_search_001",
+    "section": "event_scaling",
+    "rebuilt": false
+  },
+  {
+    "model": "genetic_search_001",
+    "section": "vegas",
+    "rebuilt": false
+  },
+  {
+    "model": "genetic_search_001",
+    "section": "live",
+    "rebuilt": false
+  },
+  {
+    "model": "genetic_search_001",
+    "section": "upcoming",
+    "rebuilt": false
+  }
+]

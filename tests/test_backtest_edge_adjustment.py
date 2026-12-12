@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from ufc_betting.BettingStrategy.Backtest.backtest_functions import simulate_kelly
+from ufc_betting.BettingStrategy.backtesting.engine import simulate_kelly
 
 
 class EdgeAdjustmentTests(unittest.TestCase):

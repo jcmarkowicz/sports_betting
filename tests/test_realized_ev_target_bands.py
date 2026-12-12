@@ -1,6 +1,8 @@
 import unittest
 import numpy as np
-from ufc_betting.BettingStrategy.Convergence.realized_ev_target_bands import aggregate, qualifying, advance
+from ufc_betting.BettingStrategy.scenario_analysis.realized_ev_target_bands import aggregate
+from ufc_betting.BettingStrategy.scenario_analysis.realized_ev_target_bands import qualifying
+from ufc_betting.BettingStrategy.scenario_analysis.realized_ev_target_bands import advance
 
 
 class RealizedBandsTests(unittest.TestCase):

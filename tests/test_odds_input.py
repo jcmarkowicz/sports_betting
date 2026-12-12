@@ -3,8 +3,8 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from ufc_betting.Models.LogisticRegression.odds_input import replace_opening_odds
-from ufc_betting.Models.LogisticRegression.train_test_builder import TrainTestBuilder
+from ufc_betting.Models.datasets.odds_input import replace_opening_odds
+from ufc_betting.Models.datasets.train_test_builder import TrainTestBuilder
 from ufc_betting.DataPipeline.FeatureEngineering.BuildFeatures.odds_features import devig_two_way
 
 

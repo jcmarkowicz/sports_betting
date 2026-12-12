@@ -6,12 +6,13 @@ import numpy as np
 import pandas as pd
 import joblib
 from statsmodels.nonparametric.kernel_density import KDEMultivariateConditional
-from ufc_betting.BettingStrategy.MonteCarlo.mc_engine import simulate
-from ufc_betting.BettingStrategy.MonteCarlo.price_sampling import load_density_models, ConditionalPriceSampler
+from ufc_betting.BettingStrategy.monte_carlo.engine import simulate
+from ufc_betting.BettingStrategy.paths.price_sampling import load_density_models
+from ufc_betting.BettingStrategy.paths.price_sampling import ConditionalPriceSampler
 
 
-PREDICT='ufc_betting.Models.RiskManagement.open_model_close1_input.opening_model_at_close1'
-KELLY='ufc_betting.BettingStrategy.Backtest.backtest_functions.simulate_kelly'
+PREDICT='ufc_betting.BettingStrategy.inputs.open_model_close1_input.opening_model_at_close1'
+KELLY='ufc_betting.BettingStrategy.backtesting.engine.simulate_kelly'
 
 
 def predict(frame,prices,model,scaler):
@@ -35,7 +36,7 @@ def kelly(frame,**kwargs):
 class McPriceTests(unittest.TestCase):
     @patch(PREDICT, side_effect=predict)
     def test_void_fights_reach_settlement_with_closing_policies(self, pred):
-        from ufc_betting.BettingStrategy.betting_params import BettingParams
+        from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
         policies = dict(close1=BettingParams(), close2=BettingParams())
         for outcome in (2, 3):
             with self.subTest(outcome=outcome):
@@ -47,9 +48,9 @@ class McPriceTests(unittest.TestCase):
                     self.assertTrue(detail['inputs'].winner.eq(outcome).all())
 
     def test_decay_requires_complete_saved_policies_before_sampling(self):
-        from ufc_betting.BettingStrategy.betting_params import BettingParams
+        from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
         params = BettingParams()
-        with patch('ufc_betting.BettingStrategy.MonteCarlo.mc_engine._event_paths',
+        with patch('ufc_betting.BettingStrategy.monte_carlo.engine._event_paths',
                    side_effect=AssertionError('Invalid policies must fail before sampling')):
             with self.assertRaisesRegex(ValueError, 'decay_rates and opening_params'):
                 simulate(self.fights, closing_params=dict(close1=params, close2=params), **self.args)
@@ -59,8 +60,8 @@ class McPriceTests(unittest.TestCase):
 
     @patch(PREDICT, side_effect=predict)
     def test_saved_joint_json_uses_shared_calculator_and_toggle(self, pred):
-        from ufc_betting.BettingStrategy.betting_params import BettingParams
-        from ufc_betting.BettingStrategy.betting_returns import BettingReturnCalculator as Calculator
+        from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+        from ufc_betting.BettingStrategy.settlement.betting_returns import BettingReturnCalculator as Calculator
         opening = BettingParams(z=.05)
         params = BettingParams(z=.6).with_decay(
             dict(k_down=2, k_up=3, k_parlay_down=4, k_parlay_up=5), opening)
@@ -115,7 +116,7 @@ class McPriceTests(unittest.TestCase):
             path=Path(directory)/'paths.json'
             saved=simulate(self.fights,'close1',
                            event_paths_mode='save',event_paths_file=path,**self.args)
-            with patch('ufc_betting.BettingStrategy.MonteCarlo.mc_engine.sample_schedule',
+            with patch('ufc_betting.BettingStrategy.monte_carlo.engine.sample_schedule',
                        side_effect=AssertionError('Must not regenerate saved schedules')):
                 loaded=simulate(self.fights,'close1',
                                 event_paths_mode='load',event_paths_file=path,**self.args)
@@ -241,7 +242,7 @@ class McPriceTests(unittest.TestCase):
         # Include equal prices and an exact midpoint to exercise close1 ties.
         frame.loc[2, 'dec_close2_red'] = frame.loc[2, 'dec_close1_red']
         with patch.object(sampler, 'rng') as rng, patch(
-                'ufc_betting.BettingStrategy.MonteCarlo.price_sampling.sample_prices',
+                'ufc_betting.BettingStrategy.paths.price_sampling.sample_prices',
                 return_value=np.array([2.1])) as draw:
             rng.choice.return_value = 5
             rng.random.return_value = np.array([.25, .75, .9, .5])

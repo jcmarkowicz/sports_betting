@@ -1,8 +1,7 @@
 import streamlit as st
-from utils import show_image
-from ufc_betting.config import settings
+from bundle_reports import render_page
 
-st.title("Betting Simulation")
+st.title('Betting Simulation')
 st.subheader("Bet sizing")
 st.markdown(
     "The Kelly criterion gives the bankroll fraction that maximizes expected "
@@ -48,23 +47,5 @@ st.markdown(
     "and stake sizes also matter."
 )
 
-plot_dir = getattr(settings, "plot_pngs_dir", None)
-if plot_dir is None:
-    images_dir = getattr(settings, "images_dir", settings.data_dir / "images")
-    plot_dir = images_dir / "plot_pngs"
-for market, label, backtest_file in (
-    ("open", "Opening Odds", "open_backtest.png"),
-    ("close1", "Close1 Odds", "close1.png"),
-    ("close2", "Close2 Odds", "close2_backtest.png"),
-):
-    st.subheader(f"{label} — Validation Results")
-    for filename, caption in (
-        (backtest_file, "Bankroll and cumulative profit"),
-        (f"{market}_bankroll_distributions.png", "Event bankroll returns and growth"),
-        (f"{market}_event_accuracy.png", "Event accuracy and bankroll exposure"),
-    ):
-        path = plot_dir / filename
-        if path.is_file():
-            show_image(path, title=f"{label}: {caption}")
-        else:
-            st.info(f"Run val_results.ipynb to export {path}")
+
+render_page('backtest')

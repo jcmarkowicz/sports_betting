@@ -2,9 +2,9 @@ import unittest
 
 import numpy as np
 
-from ufc_betting.BettingStrategy.MonteCarlo.mc_analysis import (
-    analyze_bankroll_targets, bankroll_target_distribution, summarize_simulations,
-)
+from ufc_betting.BettingStrategy.monte_carlo.analysis import analyze_bankroll_targets
+from ufc_betting.BettingStrategy.monte_carlo.analysis import bankroll_target_distribution
+from ufc_betting.BettingStrategy.monte_carlo.analysis import summarize_simulations
 
 
 class SimulationSummaryTests(unittest.TestCase):

@@ -21,7 +21,7 @@ def generate_bets(df, select_odds=None, return_event_ev=False, *,
         raise ValueError('fit_mode must be train or trainval')
     if select_odds is not None and (isinstance(select_odds, bool) or select_odds not in (0, 1, 2)):
         raise ValueError('select_odds must be None, 0, 1, or 2')
-    root = Path(comparison_dir) if comparison_dir is not None else settings.data_dir / 'model_comparisons/lr_open_close'
+    root = Path(comparison_dir) if comparison_dir is not None else settings.saved_models_dir / 'logit'
     stages = ['open', 'close1', 'close2']
     models, scalers, encoders, features = [], [], [], []
     frame = df.copy()

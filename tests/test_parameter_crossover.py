@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from ufc_betting.Models.RiskManagement.parameter_crossover import compound, winning_ranges
+from ufc_betting.BettingStrategy.scenario_analysis.parameter_crossover import compound, winning_ranges
 
 
 class CrossoverTests(unittest.TestCase):

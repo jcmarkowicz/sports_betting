@@ -103,6 +103,26 @@ class BrierSmoothingTests(unittest.TestCase):
             self.assertEqual(analysis.flat_band, .07)
             self.assertEqual(analysis.opening_flat_band, .09)
 
+    @patch('brier_smoothing.analysis.simulate_saved_predictions')
+    def test_flat_saved_run_policies_do_not_add_a_family_subfolder(self, simulate):
+        simulate.return_value = (pd.DataFrame({'date': ['2025-01-02']}),)
+        with tempfile.TemporaryDirectory() as temp:
+            for family in ('open_models', 'market_models'):
+                analysis = BrierAnalysis(predictions=Path(temp)/'predictions',
+                    params_root=Path(temp)/'run_policies', model_family=family,
+                    params_layout='flat')
+                for market in ('open', 'close1', 'close2'):
+                    model = analysis.model_for_market(market)
+                    policy = analysis.params_root/f'{market}.json'
+                    prediction = analysis.predictions/'train'/model/'inference'/f'val_with_{market}.csv'
+                    for path in (policy, prediction):
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_text('{}')
+                    analysis.strategy_moneylines(market, 'train', 'val')
+                    self.assertEqual(simulate.call_args.kwargs['params_dir'], analysis.params_root)
+                    self.assertEqual(simulate.call_args.kwargs['predictions_path'], prediction)
+                    self.assertEqual(simulate.call_args.kwargs['model_type'], model)
+
 
 if __name__ == '__main__':
     unittest.main()

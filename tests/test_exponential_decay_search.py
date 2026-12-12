@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 import pandas as pd
-from ufc_betting.Models.RiskManagement.exponential_decay_search import MoneylineDecaySearch,decay_weights
+from ufc_betting.BettingStrategy.search.decay.exponential_decay_search import MoneylineDecaySearch,decay_weights
 
 
 class DecayTests(unittest.TestCase):
@@ -39,12 +39,12 @@ class DecayTests(unittest.TestCase):
         from unittest.mock import patch
         import matplotlib
         matplotlib.use('Agg')
-        from ufc_betting.BettingStrategy.Backtest.backtest_plots import plot_backtest
+        from ufc_betting.BettingStrategy.backtesting.plots import plot_backtest
         import matplotlib.pyplot as plt
         with patch.object(plt,'show'):
             plot_backtest(backtest,search.initial_bankroll)
         plt.close('all')
-        from ufc_betting.Models.RiskManagement.parlay_decay_search import ParlayDecaySearch
+        from ufc_betting.BettingStrategy.search.decay.parlay_decay_search import ParlayDecaySearch
         search.metadata['opening_params'].update(mdd_parlay=.3,N_parlay=800)
         search.metadata['closing_params'].update(mdd_parlay=.2,N_parlay=900)
         combined=ParlayDecaySearch(search)
@@ -66,7 +66,7 @@ class DecayTests(unittest.TestCase):
         self.assertFalse(np.allclose(a['events'].parlay_return,c['events'].parlay_return))
         np.testing.assert_allclose(events.event_return,events.moneyline_return+events.parlay_return)
         plotted,tickets=combined.simulate_kelly(combined_rates)
-        from ufc_betting.BettingStrategy.Backtest.backtest_functions import simulate_kelly
+        from ufc_betting.BettingStrategy.backtesting.engine import simulate_kelly
         via_function, via_tickets = simulate_kelly(
             frame, prob_cols=['proba_blue','proba_red'],
             fair_decimal_cols=['dec_fair_close1_blue','dec_fair_close1_red'],

@@ -6,6 +6,8 @@ ISO_DATE_FORMAT = "%Y-%m-%d"
 
 def get_event_country(dat):
     "take event location and extract the country"
+    if pd.isna(dat) or not isinstance(dat, str):
+        return None
     parts = dat.split(',')
     country = parts[-1]
     return country 
@@ -15,10 +17,17 @@ def is_valid_april_format(date_str):
     return True
 
 def get_wins_losses(dat):
-    parts = dat.split('-')
-    wins = int(parts[0])
-    losses = int(parts[1])
-    return wins, losses 
+    """Parse a fighter record such as ``12-3`` safely.
+
+    Scraped records can be missing or malformed.  Treat those values as an
+    unstarted record instead of allowing a NaN float to reach ``.split()``.
+    """
+    if pd.isna(dat) or not isinstance(dat, str):
+        return 0, 0
+    match = re.match(r"^\s*(\d+)\s*-\s*(\d+)", dat)
+    if match is None:
+        return 0, 0
+    return int(match.group(1)), int(match.group(2))
 
 def current_age(dob, current_date):
     if dob == '--':
@@ -295,4 +304,5 @@ def single_event_features(webscrape_df):
     if 'winner' in ufc_df.columns:
         ufc_df['winner_bool'] = [1 if row['winner'] == row['fighter_red'] else 0 for _, row in ufc_df.iterrows()]
     
-    return ufc_df
+    from .round_stats import add_detailed_stats
+    return add_detailed_stats(ufc_df)

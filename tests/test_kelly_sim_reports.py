@@ -10,7 +10,7 @@ for directory in (ROOT, ROOT / 'src'):
     if str(directory) not in sys.path:
         sys.path.insert(0, str(directory))
 
-from Notebooks.Bets.kelly_sim.reports import KellyReport, run_results
+from ufc_betting.Models.logit.bet_results.reports import KellyReport, run_results
 
 
 class KellyReportTests(unittest.TestCase):

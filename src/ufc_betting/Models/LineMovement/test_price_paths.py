@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
-from ..RiskManagement.lead_time_backtest import _name
+from ufc_betting.Models.LineMovement.lead_time_backtest import _name
 
 
 def plot_test_price_changes(data_dir, output_dir=None):

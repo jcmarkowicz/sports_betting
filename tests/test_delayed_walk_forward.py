@@ -8,11 +8,11 @@ import numpy as np
 import optuna
 import pandas as pd
 
-from ufc_betting.Models.RiskManagement.delayed_bayesian_search import (
+from ufc_betting.BettingStrategy.search.kelly.delayed_bayesian_search import (
     FrozenBettingSearch, log_growth, terminal_return_score,
     bootstrap_event_indices, simulate_bankroll_paths,
 )
-from ufc_betting.Models.RiskManagement.delayed_walk_forward_logit import (
+from ufc_betting.Models.logit.training.delayed_walk_forward_logit import (
     window_masks, train_opening_bundle, predict_odds, run_delayed_walk_forward,
     chronological_folds, prepare_history, validate_alpha_history,
     predict_from_alpha_history, search_alpha_history, kelly_simulation_input,
@@ -56,7 +56,7 @@ PARAMS = dict(mdd=.3, N=250, mdd_parlay=.3, N_parlay=500, z=0.,
 class DelayedWalkForwardTests(unittest.TestCase):
     def test_all_betting_searches_run_concurrently_with_saved_models(self):
         from threading import Barrier
-        from ufc_betting.Models.RiskManagement import delayed_walk_forward_logit as module
+        from ufc_betting.Models.logit.training import delayed_walk_forward_logit as module
         barrier = Barrier(3)
         configs = [dict(odds_type=odds, opening_results_dir='saved_models',
                         output_dir=f'betting_{odds}', betting_trials=trials)
@@ -91,7 +91,7 @@ class DelayedWalkForwardTests(unittest.TestCase):
                                       search.event_returns({**params, 'moneyline_max_american': np.inf}))
 
     def test_model_only_outputs_reusable_without_betting_or_refitting(self):
-        from ufc_betting.Models.RiskManagement import delayed_walk_forward_logit as module
+        from ufc_betting.Models.logit.training import delayed_walk_forward_logit as module
         with tempfile.TemporaryDirectory() as directory:
             with patch.object(module, 'FrozenBettingSearch',
                               side_effect=AssertionError('Model-only must not run betting')):
@@ -135,7 +135,7 @@ class DelayedWalkForwardTests(unittest.TestCase):
             self.assertEqual(winners.run_id.nunique(), 2)
 
     def test_python_entrypoint_accepts_csv_paths_and_returns_results(self):
-        from ufc_betting.Models.RiskManagement import delayed_walk_forward_logit as module
+        from ufc_betting.Models.logit.training import delayed_walk_forward_logit as module
         with tempfile.TemporaryDirectory() as directory:
             data_path = Path(directory) / 'fights.csv'
             alpha_path = Path(directory) / 'alphas.csv'
@@ -152,7 +152,7 @@ class DelayedWalkForwardTests(unittest.TestCase):
             self.assertEqual(run.call_args.kwargs['odds_type'], 'close2')
 
     def test_equal_ev_legs_and_bankroll_match_kelly_simulator(self):
-        from ufc_betting.BettingStrategy.Backtest.backtest_functions import simulate_kelly
+        from ufc_betting.BettingStrategy.backtesting.engine import simulate_kelly
         # The original unstable date sort reversed the middle event's rows,
         # replacing its winning first two legs with two losing legs.
         for fights_per_event in (10, 20):
@@ -234,7 +234,7 @@ class DelayedWalkForwardTests(unittest.TestCase):
             self.assertLess(fold['train_end'], fold['validation_start'])
 
     def test_fold_preprocessors_fit_only_training_rows(self):
-        from ufc_betting.Models.RiskManagement import delayed_walk_forward_logit as module
+        from ufc_betting.Models.logit.training import delayed_walk_forward_logit as module
         seen = []
         original = module.make_preprocessor
         def capture(frame):
@@ -432,17 +432,17 @@ class DelayedWalkForwardTests(unittest.TestCase):
             self.assertTrue((result['calibration_predictions'].date < pd.Timestamp('2021-01-01')).all())
             self.assertEqual(len(result['alpha_history']), 9)
             self.assertTrue((Path(directory) / '2021-04-01/bootstrap_paths.npz').exists())
-            with patch('ufc_betting.Models.RiskManagement.delayed_walk_forward_logit.train_opening_bundle',
+            with patch('ufc_betting.Models.logit.training.delayed_walk_forward_logit.train_opening_bundle',
                        side_effect=AssertionError('Must not rerun alpha search')):
                 again = run_delayed_walk_forward(
                     self.data, '2020-10-01', '2021-07-01', Path(directory) / 'reuse',
                     features=self.features, betting_trials=2, k=30,
                     alpha_history=result['alpha_history'], odds_type='close2')
             self.assertTrue(again['predictions'].odds_type.eq('close2').all())
-            from ufc_betting.Models.RiskManagement.delayed_walk_forward_logit import run_search
-            with patch('ufc_betting.Models.RiskManagement.delayed_walk_forward_logit.fit_opening_bundle',
+            from ufc_betting.Models.logit.training.delayed_walk_forward_logit import run_search
+            with patch('ufc_betting.Models.logit.training.delayed_walk_forward_logit.fit_opening_bundle',
                        side_effect=AssertionError('Must not refit saved models')), patch(
-                       'ufc_betting.Models.RiskManagement.delayed_walk_forward_logit.train_opening_bundle',
+                       'ufc_betting.Models.logit.training.delayed_walk_forward_logit.train_opening_bundle',
                        side_effect=AssertionError('Must not search alpha')):
                 reused = run_search(
                     self.data, opening_results_dir=directory,
@@ -461,7 +461,7 @@ class DelayedWalkForwardTests(unittest.TestCase):
                 with self.assertRaisesRegex(FileNotFoundError, 'Saved opening model missing'):
                     run_search(self.data, opening_results_dir=directory,
                                output_dir=Path(directory) / 'missing_model')
-            from ufc_betting.BettingStrategy.Backtest.backtest_functions import simulate_kelly
+            from ufc_betting.BettingStrategy.backtesting.engine import simulate_kelly
             for run in (result, again):
                 betting_data = run['betting_data']
                 self.assertIsInstance(betting_data, pd.DataFrame)
@@ -489,7 +489,7 @@ class DelayedWalkForwardTests(unittest.TestCase):
             self.assertTrue(result['windows'].iloc[-1].partial_test_window)
 
     def test_default_output_folder_saves_all_result_dataframes(self):
-        from ufc_betting.Models.RiskManagement import delayed_walk_forward_logit as module
+        from ufc_betting.Models.logit.training import delayed_walk_forward_logit as module
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / 'search_results'
             with patch.object(module, 'DEFAULT_OUTPUT_DIR', output):

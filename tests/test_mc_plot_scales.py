@@ -5,10 +5,10 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 
-from ufc_betting.BettingStrategy.MonteCarlo.mc_plots import (
-    plot_bankroll_paths, plot_terminal_return_distributions,
-    plot_terminal_return_violin, plot_max_drawdown_violin,
-)
+from ufc_betting.BettingStrategy.monte_carlo.plots import plot_bankroll_paths
+from ufc_betting.BettingStrategy.monte_carlo.plots import plot_terminal_return_distributions
+from ufc_betting.BettingStrategy.monte_carlo.plots import plot_terminal_return_violin
+from ufc_betting.BettingStrategy.monte_carlo.plots import plot_max_drawdown_violin
 
 
 class PlotScaleTests(unittest.TestCase):

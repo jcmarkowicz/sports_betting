@@ -2,10 +2,11 @@ import unittest
 from unittest.mock import patch
 import numpy as np
 import pandas as pd
-from ufc_betting.Models.Search.rolling_brier import rolling_brier_shortfall
-from ufc_betting.Models.Search.frozen_betting import FrozenBettingSearch, JointDecayBettingSearch
-from ufc_betting.Models.Search.engine import optimize_kelly_params
-from ufc_betting.BettingStrategy.betting_params import BettingParams
+from ufc_betting.BettingStrategy.search.kelly.rolling_brier import rolling_brier_shortfall
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import FrozenBettingSearch
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import JointDecayBettingSearch
+from ufc_betting.BettingStrategy.search.kelly.engine import optimize_kelly_params
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
 import test_joint_kelly_decay_search as fixtures
 
 

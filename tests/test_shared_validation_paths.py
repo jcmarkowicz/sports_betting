@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ufc_betting.BettingStrategy.MonteCarlo.ordered_sampling import generate_ordered_paths
-from ufc_betting.BettingStrategy.MonteCarlo.sampled_paths import attach_path_predictions
+from ufc_betting.BettingStrategy.paths.ordered_sampling import generate_ordered_paths
+from ufc_betting.BettingStrategy.inputs.path_predictions import attach_path_predictions
 
 
 class SharedValidationPathsTests(unittest.TestCase):
@@ -53,6 +53,44 @@ class SharedValidationPathsTests(unittest.TestCase):
         ]:
             with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
                 attach_path_predictions(self.paths, predictions, odds_type='close1')
+
+    def test_missing_predictions_can_warn_and_skip_without_changing_saved_paths(self):
+        original = [frame.copy(deep=True) for frame in self.paths]
+        donor = self.paths[0].source_row_position.iloc[0]
+        predictions = self.predictions.drop(index=donor)
+        with self.assertWarnsRegex(UserWarning, 'Missing predictions'):
+            chosen = attach_path_predictions(self.paths, predictions, odds_type='open',
+                                             skip_missing_predictions=True)
+        self.assertEqual(len(chosen), len(original))
+        self.assertLess(sum(map(len, chosen)), sum(map(len, original)))
+        for before, after, saved in zip(original, chosen, self.paths):
+            expected = before.loc[before.source_row_position.ne(donor)]
+            self.assertEqual(after.source_row_position.tolist(), expected.source_row_position.tolist())
+            self.assertTrue(after.proba_red.notna().all())
+            pd.testing.assert_frame_equal(before, saved)
+        self.assertEqual(chosen[0].attrs['prediction_coverage']['skipped_unique_fights'], 1)
+
+    def test_empty_cards_remain_zero_bet_events_in_search(self):
+        import test_joint_kelly_decay_search as fixtures
+        from ufc_betting.BettingStrategy.search.kelly.frozen_betting import FrozenBettingSearch
+        from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+        source = fixtures.JointKellyDecayTests().frame()
+        source['source_date'] = source.date
+        source['sampled_event_id'] = np.repeat([0, 1, 2], 2)
+        second = source.copy()
+        second.iloc[:2] = source.iloc[2:4].to_numpy()
+        second.loc[:1, 'date'] = source.date.iloc[0]
+        second.loc[:1, 'sampled_event_id'] = 0
+        predictions = source.iloc[2:].copy()
+        with self.assertWarnsRegex(UserWarning, 'Missing predictions'):
+            attached = attach_path_predictions([source, second], predictions,
+                                               odds_type='open', skip_missing_predictions=True)
+        self.assertEqual([p.date.nunique() for p in attached], [2, 3])
+        search = FrozenBettingSearch(predictions, sampled_paths=attached, score_type='event_log_growth')
+        result = search.simulate(BettingParams(mdd=.2, N=100, mdd_parlay=.1, N_parlay=100, z=0))
+        self.assertEqual(result['bankroll'].shape, (2, 4))
+        self.assertEqual(result['bankroll'][0, 0], 500.)
+        self.assertEqual(result['bankroll'][0, 1], 500.)
 
     def test_stale_aliases_cannot_override_selected_predictions(self):
         paths = [p.assign(choice_proba=.99, se=4., risk_proba_red=.99) for p in self.paths]

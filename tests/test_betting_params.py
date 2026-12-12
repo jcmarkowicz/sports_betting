@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ufc_betting.BettingStrategy.betting_params import BettingParams
-from ufc_betting.BettingStrategy.Backtest.kelly_sim_input import KellySimInput
-from ufc_betting.BettingStrategy.Backtest.backtest_functions import simulate_kelly
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+from ufc_betting.BettingStrategy.inputs.kelly_sim_input import KellySimInput
+from ufc_betting.BettingStrategy.backtesting.engine import simulate_kelly
 
 
 class BettingParamsTests(unittest.TestCase):

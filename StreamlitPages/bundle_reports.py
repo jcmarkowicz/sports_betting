@@ -1,0 +1,134 @@
+"""Render saved frontend assets. No model inference, simulation or search on load."""
+from pathlib import Path
+
+import pandas as pd
+import plotly.io as pio
+import streamlit as st
+
+from ufc_betting.Frontend.registry import ROOT, inside, load_registry, read_json, digest, selected_models
+
+BUILD_COMMAND = 'python frontend_models/build_config.py'
+
+
+@st.cache_data(show_spinner=False)
+def csv(path, version):
+    return pd.read_csv(path)
+
+
+@st.cache_data(show_spinner=False)
+def plotly_json(path, version):
+    return Path(path).read_text(encoding='utf-8')
+
+
+def registry():
+    try:
+        return load_registry()
+    except (OSError, ValueError, KeyError) as error:
+        st.info(f'Frontend models are not ready: {error}. Run `{BUILD_COMMAND}`.')
+        st.stop()
+
+
+def catalog(model, section):
+    bundle = inside(ROOT, model['directory'])
+    try:
+        index = read_json(bundle / 'reports/index.json')
+        saved = index['sections'][section]
+        if saved.get('configuration') != model or saved.get('filters_sha256') != digest(bundle / 'filters.json'):
+            raise ValueError('Model selections or filters changed after the last report build')
+        st.caption(f'{model["label"]} | Saved report: {saved["built_at"]}')
+        return bundle, saved['items']
+    except (OSError, KeyError, ValueError) as error:
+        st.info(f'Saved {section} reports are unavailable: {error}. Run `{BUILD_COMMAND}`.')
+        return bundle, []
+
+
+def render_asset(bundle, item, *, key=''):
+    path = inside(bundle, item['path'])
+    if not path.is_file():
+        st.info(f'Missing saved report: {path.name}. Run `{BUILD_COMMAND}`.')
+        return
+    if item.get('hidden'):
+        return
+    st.subheader(item['title'])
+    if item['kind'] == 'image':
+        st.image(str(path), width='stretch')
+    elif item['kind'] == 'plotly':
+        figure = pio.from_json(plotly_json(str(path), path.stat().st_mtime_ns))
+        figure.update_layout(template='none', plot_bgcolor='rgba(0,0,0,0)', paper_bgcolor='rgba(0,0,0,0)', font=dict(color=None))
+        st.plotly_chart(figure, width='stretch', theme='streamlit', key=f'{key}_{item["path"]}',
+                        config={'displaylogo':False, 'scrollZoom':False})
+    else:
+        frame = csv(str(path), path.stat().st_mtime_ns)
+        st.dataframe(frame, hide_index=True, width='stretch',
+            column_config={'Wager':st.column_config.NumberColumn(format='$%.2f'),
+                           'Win probability':st.column_config.NumberColumn(format='%.3f')})
+
+
+def render_page(section):
+    value = registry()
+    selected = selected_models(value, section)
+    live_others = False
+    if section == 'live':
+        live_others = st.checkbox('Show other configured model/filter pairs',
+            value=value.get('show_other_live_pairs', False) or any(
+                spec.get('show_other_live_filters', False) for _, _, spec in selected), key='other_live_pairs')
+        if not live_others:
+            selected = [(model, market, spec) for model, market, spec in selected if spec.get('live_default', False)]
+    if not selected:
+        st.info(f'No models have display.{section} enabled in frontend_models/registry.json.')
+        return
+    for model in value['models']:
+        markets = [market for candidate, market, spec in selected if candidate['id'] == model['id']]
+        if not markets:
+            continue
+        bundle, items = catalog(model, section)
+        if section == 'training':
+            groups = list(dict.fromkeys(item.get('group', 'Reports') for item in items))
+            if groups:
+                for tab, group in zip(st.tabs(groups), groups):
+                    with tab:
+                        for item in items:
+                            if item.get('group', 'Reports') == group and item.get('market') in (None, *markets):
+                                render_asset(bundle, item, key=model['id'])
+            continue
+        if section == 'upcoming':
+            from datetime import datetime
+            from zoneinfo import ZoneInfo
+            for group in sorted({item['group'] for item in items}):
+                if group < datetime.now(ZoneInfo('America/New_York')).date().isoformat():
+                    continue
+                st.header(group)
+                for item in items:
+                    if item['group'] == group and not item.get('hidden'):
+                        path = inside(bundle, item['path'])
+                        frame = csv(str(path), path.stat().st_mtime_ns)
+                        frame = frame.loc[frame.Market.isin(markets)]
+                        st.subheader(item['title'])
+                        st.dataframe(frame, hide_index=True, width='stretch',
+                            column_config={'Wager':st.column_config.NumberColumn(format='$%.2f'),
+                                'Win probability':st.column_config.NumberColumn(format='%.3f')})
+            if not items:
+                st.info('No upcoming event reports have been built from local event features.')
+            continue
+        for tab, market in zip(st.tabs(markets), markets):
+            with tab:
+                spec = model['markets'][market]
+                show_other = False
+                if section == 'live':
+                    show_other = live_others
+                    filters = read_json(bundle / 'filters.json')[market]
+                    chosen = next(c for c in filters if c['id'] == spec['best_filter'])
+                    st.caption(f'Default pair: {model["id"]} | {chosen["label"]}')
+                for item in items:
+                    if item.get('market') not in (None, market):
+                        continue
+                    if section == 'live' and item.get('pair') and not show_other and item['pair'] != spec['best_filter']:
+                        continue
+                    if section == 'live' and item['title'] == 'Configured live filter results' and not show_other:
+                        path = inside(bundle, item['path'])
+                        summary = csv(str(path), path.stat().st_mtime_ns)
+                        st.dataframe(summary.loc[summary.filter_id.eq(spec['best_filter'])], hide_index=True, width='stretch')
+                        continue
+                    if item.get('filter_label'):
+                        st.caption(item['filter_label'])
+                    render_asset(bundle, item, key=f'{model["id"]}_{market}')

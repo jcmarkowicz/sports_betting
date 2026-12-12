@@ -39,6 +39,7 @@ class StatsRepository:
     non_merged_stats_file: Path
 
     key_columns: tuple[str, ...] = (
+        "fight_url",
         "fighter_red",
         "fighter_blue",
         "event_date",
@@ -136,7 +137,7 @@ class StatsRepository:
             return history
 
         staged_stats = non_merged_stats.copy()
-        staged_stats.drop_duplicates(
+        staged_stats = staged_stats.drop_duplicates(
             subset=list(self.key_columns),
             keep="last",
         ).reset_index(drop=True)
@@ -249,8 +250,10 @@ class StatsRepository:
         history: pd.DataFrame,
         non_merged: pd.DataFrame,
     ) -> None:
-        history_columns = list(history.columns)
-        non_merged_columns = list(non_merged.columns)
+        from ufc_betting.DataPipeline.FeatureEngineering.BuildFeatures.round_stats import ROUND_RAW_COLUMNS
+        optional = set(ROUND_RAW_COLUMNS)
+        history_columns = [c for c in history.columns if c not in optional]
+        non_merged_columns = [c for c in non_merged.columns if c not in optional]
 
         # use set so order doesnt matter
         if set(history_columns) == set(non_merged_columns):

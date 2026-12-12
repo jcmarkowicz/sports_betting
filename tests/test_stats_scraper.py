@@ -37,6 +37,7 @@ class Element:
 
 
 class Browser:
+    page_source = "<html></html>"
     def __init__(self, pages):
         self.pages, self.generation, self.visited, self.quit_count = pages, 0, [], 0
 
@@ -108,6 +109,25 @@ def fixture(statuses=('W', 'L')):
 
 
 class StatsScraperTests(unittest.TestCase):
+    def test_completed_fights_support_current_and_legacy_links(self):
+        for source in ('data-link', 'anchor', 'onclick'):
+            with self.subTest(source=source):
+                driver = fixture()
+                for event in range(3):
+                    rows = driver.pages[f'event/{event}']['children']['b-fight-details__table-body'][0]['children']['b-fight-details__table-row']
+                    for position, row in enumerate(rows, 1):
+                        url = f'fight/{event}/{position}'
+                        row['attrs'] = {}
+                        if source == 'anchor':
+                            row['children']['a[href*="/fight-details/"]'] = [node(attrs={'href': url})]
+                        elif source == 'onclick':
+                            row['attrs'][source] = f'window.location="{url}"'
+                        else:
+                            row['attrs'][source] = url
+                frame = self.run_scrape(driver)
+                self.assertEqual(len(frame), 6)
+                self.assertEqual(frame.bout_position.tolist(), [1, 2, 1, 2, 1, 2])
+
     def test_upcoming_event_is_skipped_by_content_not_position(self):
         for upcoming_event in (0, 1, 2):
             with self.subTest(upcoming_event=upcoming_event):

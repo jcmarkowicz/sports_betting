@@ -5,48 +5,57 @@ import matplotlib.pyplot as plt
 from scipy.stats import pearsonr, spearmanr
 from dataclasses import replace
 
-from .analysis import metrics, score_fights
+from .analysis import metrics, score_fights, event_period
 from .statistics import block_pearson_ci
+from .bankrolls import (
+    smoothing_scenarios, calendar_bankrolls, plot_bankroll_curves, opening_curve_returns, curve_settings,
+    merge_curve_options, select_validation_winners,
+)
 
-def run_sweep(analysis, target_market="open"):
+def run_sweep(analysis, target_market="open", *, bankroll_curves=None, display_period='Validation'):
     """Evaluate opening trend and scaling scenarios."""
     analysis = replace(analysis)
     smoothing_results = {}
     smoothing_metric_rows = []
     smoothing_count_rows = []
-    for method in ['EWMA', 'Rolling mean']:
-        for window in [5, 10]:
-            for cutoff in [0.02, 0.03]:
-                analysis.smooth_method = method
-                analysis.smooth_span = window
-                analysis.opening_flat_band = cutoff
-                analysis.flat_band = cutoff
-                result = analysis.analyze_closing(target_market)
-                key = (method, window, cutoff)
-                smoothing_results[key] = result
-                event = result['events']
-                active = result['filtered']
-                assert active.opening_prior_slope.abs().gt(cutoff).all()
-                assert (active.source_date < active.index).all()
-                smoothing_count_rows.append(dict(smoothing=method, window=window, cutoff=cutoff, total_events=len(event), retained_events=len(active), excluded_flat=len(event) - len(active), uptrend_events=int(active.trend.eq('Uptrend').sum()), downtrend_events=int(active.trend.eq('Downtrend').sum())))
-                for period, part in [('Combined', active), *list(active.groupby('split', sort=False))]:
-                    for strategy in ['Original', 'Prior-Brier reductions', 'Volatility only', 'Combined']:
-                        smoothing_metric_rows.append(dict(smoothing=method, window=window, cutoff=cutoff, period=period, strategy='Flat filter only' if strategy == 'Original' else strategy, **metrics(part[strategy])))
+    for method, window, cutoff in smoothing_scenarios(bankroll_curves):
+        analysis.smooth_method = method
+        analysis.smooth_span = window
+        analysis.opening_flat_band = cutoff
+        analysis.flat_band = cutoff
+        result = analysis.analyze_closing(target_market)
+        key = (method, window, cutoff)
+        smoothing_results[key] = result
+        event = result['events']
+        active = result['filtered']
+        assert active.opening_prior_slope.abs().gt(cutoff).all()
+        assert (active.source_date < active.index).all()
+        shown_events, shown_active = event_period(event, display_period), event_period(active, display_period)
+        smoothing_count_rows.append(dict(smoothing=method, window=window, cutoff=cutoff, period=display_period,
+            total_events=len(shown_events), retained_events=len(shown_active), excluded_flat=len(shown_events) - len(shown_active),
+            uptrend_events=int(shown_active.trend.eq('Uptrend').sum()), downtrend_events=int(shown_active.trend.eq('Downtrend').sum())))
+        for period, part in [('Combined', active), *list(active.groupby('split', sort=False))]:
+            for strategy in ['Original', 'Prior-Brier reductions', 'Volatility only', 'Combined']:
+                smoothing_metric_rows.append(dict(smoothing=method, window=window, cutoff=cutoff, period=period, strategy='Flat filter only' if strategy == 'Original' else strategy, **metrics(part[strategy])))
     smoothing_counts = pd.DataFrame(smoothing_count_rows)
     smoothing_metrics = pd.DataFrame(smoothing_metric_rows)
     raw_events = next(iter(smoothing_results.values()))['events']
-    raw_metrics = metrics(raw_events.return_pct)
-    print('EVENT COUNTS:')
+    shown_raw = event_period(raw_events, display_period)
+    raw_metrics = metrics(shown_raw.return_pct)
+    print(f'{display_period.upper()} EVENT COUNTS:')
     print(smoothing_counts.to_string(index=False))
-    print(f'\nUNFILTERED BASELINE (all {len(raw_events)} events):')
+    print(f'\n{display_period.upper()} UNFILTERED BASELINE ({len(shown_raw)} events):')
     print(pd.Series(raw_metrics).to_string())
-    print('\nCOMBINED VALIDATION + TEST RESULTS:')
-    print(smoothing_metrics.loc[smoothing_metrics.period.eq('Combined')].to_string(index=False, float_format=lambda x: f'{x:.4f}'))
-    reference = smoothing_metrics.loc[(smoothing_metrics.smoothing == 'EWMA') & (smoothing_metrics.window == 5) & (smoothing_metrics.cutoff == 0.03) & (smoothing_metrics.period == 'Combined') & (smoothing_metrics.strategy == 'Combined')].iloc[0]
+    print(f'\n{display_period.upper()} RESULTS:')
+    print(smoothing_metrics.loc[smoothing_metrics.period.eq(display_period)].to_string(index=False, float_format=lambda x: f'{x:.4f}'))
     return smoothing_results, smoothing_counts, smoothing_metrics, raw_events, raw_metrics
 
-def plot_smoothing_comparison(smoothing_results, smoothing_metrics, raw_events, raw_metrics):
-    """Plot scenario risk, growth, and calendar-aligned wealth."""
+def plot_smoothing_comparison(smoothing_results, smoothing_metrics, raw_events, raw_metrics, *, period='Validation'):
+    """Plot scenario performance within validation by default, including the raw baseline."""
+    raw_events = event_period(raw_events, period)
+    if raw_events.empty:
+        raise ValueError(f'No {period} events to compare')
+    raw_metrics = metrics(raw_events.return_pct)
     scenario_keys = list(smoothing_results)
     scenario_labels = [f'{method} {window}\n+/-{cutoff:.2f}' for method, window, cutoff in scenario_keys]
     strategies = ['Flat filter only', 'Prior-Brier reductions', 'Volatility only', 'Combined']
@@ -55,30 +64,34 @@ def plot_smoothing_comparison(smoothing_results, smoothing_metrics, raw_events, 
         for offset, strategy in zip([-0.3, -0.1, 0.1, 0.3], strategies):
             values = []
             for method, window, cutoff in scenario_keys:
-                row = smoothing_metrics.loc[(smoothing_metrics.smoothing == method) & (smoothing_metrics.window == window) & (smoothing_metrics.cutoff == cutoff) & (smoothing_metrics.period == 'Combined') & (smoothing_metrics.strategy == strategy)].iloc[0]
+                row = smoothing_metrics.loc[(smoothing_metrics.smoothing == method) & (smoothing_metrics.window == window) & (smoothing_metrics.cutoff == cutoff) & (smoothing_metrics.period == period) & (smoothing_metrics.strategy == strategy)].iloc[0]
                 values.append(row[column])
-            ax.bar(np.arange(8) + offset, values, width=0.19, label=strategy)
+            ax.bar(np.arange(len(scenario_keys)) + offset, values, width=0.19, label=strategy)
         ax.axhline(raw_metrics[column], color='gray', ls='--', label='Raw unfiltered baseline')
-        ax.set_xticks(np.arange(8), scenario_labels, fontsize=8)
+        ax.set_xticks(np.arange(len(scenario_keys)), scenario_labels, fontsize=8)
         ax.set(title=title)
         ax.legend(fontsize=8)
         ax.grid(axis='y', alpha=0.2)
         ax.set_axisbelow(True)
+    fig.suptitle(f'{period} only: smoothing performance' if period != 'Combined' else 'Validation + test: smoothing performance')
     plt.show()
     fig, axes = plt.subplots(2, 2, figsize=(17, 10), sharex=True, constrained_layout=True)
     for ax, strategy in zip(axes.flat, strategies):
         for key, result in smoothing_results.items():
             method, window, cutoff = key
             col = 'Original' if strategy == 'Flat filter only' else strategy
-            r = result['filtered'][col].reindex(raw_events.index, fill_value=0)
+            r = event_period(result['filtered'], period)[col].reindex(raw_events.index, fill_value=0)
+            assert r.loc[~result['events'].reindex(raw_events.index).opening_keep].eq(0).all()
             ax.plot(r.index, (1 + r / 100).cumprod(), label=f'{method} {window}, +/-{cutoff:.2f}')
         ax.set_yscale('log')
         ax.set(title=strategy, ylabel='Wealth from 1 unit', xlabel='Event date')
-        ax.axvline(raw_events.loc[raw_events.split.eq('Test')].index.min(), color='gray', ls=':')
+        if period == 'Combined' and raw_events.split.eq('Test').any():
+            ax.axvline(raw_events.loc[raw_events.split.eq('Test')].index.min(), color='gray', ls=':')
         ax.legend(fontsize=7)
         ax.grid(alpha=0.2)
+    fig.suptitle(f'{period} only: wealth paths' if period != 'Combined' else 'Validation + test: wealth paths')
     plt.show()
-    print('Validation/test metrics are available in smoothing_metrics (period column).')
+    print(f'Displayed period: {period}. All period summaries remain available in smoothing_metrics.')
 
 def report_scaling_effects(smoothing_results):
     """Audit volatility multipliers and summarize scaling effects."""
@@ -267,36 +280,35 @@ def report_event_correlations(analysis, smoothing_results):
     print(event_only_correlations.to_string(index=False, float_format=lambda x: f'{x:.4f}'))
     return event_only_correlation_pairs, event_only_correlations
 
-def report_bankrolls(smoothing_results):
-    """Plot validation and test bankrolls starting at 500 each."""
-    bankroll_case = smoothing_results['EWMA', 5, 0.02]
-    bankroll_all = bankroll_case['events'].sort_index()
-    bankroll_active = bankroll_case['filtered'].sort_index()
-    bankroll_variants = {'Raw unfiltered': bankroll_all.return_pct, 'Remove flat only': bankroll_active.return_pct.reindex(bankroll_all.index, fill_value=0), 'Volatility only': bankroll_active['Volatility only'].reindex(bankroll_all.index, fill_value=0), 'Prior-Brier only': bankroll_active['Prior-Brier reductions'].reindex(bankroll_all.index, fill_value=0), 'Combined': bankroll_active['Combined'].reindex(bankroll_all.index, fill_value=0)}
-    bankroll_paths = {}
-    bankroll_summary_rows = []
-    fig, axes = plt.subplots(2, 1, figsize=(15, 10), constrained_layout=True)
-    colors = ['gray', 'tab:blue', 'tab:orange', 'tab:purple', 'tab:green']
-    for ax, period in zip(axes, ['Validation', 'Test']):
-        dates = bankroll_all.index[bankroll_all.split.eq(period)]
-        start_date = dates.min() - pd.Timedelta(days=1)
-        for (label, series), color in zip(bankroll_variants.items(), colors):
-            returns = series.reindex(dates)
-            assert returns.notna().all() and returns.gt(-100).all()
-            if label != 'Raw unfiltered':
-                assert returns.loc[~bankroll_all.loc[dates, 'opening_keep']].eq(0).all()
-            path = pd.Series(np.r_[500.0, 500.0 * (1 + returns / 100).cumprod().to_numpy()], index=pd.DatetimeIndex([start_date, *dates]))
-            bankroll_paths[period, label] = path
-            assert path.iloc[0] == 500.0
-            ax.plot(path.index, path, color=color, label=f'{label}: {path.iloc[-1]:,.0f}', lw=1.6)
-            bankroll_summary_rows.append(dict(period=period, strategy=label, calendar_events=len(dates), retained_events=len(dates) if label == 'Raw unfiltered' else int(bankroll_all.loc[dates, 'opening_keep'].sum()), starting_bankroll=500.0, ending_bankroll=path.iloc[-1], net_profit=path.iloc[-1] - 500.0, cumulative_return_pct=100 * (path.iloc[-1] / 500.0 - 1)))
-        ax.axhline(500, color='black', ls=':', lw=0.8)
-        ax.set(title=f'{period}: independent starting bankroll of 500', ylabel='Bankroll', xlabel='Event date')
-        ax.legend(fontsize=9)
-        ax.grid(alpha=0.2)
-    fig.suptitle('Compounded event returns: EWMA-5, +/-0.02', fontsize=14)
-    plt.show()
-    bankroll_period_summary = pd.DataFrame(bankroll_summary_rows)
-    print(bankroll_period_summary.to_string(index=False, float_format=lambda x: f'{x:,.2f}'))
-    return bankroll_paths, bankroll_period_summary
+def report_bankrolls(smoothing_results, *, curves=None, periods=('Combined', 'Validation', 'Test'), initial_bankroll=500., analysis=None,
+                     add_validation_winners=True):
+    """Display exactly the selected opening curves using their original gated returns."""
+    if curves is None:
+        curves = [{'filter': 'Raw', 'label': 'Raw unfiltered'}] + [
+            dict(filter=kind, method='EWMA', window=5, band=.02, label=label)
+            for kind, label in [('Flat only', 'Remove flat only'), ('Volatility only', 'Volatility only'),
+                                ('Prior-Brier only', 'Prior-Brier only'), ('Combined', 'Combined')]]
+    results = dict(smoothing_results)
+    if analysis is not None:
+        for curve in curve_settings(curves):
+            if curve['filter'] == 'Raw':
+                continue
+            key = curve['method'], curve['window'], curve['band']
+            if key not in results:
+                settings = replace(analysis, smooth_method=key[0], smooth_span=key[1],
+                                   flat_band=key[2], opening_flat_band=key[2])
+                results[key] = settings.analyze_closing('open')
+    candidates = [dict(filter=kind, method=method, window=window, band=band)
+                  for method, window, band in results for kind in ('Flat only', 'Volatility only', 'Prior-Brier only', 'Combined')]
+    options = merge_curve_options(curves, candidates if add_validation_winners else [])
+    events, resolved = opening_curve_returns(results, options)
+    resolved = select_validation_winners(events, resolved, curves, initial_bankroll=initial_bankroll,
+                                          add_winners=add_validation_winners)
+    paths, summary = calendar_bankrolls(events, resolved, periods=periods, initial_bankroll=initial_bankroll)
+    print(f'Automatically added {sum(curve["auto_added"] for curve in resolved)} validation winners; '
+          f'raw validation bankroll: ${resolved[0]["raw_validation_bankroll"]:,.2f}')
+    plot_bankroll_curves(paths, title='Opening: manual curves + validation winners' if add_validation_winners else 'Opening: selected filter bankrolls',
+                         periods=periods, initial_bankroll=initial_bankroll)
+    print(summary.to_string(index=False, float_format=lambda value: f'{value:,.2f}'))
+    return paths, summary
 

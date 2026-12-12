@@ -2,10 +2,10 @@ import unittest
 import numpy as np
 from dataclasses import replace
 import test_joint_kelly_decay_search as fixtures
-from ufc_betting.BettingStrategy.betting_params import BettingParams
-from ufc_betting.BettingStrategy.kelly_scaling import scale_kelly_for_mdd
-from ufc_betting.Models.Search.exponential_decay import MoneylineDecaySearch
-from ufc_betting.Models.Search.parlay_decay import ParlayDecaySearch
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+from ufc_betting.BettingStrategy.policies.kelly_scaling import scale_kelly_for_mdd
+from ufc_betting.BettingStrategy.search.decay.exponential_decay import MoneylineDecaySearch
+from ufc_betting.BettingStrategy.search.decay.parlay_decay import ParlayDecaySearch
 
 
 class ParlayOnlyDecayTests(unittest.TestCase):

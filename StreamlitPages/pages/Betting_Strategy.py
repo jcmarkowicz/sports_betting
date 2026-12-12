@@ -1,80 +1,9 @@
-"""Display saved Kelly searches and explain the implemented betting controls."""
-import ast
-from pathlib import Path
-
-import pandas as pd
 import streamlit as st
+from bundle_reports import render_page
 
-from utils import display_paginated_df, show_image
-from ufc_betting.config import settings
-
-
-def parameter_table(path):
-    """Expand configured controls into readable rows, omitting unset values."""
-    frame = pd.read_csv(path, keep_default_na=False)
-    if not {"parameter", "Best parameters"} <= set(frame.columns):
-        raise ValueError("Expected parameter and Best parameters columns")
-    rows = []
-
-    def append_value(name, value):
-        if isinstance(value, dict):
-            for key, item in value.items():
-                append_value(f"{name}.{key}", item)
-        else:
-            if value is None or (isinstance(value, str) and value.strip().lower() in
-                                 {"", "none", "null", "nan", "not set"}):
-                return
-            if pd.api.types.is_scalar(value) and pd.isna(value):
-                return
-            if isinstance(value, (int, float)):
-                value = f"{value:.4f}"
-            rows.append({"Parameter": name, "Value": str(value)})
-
-    for name, value in frame[["parameter", "Best parameters"]].itertuples(index=False, name=None):
-        if isinstance(value, str) and value:
-            try:
-                value = ast.literal_eval(value)
-            except (ValueError, SyntaxError):
-                pass
-        append_value(name, value)
-    return pd.DataFrame(rows, columns=["Parameter", "Value"])
-
-
-st.title("Betting Strategy")
-st.write("Saved Kelly search parameters and diagnostics for opening, close1 and close2 odds.")
-results_dir = Path(st.text_input(
-    "Saved search results folder",
-    value=str(settings.data_dir / "kelly_params" / "search_results"),
-)).expanduser()
-
-for tab, market in zip(st.tabs(["Opening", "Close1", "Close2"]), ("open", "close1", "close2")):
-    with tab:
-        table_path = results_dir / f"{market}_best_parameters.csv"
-        if table_path.is_file():
-            try:
-                table = parameter_table(table_path)
-                if table.empty:
-                    st.info("The saved parameter table is empty.")
-                else:
-                    display_paginated_df(table, title=f"{market}: best parameters",
-                                         key_prefix=f"strategy_{market}")
-            except (OSError, ValueError, pd.errors.ParserError) as error:
-                st.error(f"Could not read {table_path.name}: {error}")
-        else:
-            st.info(f"No saved parameter table: {table_path.name}")
-        for suffix, title in (
-            ("optimization_history", "Optimization history"),
-            ("parameter_importance", "Parameter importance"),
-            ("fitted_decay", "Fitted decay"),
-        ):
-            image_path = results_dir / f"{market}_{suffix}.png"
-            if image_path.is_file():
-                try:
-                    show_image(image_path, title=f"{market}: {title}")
-                except (OSError, ValueError) as error:
-                    st.error(f"Could not display {image_path.name}: {error}")
-            elif suffix != "fitted_decay":
-                st.info(f"No saved plot: {image_path.name}")
+st.title('Betting Strategy')
+st.caption('Saved Kelly search diagnostics for the selected model/policy pair. These reports reuse saved Optuna studies; optimization is not rerun.')
+render_page('strategy')
 
 st.header("Search objective")
 st.write("Optuna uses its Tree-structured Parzen Estimator (TPE) sampler to propose betting parameters and maximize the score across fixed sampled validation paths. "

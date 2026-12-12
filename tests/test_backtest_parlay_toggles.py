@@ -1,6 +1,7 @@
 import io
 import itertools
 import unittest
+import warnings
 from unittest.mock import patch
 
 import matplotlib
@@ -8,13 +9,28 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from ufc_betting.BettingStrategy.Backtest.backtest_functions import simulate_kelly
-from ufc_betting.BettingStrategy.Backtest.backtest_plots import (
-    plot_backtest, parlay_analysis,
-)
+from ufc_betting.BettingStrategy.backtesting.engine import simulate_kelly, _append_parlay_rows
+from ufc_betting.BettingStrategy.backtesting.plots import plot_backtest
+from ufc_betting.BettingStrategy.backtesting.plots import parlay_analysis
 
 
 class ParlayToggleTests(unittest.TestCase):
+    def test_append_preserves_optional_columns_and_rows_without_future_warning(self):
+        empty = pd.DataFrame(columns=['stake', 'optional'])
+        first = pd.DataFrame({'stake': [0.2], 'optional': [None]}, index=[4])
+        second = pd.DataFrame({'stake': [0.3], 'optional': [1.0]}, index=[7])
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', FutureWarning)
+            result = _append_parlay_rows(empty, first)
+            result = _append_parlay_rows(result, second)
+            reset = _append_parlay_rows(result, empty, ignore_index=True)
+        self.assertEqual(result.index.tolist(), [4, 7])
+        self.assertEqual(result.columns.tolist(), ['stake', 'optional'])
+        self.assertEqual(result.stake.tolist(), [0.2, 0.3])
+        self.assertTrue(pd.isna(result.optional.iloc[0]))
+        self.assertEqual(result.optional.iloc[1], 1.)
+        self.assertEqual(reset.index.tolist(), [0, 1])
+
     def test_toggle_combinations(self):
         for regular, heavy, count in itertools.product((False, True), (False, True), (1, 4)):
             with self.subTest(regular=regular, heavy=heavy, count=count):

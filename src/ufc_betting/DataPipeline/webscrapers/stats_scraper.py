@@ -6,8 +6,10 @@ from selenium.webdriver.chrome.options import Options
 from selenium.common.exceptions import NoSuchElementException, TimeoutException, StaleElementReferenceException
 from contextlib import contextmanager
 from .scrape_diagnostics import save_listing_diagnostics
+from .round_stats import parse_first_round
 
 import time
+import re
 from datetime import datetime 
 from dateutil import parser
 
@@ -51,6 +53,20 @@ def split_comma(text):
     before_comma = text_red.strip()
     after_comma = text_blue.strip()
     return before_comma, after_comma
+
+
+def _fight_url(fight):
+    """Read current row links, with support for older inline navigation."""
+    url = fight.get_attribute('data-link')
+    if url:
+        return url
+    for link in fight.find_elements(By.CSS_SELECTOR, 'a[href*="/fight-details/"]'):
+        url = link.get_attribute('href')
+        if url:
+            return url
+    onclick = fight.get_attribute('onclick') or ''
+    match = re.search(r"[\"']([^\"']+)[\"']", onclick)
+    return match.group(1) if match else None
 
 
 @contextmanager
@@ -288,7 +304,7 @@ def _scrape_ufc(driver, end_date, get_upcoming, start_page, end_page):
                         time_text = columns[9].text.strip()
                         if not round_text.isdigit() or ':' not in time_text:
                             continue
-                        fight_link = fight.get_attribute("onclick")
+                        fight_link = _fight_url(fight)
                         if not fight_link:
                             print(f"Skipping {event_name}, {columns[1].text!r}: missing fight link.")
                             continue
@@ -296,7 +312,7 @@ def _scrape_ufc(driver, end_date, get_upcoming, start_page, end_page):
                             fight_name=columns[1].text.replace("\n", " vs "),
                             weight_class=columns[6].text, method=columns[7].text.replace("\n", ", "),
                             round=round_text, fight_time=time_text,
-                            fight_url=fight_link.split("'")[1]))
+                            fight_url=fight_link))
 
                 if not fight_rows:
                     print(f'Skipping event {event_name}: no completed bouts with stats links available.')
@@ -369,7 +385,9 @@ def _scrape_ufc(driver, end_date, get_upcoming, start_page, end_page):
                             # SIG STRIKES TABLE
                             tables = driver.find_elements(By.CLASS_NAME, "b-fight-details__table-body")
 
-                            sig_strikes = tables[2]
+                            # Current UFCStats gives the two totals tables this
+                            # tbody class; per-round tables use a different one.
+                            sig_strikes = tables[-1]
                             rows = sig_strikes.find_elements(By.CLASS_NAME, "b-fight-details__table-row")
                             columns = rows[0].find_elements(By.TAG_NAME, "td")
 
@@ -407,6 +425,8 @@ def _scrape_ufc(driver, end_date, get_upcoming, start_page, end_page):
                                         winner = blue_fighter
                             if winner == '':
                                 winner = 'DRAW'
+
+                            first_round = parse_first_round(driver.page_source)
 
                             # NAVIGATE TO FIGHTERS PAGE 
                             for url in fighter_urls:
@@ -473,6 +493,7 @@ def _scrape_ufc(driver, end_date, get_upcoming, start_page, end_page):
                             }.items():
                                 row[f"{attr}_red"], row[f"{attr}_blue"] = values
                     
+                            row.update(first_round)
                             df_rows.append(row)
                 
         time.sleep(0.25)

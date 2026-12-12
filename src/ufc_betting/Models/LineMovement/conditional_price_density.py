@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 from scipy.optimize import brentq
 from scipy.special import ndtr
 from statsmodels.nonparametric.kernel_density import KDEMultivariateConditional
-from ..RiskManagement.lead_time_backtest import _name
+from ufc_betting.Models.LineMovement.lead_time_backtest import _name
 
 
 def exact_day_observations(data_dir, days_out, odds_type, split='test', *, snapshot_dir=None):

@@ -3,8 +3,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import pandas as pd
-from Notebooks.Search.run_search import load_search_paths
-from Notebooks.Search.run_inference_search import run_inference_search
+from ufc_betting.BettingStrategy.workflows.run_kelly_search import load_search_paths
+from ufc_betting.BettingStrategy.workflows.run_inference_search import run_inference_search
 from ufc_betting.config import VAL_START_DATE
 
 
@@ -20,7 +20,7 @@ class InferenceSearchTests(unittest.TestCase):
                 for name in ('model_se.pkl','scaler.pkl','encoder.pkl'):
                     (folder/name).touch()
             paths=root/'paths';paths.mkdir()
-            with patch('Notebooks.Search.run_inference_search.run_search',return_value={}) as search:
+            with patch('ufc_betting.BettingStrategy.workflows.run_inference_search.run_search',return_value={}) as search:
                 run_inference_search(comparison_dir=root, paths_path=paths,
                                      params_dir=root/'params',n_trials=2,n_paths=3,
                                      score_kwargs={'drawdown_penalty': .12, 'ulcer_penalty': .03})
@@ -44,7 +44,7 @@ class InferenceSearchTests(unittest.TestCase):
             ref=root/'predictions.csv'
             pd.DataFrame({'probability_model':['inference']}).to_csv(ref,index=False)
             for name in ('model_se.pkl','scaler.pkl','encoder.pkl'):(root/name).touch()
-            with patch('Notebooks.Search.run_search.predict_intermediate_paths',return_value=[frame]) as infer:
+            with patch('ufc_betting.BettingStrategy.workflows.run_kelly_search.predict_intermediate_paths',return_value=[frame]) as infer:
                 load_search_paths(path,ref,search_market='close2',prediction_model_type='close2',
                                   probability_model='inference',prediction_artifacts_dir=root,n_paths=1)
             self.assertEqual(infer.call_args.kwargs['prediction_model'],root/'model_se.pkl')

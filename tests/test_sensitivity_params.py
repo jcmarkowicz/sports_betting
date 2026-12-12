@@ -1,8 +1,9 @@
 import unittest
 import numpy as np
 import pandas as pd
-from ufc_betting.BettingStrategy.betting_params import BettingParams
-from ufc_betting.BettingStrategy.Convergence.scenario_values import fight_cache, event_values
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+from ufc_betting.BettingStrategy.scenario_analysis.scenario_values import fight_cache
+from ufc_betting.BettingStrategy.scenario_analysis.scenario_values import event_values
 
 
 class ParameterTests(unittest.TestCase):

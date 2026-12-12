@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from ufc_betting.BettingStrategy.MonteCarlo.ordered_sampling import _save_paths
+from ufc_betting.BettingStrategy.paths.ordered_sampling import _save_paths
 
 
 def sharing_violation():

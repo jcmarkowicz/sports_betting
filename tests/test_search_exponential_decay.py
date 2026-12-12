@@ -6,12 +6,13 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from ufc_betting.Models.Search.exponential_decay import MoneylineDecaySearch, decay_weights
+from ufc_betting.BettingStrategy.search.decay.exponential_decay import MoneylineDecaySearch
+from ufc_betting.BettingStrategy.search.decay.exponential_decay import decay_weights
 
 
 class SearchDecayTests(unittest.TestCase):
     def test_return_calculator_settles_blended_allocations(self):
-        from ufc_betting.BettingStrategy.betting_returns import BettingReturnCalculator as Calculator
+        from ufc_betting.BettingStrategy.settlement.betting_returns import BettingReturnCalculator as Calculator
         search = self.make_search()
         with patch.object(Calculator, 'calculate_decay_portfolio', wraps=Calculator.calculate_decay_portfolio) as settle:
             result = search.evaluate(k_down=2, k_up=3)
@@ -64,7 +65,7 @@ class SearchDecayTests(unittest.TestCase):
             self.assertTrue((Path(root) / 'results/search_summary.json').is_file())
 
     def test_final_cap_prevents_overstaking_after_blend(self):
-        from ufc_betting.Models.Search.exponential_decay import evaluate_decay_portfolio
+        from ufc_betting.BettingStrategy.search.decay.exponential_decay import evaluate_decay_portfolio
         search = self.make_search()
         evaluate_decay_portfolio(search, dict(k_down=0, k_up=0))
         # Raw stake overrides model a highly exposed, all-losing portfolio.
@@ -76,7 +77,7 @@ class SearchDecayTests(unittest.TestCase):
         np.testing.assert_allclose(result['simulation']['bankroll'], np.tile([500, 0, 0], (10, 1)), atol=1e-10)
 
     def test_stakes_match_legacy_moneyline_simulation(self):
-        from ufc_betting.BettingStrategy.Backtest.backtest_functions import simulate_kelly
+        from ufc_betting.BettingStrategy.backtesting.engine import simulate_kelly
         search = self.make_search()
         for name, expected in [('opening', search.opening_stakes), ('closing', search.closing_stakes)]:
             params = search.metadata[f'{name}_params']

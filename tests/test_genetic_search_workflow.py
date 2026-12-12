@@ -3,12 +3,20 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from types import SimpleNamespace
+from dataclasses import replace
 import numpy as np
 import pandas as pd
-from ufc_betting.Models.GeneticSearch import workflow as w
+from ufc_betting.Models.FeatureSelection.GeneticSearch import workflow as w
 
 
 class GeneticWorkflowTests(unittest.TestCase):
+    def inputs(self, **overrides):
+        from ufc_betting.Models.FeatureSelection.GeneticSearch import search_config
+        values = {name: value for name, value in vars(search_config).items() if name.isupper()}
+        values.update(overrides)
+        return SimpleNamespace(**values)
+
     def setUp(self):
         rng = np.random.default_rng(2)
         dates = np.repeat(pd.date_range('2020-01-01', '2021-05-31', freq='7D'), 4)
@@ -133,45 +141,53 @@ class GeneticWorkflowTests(unittest.TestCase):
                              pd.Timestamp('2021-03-01'))
 
     def test_main_loads_only_train_and_validation_and_rejects_test_dates(self):
-        from ufc_betting.Models.GeneticSearch import __main__ as main
-        train = pd.DataFrame({'date': ['2024-05-04']})
-        val = pd.DataFrame({'date': ['2024-05-11', '2026-02-07']})
+        from ufc_betting.Models.FeatureSelection.GeneticSearch import configured_search as main
+        cfg = self.inputs()
+        train = pd.DataFrame({'date': ['2015-05-04'], 'fighter_red': ['a'], 'fighter_blue': ['b']})
+        val = pd.DataFrame({'date': ['2024-05-11', '2026-02-07'],
+                            'fighter_red': ['c', 'd'], 'fighter_blue': ['e', 'f']})
         with patch.object(main.pd, 'read_csv', side_effect=[train, val]) as read:
-            data = main.load_development_data()
+            data = main.load_development_data(cfg)
             self.assertEqual(len(data), 3)
             self.assertEqual([c.args[0] for c in read.call_args_list],
-                             [main.TRAIN_INPUT_PATH, main.VALIDATION_INPUT_PATH])
+                             [cfg.TRAIN_INPUT_PATH, cfg.VALIDATION_INPUT_PATH])
         bad = pd.DataFrame({'date': [main.TEST_START_DATE]})
         with patch.object(main.pd, 'read_csv', side_effect=[train, bad]):
-            with self.assertRaisesRegex(ValueError, 'outside validation'):
-                main.load_development_data()
+            with self.assertRaisesRegex(ValueError, 'outside configured boundaries'):
+                main.load_development_data(cfg)
 
     def test_main_omits_empty_trailing_validation_block(self):
-        from ufc_betting.Models.GeneticSearch import __main__ as main
+        from ufc_betting.Models.FeatureSelection.GeneticSearch import configured_search as main
         data = pd.DataFrame({'date': pd.to_datetime(['2026-02-07']), 'winner': [1],
-                             'proba_fair_close1_diff': [.2], 'reach_diff': [1],
-                             'age_red': [30], 'age_blue': [31]})
-        with patch.object(main, 'OPTIONAL_FEATURES', ['reach_diff', 'age_red', 'age_blue']), \
-             patch.object(main, 'MANDATORY_FEATURES', ['proba_fair_close1_diff']):
-            periods = main.evaluation_periods(data)
+                             'proba_fair_open_diff': [.1], 'proba_fair_close1_diff': [.2],
+                             'reach_diff': [1], 'age_red': [30], 'age_blue': [31],
+                             'dec_open_red': [2.], 'dec_open_blue': [2.],
+                             'dec_close1_red': [2.], 'dec_close1_blue': [2.]})
+        cfg = self.inputs(WALK_FORWARD_START_DATE='2026-01-11', WALK_FORWARD_END_DATE='2026-02-21',
+                          WALK_FORWARD_MONTHS=1)
+        periods = main.evaluation_periods(data, ['reach_diff', 'age_red', 'age_blue'], cfg)
         self.assertEqual(len(periods), 1)
         self.assertEqual(periods[0][1], pd.Timestamp('2026-02-11'))
 
     def test_ranked_features_take_first_rows_before_exclusion(self):
-        from ufc_betting.Models.GeneticSearch import __main__ as main
-        ranked = pd.DataFrame({'feature': ['proba_fair_open_diff', 'x', 'y', 'z']})
-        with patch.object(main.pd, 'read_csv', return_value=ranked):
-            self.assertEqual(main.load_optional_features('unused', 3), ['x', 'y'])
+        from ufc_betting.Models.FeatureSelection.GeneticSearch import configured_search as main
+        ranked = pd.DataFrame({'feature': ['proba_fair_open_diff', 'x', 'y', 'z'],
+                               'vanish_index': [1, 1, 1, 1]})
+        cfg = self.inputs(RANKED_FEATURE_LIMIT=3)
+        with patch.object(main.pd, 'read_csv', side_effect=[ranked, pd.DataFrame(columns=['x', 'y', 'z'])]):
+            self.assertEqual(main.load_optional_features(cfg), ['x', 'y'])
 
     def test_ranked_feature_join_preserves_cohort_and_existing_values(self):
-        from ufc_betting.Models.GeneticSearch import __main__ as main
+        from ufc_betting.Models.FeatureSelection.GeneticSearch import configured_search as main
         data = pd.DataFrame({'date': pd.to_datetime(['2024-01-01']),
-                             'fighter_red': ['a'], 'fighter_blue': ['b'], 'market': [.6]})
+                             'fighter_red': ['a'], 'fighter_blue': ['b'], 'market': [.6],
+                             'dec_open_red': [2.], 'dec_open_blue': [2.]})
         source = data.assign(x=3., elo_pred=1, market=.1)
-        with patch.object(main, 'OPTIONAL_FEATURES', ['x', 'elo_pred_1']), \
-             patch.object(main, 'MANDATORY_FEATURES', ['market']), \
-             patch.object(main.pd, 'read_csv', return_value=source):
-            actual = main.add_ranked_feature_columns(data)
+        cfg = self.inputs(MANDATORY_FEATURES=['market'], EVALUATION_MARKET='open',
+                          SEARCH_CONFIG=replace(self.cfg, evaluation_market='open'),
+                          FULL_FEATURES_PATH=Path('full_features.csv'))
+        with patch.object(main.pd, 'read_csv', return_value=source):
+            actual = main.add_ranked_feature_columns(data, ['x', 'elo_pred_1'], cfg)
         self.assertEqual(len(actual), 1)
         self.assertEqual(actual.market.iloc[0], .6)
         self.assertEqual(actual.elo_pred_1.iloc[0], 1)

@@ -5,8 +5,12 @@ import matplotlib.pyplot as plt
 from scipy.stats import pearsonr, spearmanr
 from dataclasses import replace
 
-from .analysis import metrics, score_fights
+from .analysis import metrics, score_fights, event_period
 from .statistics import block_pearson_ci
+from .bankrolls import (
+    smoothing_scenarios, calendar_bankrolls, plot_bankroll_curves, closing_curve_returns, curve_settings,
+    merge_curve_options, select_validation_winners,
+)
 
 DETAIL = ('EWMA', 5, .02)
 strategies = ['Flat filter only', 'Volatility only', 'Prior-Brier only', 'Combined']
@@ -30,7 +34,7 @@ def apply_sources(source_results, market, gate_source, scaler_source, key):
         out[label] = (events.return_pct * multiplier).where(keep, 0.0)
     return dict(returns=out, keep=keep, events=events, source=gate, scaler=scaler)
 
-def run_sweep(analysis):
+def run_sweep(analysis, *, bankroll_curves=None, display_period='Validation'):
     """Compare opening and closing histories across smoothing scenarios."""
     analysis = replace(analysis)
     source_results = {}
@@ -38,46 +42,48 @@ def run_sweep(analysis):
     sweep_rows = []
     strategies = ['Flat filter only', 'Volatility only', 'Prior-Brier only', 'Combined']
     factors = {'Volatility only': 'vol_multiplier', 'Prior-Brier only': 'brier_multiplier', 'Combined': 'combined_multiplier'}
-    for method in ['EWMA', 'Rolling mean']:
-        for window in [5, 10]:
-            for cutoff in [0.02, 0.03]:
-                analysis.smooth_method = method
-                analysis.smooth_span = window
-                analysis.flat_band = analysis.opening_flat_band = cutoff
-                key = (method, window, cutoff)
-                for market in ['open', 'close1', 'close2']:
-                    source_results[market, *key] = analysis.analyze_closing(market)
-                for market in ['close1', 'close2']:
-                    for source, label in [('open', 'Opening history'), (market, 'Closing history')]:
-                        result = apply_sources(source_results, market, source, source, key)
-                        comparison_results[market, label, *key] = result
-                        for period in ['Combined', 'Validation', 'Test']:
-                            mask = result['keep'] & (True if period == 'Combined' else result['events'].split.eq(period))
-                            for strategy in strategies:
-                                sweep_rows.append(dict(market=market, history=label, smoothing=method, window=window, cutoff=cutoff, period=period, strategy=strategy, **metrics(result['returns'].loc[mask, strategy])))
+    for method, window, cutoff in smoothing_scenarios(bankroll_curves, closing=True):
+        analysis.smooth_method = method
+        analysis.smooth_span = window
+        analysis.flat_band = analysis.opening_flat_band = cutoff
+        key = (method, window, cutoff)
+        for market in ['open', 'close1', 'close2']:
+            source_results[market, *key] = analysis.analyze_closing(market)
+        for market in ['close1', 'close2']:
+            for source, label in [('open', 'Opening history'), (market, 'Closing history')]:
+                result = apply_sources(source_results, market, source, source, key)
+                comparison_results[market, label, *key] = result
+                for period in ['Combined', 'Validation', 'Test']:
+                    mask = result['keep'] & (True if period == 'Combined' else result['events'].split.eq(period))
+                    for strategy in strategies:
+                        sweep_rows.append(dict(market=market, history=label, smoothing=method, window=window, cutoff=cutoff, period=period, strategy=strategy, **metrics(result['returns'].loc[mask, strategy])))
     smoothing_metrics = pd.DataFrame(sweep_rows)
-    DETAIL = ('EWMA', 5, 0.02)
-    print(smoothing_metrics.query("smoothing == 'EWMA' and window == 5 and cutoff == .02 and period == 'Combined'").to_string(index=False))
-    reference = source_results['open', *DETAIL]['filtered']
+    event_period(next(iter(source_results.values()))['events'], display_period)
+    print(f'{display_period.upper()} RESULTS: EWMA 5 +/-0.02')
+    print(smoothing_metrics.loc[smoothing_metrics.smoothing.eq('EWMA') & smoothing_metrics.window.eq(5) &
+          smoothing_metrics.cutoff.eq(.02) & smoothing_metrics.period.eq(display_period)].to_string(index=False))
     return source_results, comparison_results, smoothing_metrics
 
-def plot_smoothing_comparison(source_results, smoothing_metrics, detail=DETAIL):
-    """Plot risk and growth for all closing smoothing scenarios."""
-    keys = [(m, w, c) for m in ['EWMA', 'Rolling mean'] for w in [5, 10] for c in [0.02, 0.03]]
+def plot_smoothing_comparison(source_results, smoothing_metrics, detail=DETAIL, *, period='Validation'):
+    """Plot closing scenario risk and growth for validation only by default."""
+    keys = list(dict.fromkeys(key[1:] for key in source_results if key[0] == 'close1'))
     for market in ['close1', 'close2']:
         for strategy in strategies:
             fig, axes = plt.subplots(2, 2, figsize=(16, 9), constrained_layout=True)
-            raw = metrics(source_results[market, *detail]['events'].return_pct)
+            raw_events = event_period(source_results[market, *detail]['events'], period)
+            if raw_events.empty:
+                raise ValueError(f'No {period} events to compare')
+            raw = metrics(raw_events.return_pct)
             for ax, metric, title in zip(axes.flat, ['geometric_growth_pct', 'average_return_pct', 'volatility_pp', 'max_drawdown_pct'], ['Geometric growth/event (%)', 'Average return (%)', 'Return volatility (pp)', 'Maximum drawdown (%)']):
                 for offset, label in [(-0.18, 'Opening history'), (0.18, 'Closing history')]:
-                    values = [smoothing_metrics.loc[(smoothing_metrics.market == market) & (smoothing_metrics.history == label) & (smoothing_metrics.smoothing == m) & (smoothing_metrics.window == w) & (smoothing_metrics.cutoff == c) & (smoothing_metrics.period == 'Combined') & (smoothing_metrics.strategy == strategy), metric].iloc[0] for m, w, c in keys]
-                    ax.bar(np.arange(8) + offset, values, 0.35, label=label)
+                    values = [smoothing_metrics.loc[(smoothing_metrics.market == market) & (smoothing_metrics.history == label) & (smoothing_metrics.smoothing == m) & (smoothing_metrics.window == w) & (smoothing_metrics.cutoff == c) & (smoothing_metrics.period == period) & (smoothing_metrics.strategy == strategy), metric].iloc[0] for m, w, c in keys]
+                    ax.bar(np.arange(len(keys)) + offset, values, 0.35, label=label)
                 ax.axhline(raw[metric], color='gray', ls='--', label='Raw unfiltered')
-                ax.set_xticks(range(8), [f'{m} {w}\n+/-{c}' for m, w, c in keys], fontsize=7)
+                ax.set_xticks(range(len(keys)), [f'{m} {w}\n+/-{c}' for m, w, c in keys], fontsize=7)
                 ax.set_title(title)
                 ax.legend(fontsize=8)
                 ax.grid(axis='y', alpha=0.2)
-            fig.suptitle(f'{market}: {strategy}')
+            fig.suptitle(f'{market}: {strategy} | {period}')
             plt.show()
 
 def report_crossed_sources(source_results, comparison_results, detail=DETAIL):
@@ -107,41 +113,55 @@ def report_crossed_sources(source_results, comparison_results, detail=DETAIL):
         plt.show()
     return cross_metrics
 
-def report_bankrolls(comparison_results, detail=DETAIL):
-    """Plot stake effects and separate validation/test bankrolls."""
-    bankroll_rows = []
-    for market in ['close1', 'close2']:
-        fig, axes = plt.subplots(3, 2, figsize=(16, 10), sharex=True, sharey=True, constrained_layout=True)
-        for col, source in enumerate(['Opening history', 'Closing history']):
-            result = comparison_results[market, source, *detail]
-            for ax, strategy in zip(axes[:, col], strategies[1:]):
-                active = result['returns'].loc[result['keep']]
-                effect = active[strategy] - active['Raw unfiltered']
-                ax.bar(effect.index, effect, width=4, color=np.where(effect >= 0, 'tab:green', 'tab:red'))
-                ax.axhline(0, color='gray', lw=0.7)
-                ax.set(title=f'{source}: {strategy}', ylabel='Return change (pp)')
-                ax.grid(alpha=0.2)
-        fig.suptitle(f'{market}: scaling effect on selected events; EWMA-5 +/-0.02')
-        plt.show()
-        fig, axes = plt.subplots(2, 2, figsize=(17, 10), sharey='row', constrained_layout=True)
-        for col, source in enumerate(['Opening history', 'Closing history']):
-            result = comparison_results[market, source, *detail]
-            for row, period in enumerate(['Validation', 'Test']):
-                dates = result['events'].index[result['events'].split.eq(period)]
-                ax = axes[row, col]
-                for strategy in ['Raw unfiltered', *strategies]:
-                    returns = result['returns'].loc[dates, strategy]
-                    path = pd.Series(np.r_[500.0, 500 * (1 + returns / 100).cumprod()], index=[dates.min() - pd.Timedelta(days=1), *dates])
-                    ax.plot(path.index, path, label=f'{strategy}: {path.iloc[-1]:,.0f}')
-                    bankroll_rows.append(dict(market=market, history=source, period=period, strategy=strategy, ending_bankroll=path.iloc[-1]))
-                ax.set(title=f'{period}: {source}', ylabel='Bankroll', xlabel='Event date')
-                ax.legend(fontsize=8)
-                ax.grid(alpha=0.2)
-        fig.suptitle(f'{market}: bankroll from 500, EWMA-5 +/-0.02')
-        plt.show()
-    bankroll_summary = pd.DataFrame(bankroll_rows)
-    print(bankroll_summary.to_string(index=False))
-    return bankroll_summary
+def report_bankrolls(comparison_results, detail=DETAIL, *, curves=None,
+                     periods=('Combined', 'Validation', 'Test'), initial_bankroll=500.,
+                     markets=('close1', 'close2'), return_paths=False, analysis=None, add_validation_winners=True):
+    """Compare exactly the selected closing curves, including mixed history sources."""
+    if not markets or len(set(markets)) != len(markets) or set(markets) - {'close1', 'close2'}:
+        raise ValueError('Choose close1 and/or close2 without duplicates')
+    if curves is None:
+        curves = [{'filter': 'Raw'}] + [
+            dict(filter=kind, method=detail[0], window=detail[1], band=detail[2], history=history)
+            for history in ('Opening history', 'Closing history')
+            for kind in ('Flat only', 'Volatility only', 'Prior-Brier only', 'Combined')]
+    paths, summaries = {}, []
+    results = dict(comparison_results)
+    sources = {}
+    for market in markets:
+        if analysis is not None:
+            for curve in curve_settings(curves, closing=True):
+                if curve['filter'] == 'Raw':
+                    continue
+                scenario = curve['method'], curve['window'], curve['band']
+                key = market, curve['history'], *scenario
+                if key in results:
+                    continue
+                settings = replace(analysis, smooth_method=scenario[0], smooth_span=scenario[1],
+                                   flat_band=scenario[2], opening_flat_band=scenario[2])
+                gate = 'open' if curve['history'] == 'Opening history' else market
+                for source in dict.fromkeys((market, gate)):
+                    source_key = source, *scenario
+                    if source_key not in sources:
+                        sources[source_key] = settings.analyze_closing(source)
+                results[key] = apply_sources(sources, market, gate, gate, scenario)
+        candidates = [dict(filter=kind, method=method, window=window, band=band, history=history)
+                      for saved_market, history, method, window, band in results if saved_market == market
+                      for kind in ('Flat only', 'Volatility only', 'Prior-Brier only', 'Combined')]
+        options = merge_curve_options(curves, candidates if add_validation_winners else [], closing=True)
+        events, resolved = closing_curve_returns(results, options, market)
+        resolved = select_validation_winners(events, resolved, curves, initial_bankroll=initial_bankroll,
+                                              closing=True, add_winners=add_validation_winners)
+        market_paths, summary = calendar_bankrolls(events, resolved, periods=periods, initial_bankroll=initial_bankroll)
+        paths.update({(market, *key): path for key, path in market_paths.items()})
+        summaries.append(summary.assign(market=market))
+        print(f'{market}: automatically added {sum(curve["auto_added"] for curve in resolved)} validation winners; '
+              f'raw validation bankroll: ${resolved[0]["raw_validation_bankroll"]:,.2f}')
+        plot_bankroll_curves(market_paths, title=f'{market}: manual curves + validation winners' if add_validation_winners else f'{market}: selected filter bankrolls',
+                             periods=periods, initial_bankroll=initial_bankroll)
+    summary = pd.concat(summaries, ignore_index=True)
+    print(summary.to_string(index=False, float_format=lambda value: f'{value:,.2f}'))
+    return (paths, summary) if return_paths else summary
+
 
 def report_event_groups(comparison_results, detail=DETAIL):
     """Summarize returns and accuracy by pre-event regime and trend."""

@@ -1,9 +1,9 @@
 import unittest
 import numpy as np
 import pandas as pd
-from ufc_betting.Models.RiskManagement.decay_sensitivity import decay_event_values
-from ufc_betting.BettingStrategy.betting_params import BettingParams
-from ufc_betting.BettingStrategy.Convergence.scenario_values import event_values
+from ufc_betting.BettingStrategy.scenario_analysis.decay_sensitivity import decay_event_values
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+from ufc_betting.BettingStrategy.scenario_analysis.scenario_values import event_values
 
 
 class DecaySensitivityTests(unittest.TestCase):

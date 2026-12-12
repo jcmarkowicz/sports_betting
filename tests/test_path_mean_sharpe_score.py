@@ -6,13 +6,13 @@ import numpy as np
 import pandas as pd
 import test_joint_kelly_decay_search as fixtures
 
-from Notebooks.Search.run_search import run_search
-from ufc_betting.Models.Search.engine import optimize_kelly_params
-from ufc_betting.Models.Search.frozen_betting import (
-    path_mean_sharpe_score, event_roi_statistics, validate_score_settings,
-)
-from ufc_betting.BettingStrategy.betting_params import BettingParams
-from ufc_betting.BettingStrategy.MonteCarlo.mc_engine import settle_bankroll_paths
+from ufc_betting.BettingStrategy.workflows.run_kelly_search import run_search
+from ufc_betting.BettingStrategy.search.kelly.engine import optimize_kelly_params
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import path_mean_sharpe_score
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import event_roi_statistics
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import validate_score_settings
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+from ufc_betting.BettingStrategy.monte_carlo.engine import settle_bankroll_paths
 
 
 class PathMeanSharpeTests(unittest.TestCase):

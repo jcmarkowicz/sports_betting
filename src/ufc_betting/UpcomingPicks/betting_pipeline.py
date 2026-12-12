@@ -4,8 +4,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ufc_betting.BettingStrategy.betting_params import BettingParams
-from ufc_betting.BettingStrategy.betting_returns import BettingReturnCalculator as Calculator
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+from ufc_betting.BettingStrategy.settlement.betting_returns import BettingReturnCalculator as Calculator
 from ufc_betting.UpcomingPicks.set_column_names import (
     set_ml_bets_cols, set_parlay_cols, get_ml_bet_cols, get_parlay_cols,
 )
@@ -120,7 +120,7 @@ def betting_pipeline(
 ):
     """Generate one card with saved Kelly policies and existing output columns.
 
-    Defaults to Data/kelly_params/inference_market_models/{open,close1,close2}.json. betting_params
+    Defaults to data/kelly_params/inference/open_models/{open,close1,close2}.json. betting_params
     optionally maps stages to BettingParams, dictionaries, or JSON paths.
     Closing stages blend their embedded opening policy at current predictions
     and prices, then apply closing uncertainty and a joint exposure cap.
@@ -144,7 +144,7 @@ def betting_pipeline(
     df = upcoming_df.copy().reset_index(drop=True)
     if df.empty or df.date.isna().any() or pd.to_datetime(df.date).dt.normalize().nunique() != 1:
         raise ValueError('betting_pipeline requires exactly one nonempty event date')
-    params_dir = Path(params_dir) if params_dir is not None else settings.data_dir / 'kelly_params/inference_market_models'
+    params_dir = Path(params_dir) if params_dir is not None else settings.data_dir / 'kelly_params/inference/open_models'
     policies = {
         stage: (BettingParams.load(params_dir / f'{stage}.json') if betting_params is None
                 else BettingParams.from_value(betting_params[stage]))

@@ -6,10 +6,10 @@ import os
 import numpy as np 
 import pandas as pd 
 
-from ufc_betting.DataPipeline.FeatureEngineering.RatingAlgos.elo import elo_rating
-from ufc_betting.DataPipeline.FeatureEngineering.RatingAlgos.glicko import glicko_rating
-from ufc_betting.DataPipeline.FeatureEngineering.RatingAlgos.glicko2 import glicko2_run
-from ufc_betting.DataPipeline.FeatureEngineering.RatingAlgos.elo_scope import run_elo_on_matches
+from ufc_betting.DataPipeline.FeatureEngineering.BuildFeatures.RatingAlgos.elo import elo_rating
+from ufc_betting.DataPipeline.FeatureEngineering.BuildFeatures.RatingAlgos.glicko import glicko_rating
+from ufc_betting.DataPipeline.FeatureEngineering.BuildFeatures.RatingAlgos.glicko2 import glicko2_run
+from ufc_betting.DataPipeline.FeatureEngineering.BuildFeatures.RatingAlgos.elo_scope import run_elo_on_matches
 
 from ufc_betting.DataPipeline.FeatureEngineering.BuildFeatures.feature_functions import obs_per_fighter, total_bonus,\
       womens_fight, mma_math, win_lose_streak, months_since_last, method_wins, method_win_pct,\
@@ -41,7 +41,7 @@ def fill_attributes_from_prior_dates(df):
     return df
 
 
-def non_rolling_stats(df_):
+def non_rolling_stats(df_, feature_config=None):
     """
     Take in df with rolling features, compute non rolling features that dont depend on time series.
     See feature_functions.py for helper functions, Rating_Algos folder.
@@ -53,7 +53,9 @@ def non_rolling_stats(df_):
         df (pd.DataFrame): DataFrame with non rolling features computed
     """
 
-    df = fill_attributes_from_prior_dates(df_)
+    # Calendar features are authoritative, including missing raw attributes.
+    # Filling attributes here changes opponent histories and downstream diffs.
+    df = df_.copy()
     feats = {}
 
     # Include every adjusted stat type with a red/blue pair, including future
@@ -88,14 +90,14 @@ def non_rolling_stats(df_):
             df = compute_differences(df, feature, type)
 
     # opponents history
-    red_opp_age, blue_opp_age = opponent_avg_features(df, 'age').T
-    red_opp_reach, blue_opp_reach = opponent_avg_features(df, 'reach').T
-    feats['opp_age_red'] = red_opp_age
-    feats['opp_age_blue'] = blue_opp_age
-    feats['opp_reach_red'] = red_opp_reach
-    feats['opp_reach_blue'] = blue_opp_reach
-    feats['opp_age_diff'] = red_opp_age - blue_opp_age
-    feats['opp_reach_diff'] = red_opp_reach - blue_opp_reach
+    for attr in ('age', 'reach'):
+        if all(f'opp_{attr}_{side}' in df for side in ('red', 'blue')):
+            red, blue = df[f'opp_{attr}_red'], df[f'opp_{attr}_blue']
+        else:
+            red, blue = opponent_avg_features(df, attr, feature_config).T
+        feats[f'opp_{attr}_red'] = red
+        feats[f'opp_{attr}_blue'] = blue
+        feats[f'opp_{attr}_diff'] = red - blue
 
     # efficiency, does fighter outperform average wc stats 
     # red_expected_td, blue_expected_td = expected_value_stats(df, 'td_attempted_pm', 'td_landed_pm').T
@@ -139,8 +141,8 @@ def non_rolling_stats(df_):
 
     feats['glicko_red'] = df_glicko['rating_red_pre'].to_numpy()
     feats['glicko_blue'] = df_glicko['rating_blue_pre'].to_numpy()
-    feats['glicko_rd_red'] = df_glicko['sigma_red_pre'].to_numpy()
-    feats['glicko_rd_blue'] = df_glicko['sigma_blue_pre'].to_numpy()
+    feats['glicko_rd_red'] = (df_glicko['phi_red_pre'] * 173.7178).to_numpy()
+    feats['glicko_rd_blue'] = (df_glicko['phi_blue_pre'] * 173.7178).to_numpy()
     feats['glicko_proba_red'] = df_glicko['p_red_pred'].to_numpy()
     feats['glicko_proba_blue'] = 1 - feats['glicko_proba_red']
     feats['glicko_diff'] = feats['glicko_red'] - feats['glicko_blue']
@@ -273,7 +275,11 @@ def non_rolling_stats(df_):
 
     # ---- concat ONCE ----
     new_cols = pd.DataFrame(feats, index=df.index)
-    df = pd.concat([df, new_cols], axis=1)
+    df = pd.concat([df.drop(columns=df.columns.intersection(new_cols.columns)), new_cols], axis=1)
+
+    # Legacy extras (ratings, counts, etc.) may add columns, but must never
+    # replace a feature already supplied by the calendar builder.
+    df = pd.concat([df_.copy(), df.drop(columns=df_.columns)], axis=1)
 
     return df
 

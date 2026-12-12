@@ -3,8 +3,8 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from ufc_betting.BettingStrategy.betting_params import BettingParams
-from ufc_betting.BettingStrategy.betting_returns import BettingReturnCalculator as Calculator
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+from ufc_betting.BettingStrategy.settlement.betting_returns import BettingReturnCalculator as Calculator
 
 
 class PostDecayAdjustmentTests(unittest.TestCase):
@@ -52,8 +52,8 @@ class PostDecayAdjustmentTests(unittest.TestCase):
 
     def test_search_backtest_and_monte_carlo_use_same_decay_order(self):
         from test_search_exponential_decay import SearchDecayTests
-        from ufc_betting.Models.Search.exponential_decay import evaluate_decay_portfolio
-        from ufc_betting.BettingStrategy.Backtest.backtest_functions import simulate_kelly
+        from ufc_betting.BettingStrategy.search.decay.exponential_decay import evaluate_decay_portfolio
+        from ufc_betting.BettingStrategy.backtesting.engine import simulate_kelly
         search = SearchDecayTests().make_search()
         search.metadata['opening_params']['z'] = .1
         search.metadata['closing_params']['z'] = 2.

@@ -8,9 +8,9 @@ import numpy as np
 import pandas as pd
 
 from test_betting_returns import BettingReturnCalculatorTests
-from ufc_betting.Models.Search.engine import optimize_kelly_params
-from ufc_betting.Models.Search.frozen_betting import FrozenBettingSearch
-from ufc_betting.Models.Search.prediction_input import read_frozen_predictions
+from ufc_betting.BettingStrategy.search.kelly.engine import optimize_kelly_params
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import FrozenBettingSearch
+from ufc_betting.BettingStrategy.inputs.frozen_predictions import read_frozen_predictions
 
 
 class FrozenBootstrapPathTests(unittest.TestCase):
@@ -38,7 +38,7 @@ class FrozenBootstrapPathTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             directory = Path(root) / 'saved'
             saved = FrozenBettingSearch(frame, k=5, bootstrap_mode='save', bootstrap_dir=directory)
-            with patch('ufc_betting.Models.Search.frozen_betting.sample_schedule',
+            with patch('ufc_betting.BettingStrategy.search.kelly.frozen_betting.sample_schedule',
                        side_effect=AssertionError('Loading must not resample')):
                 loaded = FrozenBettingSearch(frame, k=3, seed=999,
                                              bootstrap_mode='load', bootstrap_dir=directory)
@@ -87,9 +87,9 @@ class FrozenBootstrapPathTests(unittest.TestCase):
             kwargs = dict(n_trials=1, k=3,
                           bootstrap_dir=Path(root) / 'paths',
                           risk_penalty={'open': .25, 'close1': .4, 'close2': .4})
-            with patch('ufc_betting.Models.Search.logit_search.load_validation_predictions',
+            with patch('ufc_betting.BettingStrategy.workflows.logit_search.load_validation_predictions',
                        side_effect=AssertionError('Must use supplied predictions')), patch(
-                       'ufc_betting.Models.Search.logit_search.discover_alpha_history',
+                       'ufc_betting.BettingStrategy.workflows.logit_search.discover_alpha_history',
                        side_effect=AssertionError('Must not load models')):
                 saved = {market: optimize_kelly_params(validation_data={market: data}, **kwargs, bootstrap_mode='save')
                          for market, data in inputs.items()}

@@ -497,9 +497,9 @@ def generate_return_plots(ml_results, parlay_results, bankroll_results, *, outpu
     """Save plots from the settled frames produced by Results Tracking."""
     from pathlib import Path
     import matplotlib.pyplot as plt
-    from ufc_betting.BettingStrategy.Backtest.backtest_plots import (
-        plot_backtest, plot_bankroll_distributions, plot_event_accuracy_distributions,
-    )
+    from ufc_betting.BettingStrategy.backtesting.plots import plot_backtest
+    from ufc_betting.BettingStrategy.backtesting.plots import plot_bankroll_distributions
+    from ufc_betting.BettingStrategy.backtesting.plots import plot_event_accuracy_distributions
 
     output_dir = Path(output_dir) if output_dir is not None else settings.data_dir / "images" / "plot_pngs"
     output_dir.mkdir(parents=True, exist_ok=True)

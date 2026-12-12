@@ -51,52 +51,30 @@ def months_since_last(ufc_df):
     # Add columns back to dataframe if you want
     return np.column_stack([months_since_red, months_since_blue])
 
-def time_decay_average(arr, decay_lambda=0.13):
-    arr = np.asarray(arr)
-    
-    # 0 = most recent, larger = older
-    age = np.arange(len(arr)-1, -1, -1)
-    
-    weights = np.exp(-decay_lambda * age)
-    
-    return np.sum(weights * arr) / np.sum(weights)
+def opponent_avg_features(df, feat, config=None):
+    """Calendar-weighted attributes of opponents faced on strictly earlier dates."""
+    from .calendar_features import calendar_weights
+    from .rate_config import DEFAULT_RATE_CONFIG
+    config = config or DEFAULT_RATE_CONFIG
+    history = defaultdict(list)
+    result = pd.DataFrame(index=df.index, columns=['red', 'blue'], dtype=float)
+    for date, day in df.groupby('date', sort=True):
+        pending = []
+        for index, row in day.iterrows():
+            for color, other in (('red', 'blue'), ('blue', 'red')):
+                fighter = row['fighter_' + color]
+                past = history[fighter]
+                if past:
+                    dates, values = zip(*past)
+                    weights = calendar_weights(dates, date, config.half_life_years)
+                    result.loc[index, color] = np.average(values, weights=weights)
+                value = row[f'{feat}_{other}']
+                if pd.notna(value) and row.get('winner', 3) != 3:
+                    pending.append((fighter, date, value))
+        for fighter, date, value in pending:
+            history[fighter].append((date, value))
+    return result.to_numpy()
 
-def opponent_avg_features(df, feat):
-
-    """
-    
-    """
-    red_col = []
-    blue_col = []
-
-    fighter_history = defaultdict(list)
-    fighter_adjusted_history = defaultdict(lambda:[np.nan])
-
-    for _, row in df.iterrows(): 
-
-        fighter_red = row['fighter_red']
-        fighter_blue = row['fighter_blue']
-
-        red_col.append(fighter_adjusted_history[fighter_red][-1])
-        blue_col.append(fighter_adjusted_history[fighter_blue][-1])
-
-        red_feat = row[f'{feat}_red']
-        blue_feat = row[f'{feat}_blue']
-
-        if not pd.isna(blue_feat):
-            fighter_history[fighter_red].append(blue_feat)
-
-        if not pd.isna(red_feat):
-            fighter_history[fighter_blue].append(red_feat)
-
-        red_opp_hist = time_decay_average(fighter_history[fighter_red]) if len(fighter_history[fighter_red]) != 0 else np.nan
-        blue_opp_hist = time_decay_average(fighter_history[fighter_blue]) if len(fighter_history[fighter_blue]) != 0 else np.nan
-
-        fighter_adjusted_history[fighter_red].append(red_opp_hist)
-        fighter_adjusted_history[fighter_blue].append(blue_opp_hist)
-
-    return np.column_stack([red_col, blue_col])
-        
 
 def class_acc(df, weight_class, attempted_col, landed_col, curr_date):
     """ get red and blue attempted and landed """
@@ -745,40 +723,36 @@ def avg_fight_time(df_):
     return np.column_stack([avg_min_red, avg_min_blue])
 
 def title_fights_stats_columns(df_):
-    """
-    returns 0 for first time fights, 0 for fighers with no title fights 
+    """Prior-date title history, shared across corners and returned in input order.
+
+    Completed draws/NCs count as title appearances, but not wins or losses.
+    Unknown results do not update history. Same-day results are buffered.
     """
     df = df_.copy()
-    
-    # Ensure title_fight is numeric
-    df['title_fight'] = df['title_fight'].astype(int)
-    
-    # Encode wins for each fighter directly on the main df
-    df['red_win'] = (df['winner'] == 1).astype(int)  # Red won
-    df['blue_win'] = (df['winner'] == 0).astype(int)  # Blue won
-    
-    # Total title fights per fighter (cumulative, excluding current fight)
-    df['red_title_fights'] = df.groupby('fighter_red')['title_fight'].cumsum().shift(fill_value=0)
-    df['blue_title_fights'] = df.groupby('fighter_blue')['title_fight'].cumsum().shift(fill_value=0)
-    
-    # Total title wins per fighter (cumulative, excluding current fight)
-    df['red_title_wins'] = df.groupby('fighter_red')['red_win'].cumsum().shift(fill_value=0)
-    df['blue_title_wins'] = df.groupby('fighter_blue')['blue_win'].cumsum().shift(fill_value=0)
-    
-    # Calculate losses
-    df['red_title_losses'] = df['red_title_fights'] - df['red_title_wins']
-    df['blue_title_losses'] = df['blue_title_fights'] - df['blue_title_wins']
-    
-    # Calculate win percentage
-    df['red_title_win_pct'] = df['red_title_wins'] / df['red_title_fights'].replace(0, np.nan)
-    df['blue_title_win_pct'] = df['blue_title_wins'] / df['blue_title_fights'].replace(0, np.nan)
-    
-    # Fill NaN win pct with 0 for fighters with no prior title fights
-    df['red_title_win_pct'] = df['red_title_win_pct'].fillna(0)
-    df['blue_title_win_pct'] = df['blue_title_win_pct'].fillna(0)
-    
-    # Return as numpy column stack
-    return df[['red_title_fights','blue_title_fights',
-               'red_title_wins','blue_title_wins',
-               'red_title_losses','blue_title_losses',
-               'red_title_win_pct','blue_title_win_pct']].to_numpy()
+    df['_position'] = np.arange(len(df))
+    df['_day'] = pd.to_datetime(df['date'], errors='raise').dt.normalize()
+    if df['_day'].isna().any():
+        raise ValueError('Title history requires nonmissing fight dates')
+    history = defaultdict(lambda: np.zeros(3, dtype=float))
+    result = np.zeros((len(df), 8), dtype=float)
+    for _, card in df.sort_values('_day', kind='stable').groupby('_day', sort=False):
+        updates = defaultdict(lambda: np.zeros(3, dtype=float))
+        for _, row in card.iterrows():
+            red, blue = row['fighter_red'], row['fighter_blue']
+            rf, rw, rl = history[red]
+            bf, bw, bl = history[blue]
+            result[int(row['_position'])] = [rf, bf, rw, bw, rl, bl,
+                                            rw / rf if rf else 0,
+                                            bw / bf if bf else 0]
+            outcome = row['winner']
+            if pd.isna(outcome) or outcome == 3:
+                continue
+            if outcome not in (0, 1, 2, 0.5):
+                raise ValueError(f'Invalid title-history outcome: {outcome!r}')
+            if pd.isna(row['title_fight']) or row['title_fight'] != 1:
+                continue
+            updates[red] += [1, outcome == 1, outcome == 0]
+            updates[blue] += [1, outcome == 0, outcome == 1]
+        for fighter, counts in updates.items():
+            history[fighter] += counts
+    return result

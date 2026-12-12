@@ -1,9 +1,9 @@
 import unittest
 import numpy as np
 import pandas as pd
-from ufc_betting.Models.RiskManagement.validation_bayesian_search_logit import portable_kelly_input
-from ufc_betting.Models.RiskManagement.delayed_walk_forward_logit import kelly_simulation_input
-from ufc_betting.BettingStrategy.Backtest.backtest_functions import simulate_kelly
+from ufc_betting.BettingStrategy.workflows.validation_bayesian_search_logit import portable_kelly_input
+from ufc_betting.Models.logit.training.delayed_walk_forward_logit import kelly_simulation_input
+from ufc_betting.BettingStrategy.backtesting.engine import simulate_kelly
 
 
 class PortableKellyTests(unittest.TestCase):

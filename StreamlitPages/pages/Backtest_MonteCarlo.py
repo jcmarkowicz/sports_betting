@@ -8,8 +8,8 @@ from utils import display_paginated_df, show_image
 from ufc_betting.config import settings
 
 
-REPORT_DIR = settings.data_dir / "montecarlo_results" / "intermediate_results_metrics"
-DENSITY_EXAMPLE = settings.data_dir / "montecarlo_results" / "conditional_price_density_example.png"
+REPORT_DIR = settings.reports_dir / "montecarlo_results" / "intermediate_results_metrics"
+DENSITY_EXAMPLE = settings.reports_dir / "montecarlo_results" / "conditional_price_density_example.png"
 
 
 def show_report_plot(filename, title):

@@ -12,14 +12,15 @@ from ufc_betting.config import settings
 class FeatureEngineering: 
     """Requires df with all stats and odds merged, computes ai model features"""
 
-    def __init__(self):
-        pass
+    def __init__(self, feature_config=None):
+        from .BuildFeatures.rate_config import DEFAULT_RATE_CONFIG
+        self.feature_config = feature_config or DEFAULT_RATE_CONFIG
 
     def standardize_features(self, df):
         single_features = single_event_features(df)
          #rolling features currently relies on these column names 
-        rolling_features = apply_rolling_stats(single_features)
-        all_features = non_rolling_stats(rolling_features)
+        rolling_features = apply_rolling_stats(single_features, self.feature_config)
+        all_features = non_rolling_stats(rolling_features, self.feature_config)
         return all_features
     
     def build_all_stats(self, stats_df, upcoming_stats, odds_df, upcoming_odds, ignore_upcoming=False):
@@ -46,7 +47,7 @@ class FeatureEngineering:
             upcoming_count = 0
         else:
             # features for upcoming event
-            upcoming_single_event = upcoming_event_features(upcoming_stats)
+            upcoming_single_event = upcoming_event_features(upcoming_stats.copy()).reset_index(drop=True)
             print('Upcoming single event features shape:', upcoming_single_event.shape)
 
             # Create empty rows/columns for pre fight stats
@@ -55,8 +56,7 @@ class FeatureEngineering:
             upcoming_features_NA = pd.DataFrame(index=range(upcoming_single_event.shape[0]), columns=stats_cols)
 
             # Combine fighter names with NaN stats
-            empty_df = pd.concat([upcoming_single_event[exclude_cols], upcoming_features_NA], axis=1)
-            empty_df.columns = past_event_stats.columns # Assumes same order and length
+            empty_df = pd.concat([upcoming_single_event[exclude_cols].reset_index(drop=True), upcoming_features_NA], axis=1).reindex(columns=past_event_stats.columns)
 
             # Overwrite the scraped columns with actual values
             scraped_columns = [
@@ -80,12 +80,12 @@ class FeatureEngineering:
 
         # compute rolling stats
         rolling_fp = settings.data_dir / 'features_test_files/ufc_new_rolling.csv'
-        rolling_df = apply_rolling_stats(combined_df) #sort here
+        rolling_df = apply_rolling_stats(combined_df, self.feature_config) #sort here
         # rolling_df.to_csv(rolling_fp, index=False)
         print('Rolling features shape:', rolling_df.shape)
 
         # compute non rolling stats
-        total_df = non_rolling_stats(rolling_df)
+        total_df = non_rolling_stats(rolling_df, self.feature_config)
         # total_df.to_csv(settings.data_dir / 'features_test_files/new_combined.csv', index=False)
         total_df = total_df.copy()
         print('Total features shape:', total_df.shape)

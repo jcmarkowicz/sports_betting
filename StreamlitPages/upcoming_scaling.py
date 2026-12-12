@@ -1,7 +1,8 @@
 """Read-only upcoming wager previews based on settled pre-event histories."""
 import numpy as np
 import pandas as pd
-from ufc_betting.BettingStrategy.Scaling import calculate_event_trends, apply_event_filters
+from ufc_betting.BettingStrategy.policies import calculate_event_trends
+from ufc_betting.BettingStrategy.policies import apply_event_filters
 
 FILTERS = {
     'Raw': ('raw', 'open'),

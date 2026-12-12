@@ -11,15 +11,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from ufc_betting.Models.LogisticRegression.train_test_builder import TrainTestBuilder
-from ufc_betting.Models.LogisticRegression.utils import save_results
-from ufc_betting.Models.LogisticRegression.statistical_functions import train_logit_model
-from ufc_betting.Models.LogisticRegression.visual_functions import plot_model_metrics
+from ufc_betting.Models.datasets.train_test_builder import TrainTestBuilder
+from ufc_betting.Models.logit.reporting.utils import save_results
+from ufc_betting.Models.logit.training.statistical_functions import train_logit_model
+from ufc_betting.Models.logit.reporting.visual_functions import plot_model_metrics
 
 
 class VoidEvaluationTests(unittest.TestCase):
     def test_notebook_filters_metrics_before_calling_plotter(self):
-        module = Path(__file__).resolve().parents[1] / 'Notebooks/Models/training/lr_workflow.py'
+        module = Path(__file__).resolve().parents[1] / 'src/ufc_betting/Models/LogisticRegression/training/lr_workflow.py'
         tree = ast.parse(module.read_text(encoding='utf-8'))
         function = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
                         and node.name == 'workflow')

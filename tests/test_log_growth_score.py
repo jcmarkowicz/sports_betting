@@ -4,11 +4,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import test_joint_kelly_decay_search as fixtures
-from ufc_betting.Models.Search.frozen_betting import terminal_return_score
-from ufc_betting.Models.Search.engine import optimize_kelly_params
-from ufc_betting.BettingStrategy.betting_params import BettingParams
-from Notebooks.Search.run_search import run_search
-from ufc_betting.BettingStrategy.MonteCarlo.ordered_sampling import generate_ordered_paths
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import terminal_return_score
+from ufc_betting.BettingStrategy.search.kelly.engine import optimize_kelly_params
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+from ufc_betting.BettingStrategy.workflows.run_kelly_search import run_search
+from ufc_betting.BettingStrategy.paths.ordered_sampling import generate_ordered_paths
 
 
 class LogGrowthTests(unittest.TestCase):

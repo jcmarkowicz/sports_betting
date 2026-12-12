@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from ufc_betting.Models.Search import logit_search
+from ufc_betting.BettingStrategy.workflows import logit_search
 
 
 class LogitSearchTests(unittest.TestCase):

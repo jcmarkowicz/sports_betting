@@ -5,10 +5,12 @@ supersedes overlapping historical observations. No files are written.
 """
 import numpy as np
 import pandas as pd
-from ufc_betting.BettingStrategy.Scaling import (
-    ScalingConfig, calculate_brier_scores, calculate_event_history,
-    fit_trend_scale, calculate_event_trends, apply_event_filters,
-)
+from ufc_betting.BettingStrategy.policies import ScalingConfig
+from ufc_betting.BettingStrategy.policies import calculate_brier_scores
+from ufc_betting.BettingStrategy.policies import calculate_event_history
+from ufc_betting.BettingStrategy.policies import fit_trend_scale
+from ufc_betting.BettingStrategy.policies import calculate_event_trends
+from ufc_betting.BettingStrategy.policies import apply_event_filters
 from ufc_betting.Results.returns import prepare_return_plot_data
 
 

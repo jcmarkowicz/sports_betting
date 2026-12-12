@@ -1,0 +1,195 @@
+{
+  "model_id": "genetic_search_001",
+  "files": [
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\saved_models\\logit\\genetic_search_001\\train\\open\\encoder.pkl",
+      "path": "models/train/open/encoder.pkl",
+      "sha256": "49cfa9088cfce9743b8cea1789c044c716df98087f7a3fb1b1ac888e265e0c7b"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\saved_models\\logit\\genetic_search_001\\train\\open\\model.pkl",
+      "path": "models/train/open/model.pkl",
+      "sha256": "4932a85fff77c216227a45f3d113fc1d66af347e2679bc09ae50142bf5dc5804"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\saved_models\\logit\\genetic_search_001\\train\\open\\model_coefficients.csv",
+      "path": "models/train/open/model_coefficients.csv",
+      "sha256": "1ae7132e3b227bd9e5878b8430d499964defa8306a5c2efa0b00903d087d73d6"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\saved_models\\logit\\genetic_search_001\\train\\open\\model_metadata.json",
+      "path": "models/train/open/model_metadata.json",
+      "sha256": "0176b10869cf0f458e41e1879d53317ff3d6d8cb910de8d9260f7926736cace2"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\saved_models\\logit\\genetic_search_001\\train\\open\\model_se.pkl",
+      "path": "models/train/open/model_se.pkl",
+      "sha256": "d643d1feed7aa7639412a5d8333b80289477206eb93b0d92cc4827d726fb07a1"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\saved_models\\logit\\genetic_search_001\\train\\open\\model_se_coefficients.csv",
+      "path": "models/train/open/model_se_coefficients.csv",
+      "sha256": "63fa5f4e98b99f3077c5ab8831b0a4e684e57ad1ba3465f686bd4231ff540d5e"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\saved_models\\logit\\genetic_search_001\\train\\open\\model_se_metadata.json",
+      "path": "models/train/open/model_se_metadata.json",
+      "sha256": "8dfffe56e7b1a83fb4fd247569474476984e4f1df5069eba24742b55f0f423b0"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\saved_models\\logit\\genetic_search_001\\train\\open\\scaler.pkl",
+      "path": "models/train/open/scaler.pkl",
+      "sha256": "bf82098b455064c7476abbe0a50c2d8398d6b9f6c5895cbe7b008b4177532a7d"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\model_predictions\\logit\\genetic_search_001\\train\\open\\inference\\train_with_open.csv",
+      "path": "predictions/train/open/inference/train_with_open.csv",
+      "sha256": "6193940c680d34e8389524659d4d527bab04dfda101ba9087344c4b6c1ce01f9"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\model_predictions\\logit\\genetic_search_001\\train\\open\\inference\\val_with_open.csv",
+      "path": "predictions/train/open/inference/val_with_open.csv",
+      "sha256": "281cfc4243b0d32c20086988e091329ac8cf18396ebdb7dd8b7562998143e108"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\model_predictions\\logit\\genetic_search_001\\train\\open\\inference\\train_with_close1.csv",
+      "path": "predictions/train/open/inference/train_with_close1.csv",
+      "sha256": "f965a7158d35d957b050f32f987071d33bca46e5a1ca2310f0b73eb0ebe182ae"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\model_predictions\\logit\\genetic_search_001\\train\\open\\inference\\val_with_close1.csv",
+      "path": "predictions/train/open/inference/val_with_close1.csv",
+      "sha256": "e6a669fea33beafe365eacf7cd997dc48d2812a929fe72ce649847816f54caa5"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\model_predictions\\logit\\genetic_search_001\\train\\open\\inference\\train_with_close2.csv",
+      "path": "predictions/train/open/inference/train_with_close2.csv",
+      "sha256": "43e1d3ab0792c7490af69de9825171a6ac6c14a7d30c065177c9bf175db2a754"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\model_predictions\\logit\\genetic_search_001\\train\\open\\inference\\val_with_close2.csv",
+      "path": "predictions/train/open/inference/val_with_close2.csv",
+      "sha256": "a78be2f905cf470c860439b2820236bae3d55e0f1bd7f16049790f1ccee27329"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\saved_models\\logit\\genetic_search_001\\trainval\\open\\encoder.pkl",
+      "path": "models/trainval/open/encoder.pkl",
+      "sha256": "49cfa9088cfce9743b8cea1789c044c716df98087f7a3fb1b1ac888e265e0c7b"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\saved_models\\logit\\genetic_search_001\\trainval\\open\\model.pkl",
+      "path": "models/trainval/open/model.pkl",
+      "sha256": "b683f89a37a2eb304705dc00650e1c14728824874c66fb6c7be94125f8825e36"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\saved_models\\logit\\genetic_search_001\\trainval\\open\\model_coefficients.csv",
+      "path": "models/trainval/open/model_coefficients.csv",
+      "sha256": "5a6384fb928a577454903cbd805544190b39dcd9fd69789fb536cb8425347633"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\saved_models\\logit\\genetic_search_001\\trainval\\open\\model_metadata.json",
+      "path": "models/trainval/open/model_metadata.json",
+      "sha256": "5986cd9e64542b7926dbdd94dc1340f38a3db82562bd1a0c1966740413720553"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\saved_models\\logit\\genetic_search_001\\trainval\\open\\model_se.pkl",
+      "path": "models/trainval/open/model_se.pkl",
+      "sha256": "5a08e98a215cc4b25238ccf36080c9b132dc4c646dc6b1ded3c2b44fc3f08de8"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\saved_models\\logit\\genetic_search_001\\trainval\\open\\model_se_coefficients.csv",
+      "path": "models/trainval/open/model_se_coefficients.csv",
+      "sha256": "77f6e7e18db6f94223f157e2bf157da5848f91c6f5e1c6e3020c533db92e3f05"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\saved_models\\logit\\genetic_search_001\\trainval\\open\\model_se_metadata.json",
+      "path": "models/trainval/open/model_se_metadata.json",
+      "sha256": "24187af9337e9b72378b9e866de15516623d42bc2ceba17de96fd483a751be1c"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\saved_models\\logit\\genetic_search_001\\trainval\\open\\scaler.pkl",
+      "path": "models/trainval/open/scaler.pkl",
+      "sha256": "2bdefcff0292f9ddb195404605ca8a6b210c0f540e2a0ea0865ac11bf86ef855"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\model_predictions\\logit\\genetic_search_001\\trainval\\open\\inference\\train_with_open.csv",
+      "path": "predictions/trainval/open/inference/train_with_open.csv",
+      "sha256": "aff5bfd04ab87d461ded454dafd9ae9998bd48a73d6ae9224627f08ffe7fefb6"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\model_predictions\\logit\\genetic_search_001\\trainval\\open\\inference\\test_with_open.csv",
+      "path": "predictions/trainval/open/inference/test_with_open.csv",
+      "sha256": "2bff1ad932c7fc413bb2ba579529e0773d52c93b47f29b67931c80b9bcba62a7"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\model_predictions\\logit\\genetic_search_001\\trainval\\open\\inference\\train_with_close1.csv",
+      "path": "predictions/trainval/open/inference/train_with_close1.csv",
+      "sha256": "583598a34742b34316efcd78f323b11b81bcc4cbef0b0f78ec4e8505e8963e43"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\model_predictions\\logit\\genetic_search_001\\trainval\\open\\inference\\test_with_close1.csv",
+      "path": "predictions/trainval/open/inference/test_with_close1.csv",
+      "sha256": "9eea83f42b3da38f29d87a74d6ca7733a53163da4518f02a90a5cde5c1849aba"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\model_predictions\\logit\\genetic_search_001\\trainval\\open\\inference\\train_with_close2.csv",
+      "path": "predictions/trainval/open/inference/train_with_close2.csv",
+      "sha256": "061b1938d6d42466794bce2b46f667d8ea518e5952791f1636f2f650375342a9"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\model_predictions\\logit\\genetic_search_001\\trainval\\open\\inference\\test_with_close2.csv",
+      "path": "predictions/trainval/open/inference/test_with_close2.csv",
+      "sha256": "908c1df5b7bae603e2a6b23ce66d14e00d98ec3ac04e5be96fd7fa9b027beb90"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\model_predictions\\logit\\genetic_search_001\\metadata.json",
+      "path": "predictions/metadata.json",
+      "sha256": "d941473d34695dfad54dfe899eec25f159ab82bf58d889b79bb62bed674e2291"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\kelly_params\\logit\\genetic_search_001\\inference\\open.json",
+      "path": "kelly/open.json",
+      "sha256": "3682df39300d1c64ef01da6aa2218ccdc36b4a3f8f7e72ec180adc4444881ec8"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\kelly_params\\logit\\genetic_search_001\\inference\\search_results\\open_search_results.pkl",
+      "path": "kelly/search_results/open_search_results.pkl",
+      "sha256": "41dd7cac66a02d24389734286e18a544cce2c8d11724636869d9c9ed8d2f5209"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\kelly_params\\logit\\genetic_search_001\\inference\\search_inputs\\val_with_open.csv",
+      "path": "kelly/search_inputs/val_with_open.csv",
+      "sha256": "ca196748ca30c7bce88db0c068cf23bcc84c16de3efb5f9167b7377ee5d45bfd"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\kelly_params\\logit\\genetic_search_001\\inference\\close1.json",
+      "path": "kelly/close1.json",
+      "sha256": "37dc1b9698f133392aec102c324dc704ebfd2bda17ee134a1520b6c2cd45a9e2"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\kelly_params\\logit\\genetic_search_001\\inference\\search_results\\close1_search_results.pkl",
+      "path": "kelly/search_results/close1_search_results.pkl",
+      "sha256": "2fecbfb81b48364383f5c7e91367252d46ce5c19a0e18669bad3ff3a418c2bf0"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\kelly_params\\logit\\genetic_search_001\\inference\\search_inputs\\val_with_close1.csv",
+      "path": "kelly/search_inputs/val_with_close1.csv",
+      "sha256": "9c1e994376d1ccbbc5c52416795a47d72e1a7635892cd0a1022486190f735e8f"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\kelly_params\\logit\\genetic_search_001\\inference\\close2.json",
+      "path": "kelly/close2.json",
+      "sha256": "031fb3416de010618cdb322abc2c18dbff26a4d60c10979f19f97f1893100d84"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\kelly_params\\logit\\genetic_search_001\\inference\\search_results\\close2_search_results.pkl",
+      "path": "kelly/search_results/close2_search_results.pkl",
+      "sha256": "e741a2c0d779d89764742b281bb94107402df753b179314a3dd5bbe362c53a98"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\data\\kelly_params\\logit\\genetic_search_001\\inference\\search_inputs\\val_with_close2.csv",
+      "path": "kelly/search_inputs/val_with_close2.csv",
+      "sha256": "8622730ceb48ea34ea3783e34f78cd2072fb88dd5220322ff9cb6c72367e3795"
+    }
+  ]
+}

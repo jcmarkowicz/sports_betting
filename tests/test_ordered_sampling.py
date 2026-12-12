@@ -4,9 +4,9 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from ufc_betting.BettingStrategy.MonteCarlo.ordered_sampling import sample_ordered_fights
-from ufc_betting.BettingStrategy.MonteCarlo.schedule_sampling import sample_schedule
-from ufc_betting.BettingStrategy.MonteCarlo.event_types import event_types
+from ufc_betting.BettingStrategy.paths.ordered_sampling import sample_ordered_fights
+from ufc_betting.BettingStrategy.paths.schedule_sampling import sample_schedule
+from ufc_betting.BettingStrategy.paths.event_types import event_types
 
 
 class OrderedSamplingTests(unittest.TestCase):
@@ -27,7 +27,7 @@ class OrderedSamplingTests(unittest.TestCase):
         original = self.data.copy(deep=True)
         crossed = False
         for seed in range(10):
-            with patch('ufc_betting.BettingStrategy.MonteCarlo.ordered_sampling.sample_schedule',
+            with patch('ufc_betting.BettingStrategy.paths.ordered_sampling.sample_schedule',
                        wraps=sample_schedule) as scheduler:
                 result = sample_ordered_fights(self.data, random_state=seed)
                 scheduler.assert_called_once()

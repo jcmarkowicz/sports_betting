@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ufc_betting.Models.GeneticSearch.workflow import Candidate, fit_bundle
-from ufc_betting.Models.GeneticSearch.inference_reports import prepare_inference_reports
+from ufc_betting.Models.FeatureSelection.GeneticSearch.workflow import Candidate, fit_bundle
+from ufc_betting.Models.FeatureSelection.GeneticSearch.inference_reports import prepare_inference_reports
 
 
 class InferenceReportTests(unittest.TestCase):

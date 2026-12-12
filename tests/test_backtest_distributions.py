@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from ufc_betting.BettingStrategy.Backtest.backtest_plots import plot_bankroll_distributions
+from ufc_betting.BettingStrategy.backtesting.plots import plot_bankroll_distributions
 
 
 class BacktestDistributionTests(unittest.TestCase):

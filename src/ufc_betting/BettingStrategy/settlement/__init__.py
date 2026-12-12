@@ -1,0 +1,1 @@
+"""Settlement for betting strategies."""

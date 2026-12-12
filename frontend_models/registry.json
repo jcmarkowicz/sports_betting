@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "show_other_live_pairs": false,
+  "models": [
+    {
+      "id": "genetic_search_001",
+      "label": "Genetic search 001 \u2014 opening Logit",
+      "directory": "genetic_search_001",
+      "model_type": "logit",
+      "training_market": "open",
+      "probability_model": "inference",
+      "live_fit": "trainval",
+      "markets": {
+        "open": {
+          "kelly": "kelly/open.json",
+          "best_filter": "flat_ma5",
+          "display": {
+            "training": true,
+            "backtest": true,
+            "strategy": true,
+            "event_scaling": true,
+            "live": true,
+            "upcoming": true,
+            "vegas": true
+          },
+          "show_other_live_filters": false,
+          "live_default": true
+        },
+        "close1": {
+          "kelly": "kelly/close1.json",
+          "best_filter": "flat_ewma15",
+          "display": {
+            "training": true,
+            "backtest": true,
+            "strategy": true,
+            "event_scaling": true,
+            "live": true,
+            "upcoming": true,
+            "vegas": true
+          },
+          "show_other_live_filters": false,
+          "live_default": true
+        },
+        "close2": {
+          "kelly": "kelly/close2.json",
+          "best_filter": "flat_ma5",
+          "display": {
+            "training": true,
+            "backtest": true,
+            "strategy": true,
+            "event_scaling": true,
+            "live": true,
+            "upcoming": true,
+            "vegas": true
+          },
+          "show_other_live_filters": false,
+          "live_default": true
+        }
+      },
+      "upcoming_bankroll": 3500.0
+    }
+  ],
+  "lasso": "lasso"
+}

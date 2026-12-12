@@ -1,0 +1,11 @@
+{
+  "z": 1.92,
+  "N": 132,
+  "N_parlay": 1000,
+  "mdd": 0.987353582660372,
+  "mdd_parlay": 0.09322461394668745,
+  "moneyline_max_american": null,
+  "decay_rates": null,
+  "opening_params": null,
+  "moneyline_min_american": -575.0
+}

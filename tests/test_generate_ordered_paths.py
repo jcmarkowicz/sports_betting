@@ -7,12 +7,13 @@ import numpy as np
 import pandas as pd
 
 from test_joint_kelly_decay_search import JointKellyDecayTests
-from ufc_betting.BettingStrategy.MonteCarlo.ordered_sampling import generate_ordered_paths
-from ufc_betting.BettingStrategy.MonteCarlo.sampled_paths import load_sampled_paths, predict_intermediate_paths
-from ufc_betting.BettingStrategy.MonteCarlo.mc_engine import simulate
-from ufc_betting.Models.Search.engine import optimize_kelly_params
-from ufc_betting.Models.LogisticRegression.odds_input import replace_opening_odds
-from ufc_betting.BettingStrategy.betting_params import BettingParams
+from ufc_betting.BettingStrategy.paths.ordered_sampling import generate_ordered_paths
+from ufc_betting.BettingStrategy.paths.sampled_paths import load_sampled_paths
+from ufc_betting.BettingStrategy.inputs.path_predictions import predict_intermediate_paths
+from ufc_betting.BettingStrategy.monte_carlo.engine import simulate
+from ufc_betting.BettingStrategy.search.kelly.engine import optimize_kelly_params
+from ufc_betting.Models.datasets.odds_input import replace_opening_odds
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
 
 
 class GeneratedPathsTests(unittest.TestCase):
@@ -67,10 +68,10 @@ class GeneratedPathsTests(unittest.TestCase):
             return output.assign(proba_red=.65, proba_blue=.35, proba_se=.02, pred_winner=1)
         for market in ('close1', 'close2'):
             with tempfile.TemporaryDirectory() as tmp, \
-                 patch('ufc_betting.BettingStrategy.MonteCarlo.market_policy.load_predictor', return_value=object()), \
-                 patch('ufc_betting.BettingStrategy.MonteCarlo.market_policy.predict_sampled_prices', side_effect=predict) as inference, \
-                 patch('ufc_betting.BettingStrategy.MonteCarlo.price_sampling.load_density_models', return_value=models), \
-                 patch('ufc_betting.BettingStrategy.MonteCarlo.price_sampling.sample_prices', side_effect=sample):
+                 patch('ufc_betting.BettingStrategy.monte_carlo.market_policy.load_predictor', return_value=object()), \
+                 patch('ufc_betting.BettingStrategy.monte_carlo.market_policy.predict_sampled_prices', side_effect=predict) as inference, \
+                 patch('ufc_betting.BettingStrategy.paths.price_sampling.load_density_models', return_value=models), \
+                 patch('ufc_betting.BettingStrategy.paths.price_sampling.sample_prices', side_effect=sample):
                 file = Path(tmp) / 'paths.pkl'
                 paths = generate_ordered_paths(source, n_paths=2, output_path=file, odds_type=market,
                     sample_prices=True, prediction_model=object(), days_out=5, progress_every=0)
@@ -103,9 +104,9 @@ class GeneratedPathsTests(unittest.TestCase):
         source = self.frame()
         models = {5: {stage: {'model': object()} for stage in ('close1', 'close2')}}
         with tempfile.TemporaryDirectory() as directory, \
-             patch('ufc_betting.BettingStrategy.MonteCarlo.price_sampling.load_density_models', return_value=models), \
-             patch('ufc_betting.BettingStrategy.MonteCarlo.price_sampling.sample_prices', return_value=[2.25]), \
-             patch('ufc_betting.BettingStrategy.MonteCarlo.market_policy.load_predictor', side_effect=AssertionError('No model at generation')):
+             patch('ufc_betting.BettingStrategy.paths.price_sampling.load_density_models', return_value=models), \
+             patch('ufc_betting.BettingStrategy.paths.price_sampling.sample_prices', return_value=[2.25]), \
+             patch('ufc_betting.BettingStrategy.monte_carlo.market_policy.load_predictor', side_effect=AssertionError('No model at generation')):
             file = Path(directory) / 'intermediate.pkl'
             paths = generate_ordered_paths(source, n_paths=2, output_path=file, odds_type=None,
                                            sample_prices=True, days_out=(5,), progress_every=0)
@@ -126,9 +127,9 @@ class GeneratedPathsTests(unittest.TestCase):
             return output.assign(proba_red=.65, proba_blue=.35, proba_se=.02, pred_winner=1)
 
         for market in ('close1', 'close2'):
-            with patch('ufc_betting.BettingStrategy.MonteCarlo.market_policy.load_predictor', return_value=object()), \
-                 patch('ufc_betting.BettingStrategy.MonteCarlo.market_policy.predict_sampled_prices', side_effect=predict), \
-                 patch('ufc_betting.BettingStrategy.MonteCarlo.price_sampling.ConditionalPriceSampler.sample', side_effect=AssertionError('No resampling')):
+            with patch('ufc_betting.BettingStrategy.monte_carlo.market_policy.load_predictor', return_value=object()), \
+                 patch('ufc_betting.BettingStrategy.monte_carlo.market_policy.predict_sampled_prices', side_effect=predict), \
+                 patch('ufc_betting.BettingStrategy.paths.price_sampling.ConditionalPriceSampler.sample', side_effect=AssertionError('No resampling')):
                 evaluated = predict_intermediate_paths(paths, prediction_model=object(),
                     prediction_model_type='open', prediction_scalers={}, prediction_encoders={}, search_market=market)
             for raw, result, original in zip(paths, evaluated, saved):

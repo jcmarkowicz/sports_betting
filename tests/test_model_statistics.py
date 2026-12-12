@@ -4,9 +4,9 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from ufc_betting.BettingStrategy.model_statistics import (
-    align_model_columns, model_covariance_and_variance, probability_standard_error,
-)
+from ufc_betting.Models.logit.prediction.model_statistics import align_model_columns
+from ufc_betting.Models.logit.prediction.model_statistics import model_covariance_and_variance
+from ufc_betting.Models.logit.prediction.model_statistics import probability_standard_error
 
 
 class ModelStatisticsTests(unittest.TestCase):

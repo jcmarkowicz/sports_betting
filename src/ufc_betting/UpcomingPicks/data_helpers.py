@@ -1,7 +1,8 @@
 import numpy as np 
 import pandas as pd 
 
-from ufc_betting.BettingStrategy.kelly_scaling import expected_value, kelly_edge
+from ufc_betting.BettingStrategy.policies.kelly_scaling import expected_value
+from ufc_betting.BettingStrategy.policies.kelly_scaling import kelly_edge
 from ufc_betting.UpcomingPicks.set_column_names import set_ml_bets_cols, set_parlay_cols, get_ml_bet_cols, get_parlay_cols
 
 def merge_bets_types(df_bets, df_bets_combined):

@@ -40,7 +40,7 @@ class Settings:
 
     @property
     def feature_selection_dir(self) -> Path:
-        return self.data_dir / "feature_selection"
+        return self.reports_dir / 'feature_selection'
 
     @property
     def saved_models_dir(self) -> Path: 
@@ -48,6 +48,10 @@ class Settings:
             self.data_dir
             / "saved_models"
         )
+
+    @property
+    def reports_dir(self) -> Path:
+        return self.project_root / 'reports'
 
     @property
     def stats_history_file(self) -> Path:
@@ -86,7 +90,7 @@ class Settings:
     @property 
     def images_dir(self) -> Path:
         return (
-            self.data_dir
+            self.reports_dir
             / "images"
         )
 
@@ -100,10 +104,7 @@ class Settings:
 
     @property
     def model_predictions_folder(self) -> Path: 
-        return(
-            self.data_dir
-            / "model_predictions"
-        )
+        return self.reports_dir / 'model_predictions'
 
 
 

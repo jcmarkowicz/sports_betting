@@ -1,0 +1,25 @@
+{
+  "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\feature_selection\\ranked_features.csv",
+  "files": [
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\feature_selection\\ranked_features.csv",
+      "path": "C:/Users/jcmar/my_files/SportsBetting/frontend_models/lasso/ranked_features.csv",
+      "sha256": "33be2797232a13a1ce9a0db495a3b5e443b9b53732f7e8cfb78ea1c35e3437f9"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\feature_selection\\lasso_paths.png",
+      "path": "C:/Users/jcmar/my_files/SportsBetting/frontend_models/lasso/lasso_paths.png",
+      "sha256": "3c433b68192ecc7ea8fe684c66b25de919dc62c1c28f5107cd295c5b0b6dee17"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\feature_selection\\lasso_importance.png",
+      "path": "C:/Users/jcmar/my_files/SportsBetting/frontend_models/lasso/lasso_importance.png",
+      "sha256": "5d0bccffdc1ae8e55380b0d63292903e70cb79b92029716c527ac353b4453bda"
+    },
+    {
+      "source": "C:\\Users\\jcmar\\my_files\\SportsBetting\\reports\\feature_selection\\coefficient_paths.csv",
+      "path": "C:/Users/jcmar/my_files/SportsBetting/frontend_models/lasso/coefficient_paths.csv",
+      "sha256": "3ea85843fc02bd3cd1aa986330bcc0a600e14e714b6f55f7e234277d13509477"
+    }
+  ]
+}

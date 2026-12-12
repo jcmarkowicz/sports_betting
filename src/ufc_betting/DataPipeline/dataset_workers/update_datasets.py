@@ -21,6 +21,12 @@ def get_missing_stats(prev_fight_date):
     )
 
     missing_stats = scraper.scrape_until(prev_fight_date)
+    if missing_stats.empty or missing_stats.attrs.get('scrape_complete') is False:
+        raise RuntimeError(
+            'UFCStats returned empty or incomplete fight statistics; '
+            'stopping results tracking before odds processing or publication. '
+            'Check the scraper logs and UFCStats event/fight links.'
+        )
     missing_odds = scraper.get_fighter_odds(missing_stats) 
 
     stats_missing_all = stats_repo.merge_missing(missing_stats)

@@ -18,7 +18,8 @@ def report_paths(root, mode, split):
     if (mode, split) not in REPORTS.values():
         raise ValueError('Only training and validation inference reports are supported')
     root = Path(root)
-    return root / f'{mode}_{split}_inference_metrics.csv'
+    path = root / mode / 'reports' / f'{split}_inference_metrics.csv'
+    return path if path.is_file() else root / f'{mode}_{split}_inference_metrics.csv'
 
 
 def load_report(root, mode, split):
@@ -27,7 +28,7 @@ def load_report(root, mode, split):
     for row in metrics.itertuples(index=False):
         if row.model not in ('open', 'close1', 'close2') or row.odds not in ('open', 'close1', 'close2'):
             raise ValueError('Unknown model or odds in inference report')
-        path = Path(root) / 'report_predictions' / mode / row.model / 'inference' / f'{split}_with_{row.odds}.csv'
+        path = Path(root) / mode / row.model / 'inference' / f'{split}_with_{row.odds}.csv'
         frame = pd.read_csv(path, usecols=['winner', 'proba_red', 'probability_model'])
         if not frame.probability_model.eq('inference').all():
             raise ValueError(f'Expected inference probabilities: {path.name}')

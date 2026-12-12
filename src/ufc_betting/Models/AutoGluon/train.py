@@ -1,48 +1,55 @@
-"""Edit the settings below, then run python -m ufc_betting.Models.AutoGluon.train."""
+"""AutoGluon training workflow; edit and run the adjacent train_config.py."""
 
-import argparse
+import hashlib
 import json
 import shutil
+import sys
 from pathlib import Path
 
 import pandas as pd
 from sklearn.metrics import accuracy_score, brier_score_loss, log_loss, roc_auc_score
 
+# Allow running this file directly without setting PYTHONPATH.
+if __package__ in (None, ''):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
 from ufc_betting.config import settings
 
 
-# Editable run settings.
-TRAIN_SET = 'train'  # 'train' or 'train+val'
-EVAL_SET = 'val'  # 'val' or 'test'; train+val requires test
-ODDS = 'open'  # 'open', 'close1', or 'close2'
 SPLIT_DIR = settings.split_feats_dir
-OUTPUT_DIR = settings.data_dir / 'saved_models' / 'autogluon' 
-FEATURES_JSON = None  # Optional Path/string to a JSON list; otherwise use the first 150 Lasso-ranked features.
-TIME_LIMIT = None  # Seconds per initial fit; importance takes extra time.
-SHUFFLE_SETS = 15  # Repetitions for post-training permutation importance.
-FEATURE_SELECTION = True
-PRESET = 'extreme_quality'
-AUTO_STACK = True
-DYNAMIC_STACKING = True  # DyStack may disable stacking if it detects overfitting.
-NUM_STACK_LEVELS = None  # Override the preset's zero; let auto_stack choose depth.
-NUM_GPUS = 1
-EXPECTED_GPU = '4090'  # Fail early if CUDA does not expose the expected device.
 
 
 RANKED_FEATURES_PATH = settings.feature_selection_dir / 'ranked_features.csv'
-RANKED_FEATURE_LIMIT = 150
 FULL_FEATURES_PATH = settings.all_feats_dir / 'entire_odds_stats_2026-10-11.csv'
 
 
+def latest_lasso_ranking(directory=None):
+    """Find the newest saved Lasso ranking, including the legacy pooled export."""
+    directory = Path(settings.feature_selection_dir if directory is None else directory)
+    candidates = [directory / 'ranked_features.csv']
+    lasso_dir = directory / 'lasso'
+    if lasso_dir.is_dir():
+        candidates.extend(lasso_dir.rglob('ranked_features.csv'))
+    candidates = [path for path in candidates if path.is_file()]
+    if not candidates:
+        raise FileNotFoundError(f'No saved Lasso ranked_features.csv found under {directory}')
+    return max(candidates, key=lambda path: (path.stat().st_mtime_ns, str(path))).resolve()
+
+
 def load_stat_features(path=None, limit=None):
-    """Take the first N rows in the saved Lasso ranking, preserving tie order."""
-    ranked = pd.read_csv(RANKED_FEATURES_PATH if path is None else path)
-    limit = RANKED_FEATURE_LIMIT if limit is None else limit
-    if limit < 1 or 'feature' not in ranked or len(ranked) < limit:
-        raise ValueError(f'Lasso ranking must contain at least {limit} feature rows')
-    features = ranked['feature'].head(limit)
-    if features.isna().any() or features.duplicated().any():
-        raise ValueError('Top Lasso features must be nonmissing and unique')
+    """Keep every positive-vanish Lasso feature in its saved ranking order."""
+    ranked = pd.read_csv(latest_lasso_ranking() if path is None else path)
+    if not {'feature', 'vanish_index'}.issubset(ranked.columns):
+        raise ValueError('Lasso ranking must contain feature and vanish_index columns')
+    values = pd.to_numeric(ranked['vanish_index'], errors='raise')
+    if values.isna().any() or not values.between(0, float('inf'), inclusive='left').all():
+        raise ValueError('Lasso vanish_index values must be finite and nonnegative')
+    if limit is not None and (isinstance(limit, bool) or not isinstance(limit, int) or limit < 1):
+        raise ValueError('Feature limit must be None or a positive integer')
+    features = ranked.loc[values > 0, 'feature'].iloc[:limit]
+    if (features.empty or features.isna().any() or features.duplicated().any()
+            or not features.map(lambda name: isinstance(name, str) and bool(name.strip())).all()):
+        raise ValueError('Qualifying Lasso features must be nonempty, nonmissing and unique')
     return features.tolist()
 
 
@@ -74,7 +81,7 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2, default=str), encoding='utf-8')
 
 
-def read_split(path, features):
+def read_split(path, features, *, strict_features=False, include_void=False):
     frame = pd.read_csv(path)
     required = ['date', 'winner']
     missing = set(required) - set(frame.columns)
@@ -84,11 +91,24 @@ def read_split(path, features):
     if frame['date'].isna().any():
         raise ValueError(f'{path}: missing dates')
     # Draws/no contests are not binary win/loss observations.
-    frame = frame.loc[frame['winner'].isin([0, 1])].copy()
+    frame = frame.loc[frame['winner'].isin([0, 1, 2, 3] if include_void else [0, 1])].copy()
     frame['winner'] = frame['winner'].astype(int)
-    frame = add_ranked_feature_columns(frame, features)
+    if strict_features:
+        # Existing rankings encode binary columns with a _1 suffix. Derive
+        # these only from this regenerated split, never an older data source.
+        for name in features:
+            if name not in frame and name.endswith('_1') and name[:-2] in frame:
+                values = pd.to_numeric(frame[name[:-2]], errors='raise')
+                if not values.dropna().isin([0, 1]).all():
+                    raise ValueError(f'Cannot derive binary regenerated feature {name}')
+                frame[name] = values
+        missing = set(features) - set(frame.columns)
+        if missing:
+            raise ValueError(f'{path}: missing regenerated features: {sorted(missing)}')
+    else:
+        frame = add_ranked_feature_columns(frame, features)
     if frame.empty:
-        raise ValueError(f'{path}: no binary outcomes')
+        raise ValueError(f'{path}: no eligible outcomes')
     return frame.sort_values('date', kind='stable').reset_index(drop=True)
 
 
@@ -97,9 +117,29 @@ def assert_chronological(earlier, later):
         raise ValueError('Splits must be strictly chronological, with no shared event dates')
 
 
+def score_evaluation(evaluation, probabilities):
+    """Score binary outcomes only; void fights still receive exported predictions."""
+    scored = evaluation['winner'].isin([0, 1]).to_numpy()
+    y = evaluation.loc[scored, 'winner']
+    probabilities = probabilities.to_numpy()[scored]
+    if y.empty:
+        return dict(log_loss=None, brier_score=None, accuracy=None, roc_auc=None)
+    return dict(
+        log_loss=float(log_loss(y, probabilities, labels=[0, 1])),
+        brier_score=float(brier_score_loss(y, probabilities)),
+        accuracy=float(accuracy_score(y, probabilities >= .5)),
+        roc_auc=float(roc_auc_score(y, probabilities)) if y.nunique() == 2 else None,
+    )
+
+
 def run_stage(history, evaluation, features, output, *, time_limit=600,
               feature_selection=True, shuffle_sets=5,
-              preset=PRESET, num_gpus=NUM_GPUS, predictor_class=None):
+              preset='extreme_quality', num_gpus=1, predictor_class=None,
+              compute_importance=True, auto_stack=True, dynamic_stacking=True,
+              num_stack_levels=None, prediction_output=None):
+    history = history.loc[history['winner'].isin([0, 1])].copy()
+    if history.empty:
+        raise ValueError('Training requires binary outcomes')
     assert_chronological(history, evaluation)
     if predictor_class is None:
         from autogluon.tabular import TabularPredictor
@@ -111,12 +151,14 @@ def run_stage(history, evaluation, features, output, *, time_limit=600,
         features=features, feature_selection=feature_selection,
         time_limit=time_limit, validation_strategy="autogluon_managed",
         preset=preset, num_gpus=num_gpus,
-        auto_stack=AUTO_STACK, dynamic_stacking=DYNAMIC_STACKING,
-        requested_stack_levels=NUM_STACK_LEVELS,
+        auto_stack=auto_stack, dynamic_stacking=dynamic_stacking,
+        requested_stack_levels=num_stack_levels,
         train_rows=len(history), refit_full=False,
         evaluation_rows=len(evaluation),
+        evaluation_scored_rows=int(evaluation.winner.isin([0, 1]).sum()),
         history_end=history.date.max(),
         evaluation_start=evaluation.date.min(), evaluation_end=evaluation.date.max(),
+        compute_importance=compute_importance,
     ))
     predictor = predictor_class(
         label='winner', problem_type='binary', positive_class=1,
@@ -124,8 +166,8 @@ def run_stage(history, evaluation, features, output, *, time_limit=600,
     ).fit(
         train_data=history[columns],
         presets=preset, num_gpus=num_gpus,
-        auto_stack=AUTO_STACK, dynamic_stacking=DYNAMIC_STACKING,
-        num_stack_levels=NUM_STACK_LEVELS,
+        auto_stack=auto_stack, dynamic_stacking=dynamic_stacking,
+        num_stack_levels=num_stack_levels,
         # Preserve the original ensemble even for presets that normally refit.
         refit_full=False, set_best_to_refit_full=False, save_bag_folds=True,
         feature_prune_kwargs={} if feature_selection else None,
@@ -141,20 +183,22 @@ def run_stage(history, evaluation, features, output, *, time_limit=600,
     # ensemble's own inputs may be model predictions. Preserve all model records.
     write_json(output / 'model_info.json', predictor.info())
     probabilities = predictor.predict_proba(evaluation[features], model=model)[1]
-    y = evaluation['winner']
-    metrics = dict(
-        log_loss=float(log_loss(y, probabilities, labels=[0, 1])),
-        brier_score=float(brier_score_loss(y, probabilities)),
-        accuracy=float(accuracy_score(y, probabilities >= .5)),
-        roc_auc=float(roc_auc_score(y, probabilities)) if y.nunique() == 2 else None,
-    )
+    metrics = score_evaluation(evaluation, probabilities)
     write_json(output / 'metrics.json', metrics)
     predictions = evaluation.copy()
     predictions['proba_red'] = probabilities.to_numpy()
     predictions['predicted_winner'] = (probabilities.to_numpy() >= .5).astype(int)
     predictions.to_csv(output / 'predictions.csv', index=False)
+    if prediction_output is not None:
+        prediction_output = Path(prediction_output)
+        prediction_output.mkdir(parents=True, exist_ok=True)
+        predictions.to_csv(prediction_output / 'predictions.csv', index=False)
+    if not compute_importance or not evaluation.winner.isin([0, 1]).any():
+        write_json(output / 'completion.json', dict(model=model, metrics=metrics,
+                   feature_importance='skipped; fitting and feature selection unchanged'))
+        return None
     importance = predictor.feature_importance(
-        data=evaluation[columns], model=model, features=features,
+        data=evaluation.loc[evaluation.winner.isin([0, 1]), columns], model=model, features=features,
         num_shuffle_sets=shuffle_sets,
     )
     importance.to_csv(output / 'feature_importance.csv', index_label='feature')
@@ -162,18 +206,21 @@ def run_stage(history, evaluation, features, output, *, time_limit=600,
     return importance
 
 
-def load_run_data(train_set, eval_set, features):
+def load_run_data(train_set, eval_set, features, odds=None, input_dir=None):
     if train_set not in ('train', 'train+val') or eval_set not in ('val', 'test'):
         raise ValueError('Choose train/train+val for training and val/test for evaluation')
     if train_set == 'train+val' and eval_set == 'val':
         raise ValueError('Cannot evaluate on val when val is included in training; choose test')
-    suffix = '' if ODDS == 'open' else f'_{ODDS}'
-    history = read_split(Path(SPLIT_DIR) / f'train{suffix}.csv', features)
+    odds = 'open' if odds is None else odds
+    suffix = '' if odds == 'open' else f'_{odds}'
+    split_dir = Path(input_dir) / 'splits' if input_dir else Path(SPLIT_DIR)
+    kwargs = {'strict_features': True} if input_dir else {}
+    history = read_split(split_dir / f'train{suffix}.csv', features, **kwargs)
     if train_set == 'train+val':
-        val = read_split(Path(SPLIT_DIR) / f'val{suffix}.csv', features)
+        val = read_split(split_dir / f'val{suffix}.csv', features, **kwargs)
         assert_chronological(history, val)
         history = pd.concat([history, val], ignore_index=True)
-    evaluation = read_split(Path(SPLIT_DIR) / f'{eval_set}{suffix}.csv', features)
+    evaluation = read_split(split_dir / f'{eval_set}{suffix}.csv', features, include_void=True, **kwargs)
     assert_chronological(history, evaluation)
     return history, evaluation
 
@@ -194,18 +241,63 @@ def remove_previous_run(root, output_dir):
         shutil.rmtree(target)
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description='Train one AutoGluon predictor on the selected split.')
-    parser.add_argument('--quality', default=PRESET, choices=[
-        'extreme_quality', 'best_quality', 'high_quality', 'good_quality', 'medium_quality'])
-    parser.add_argument('--train-set', default=TRAIN_SET, choices=['train', 'train+val'])
-    parser.add_argument('--eval-set', default=EVAL_SET, choices=['val', 'test'])
-    args = parser.parse_args(argv)
-    if ODDS not in ('open', 'close1', 'close2'):
-        raise ValueError("ODDS must be 'open', 'close1', or 'close2'")
+def main(run_config=None, *, check_only=False):
+    """Validate inputs, then train using the supplied dictionary."""
+    defaults = {
+        'output_dir': str(settings.data_dir / 'saved_models' / 'autogluon'),
+        'prediction_output_dir': str(settings.reports_dir / 'model_predictions' / 'autogluon'),
+        'odds': 'close1',              # 'open', 'close1', or 'close2'
+        'train_set': 'train',          # 'train' or 'train+val'
+        'eval_set': 'val',             # 'val' or 'test'; train+val requires test
+        'quality': 'extreme_quality',
+        'time_limit': None,            # Seconds per fit; None means no limit
+        'feature_selection': True,
+        'skip_importance': True,       # Skip only the post-training permutation report
+        'shuffle_sets': 15,
+        'auto_stack': True,
+        'dynamic_stacking': True,
+        'num_stack_levels': None,
+        'num_gpus': 1,
+        'expected_gpu': '4090',
+        'ranked_features_path': None,  # None selects the latest saved Lasso ranking
+        'ranked_features_dir': str(settings.feature_selection_dir),
+        'features_json': None,         # Legacy explicit override; the config uses Lasso
+        'input_dir': None,             # Regenerated features directory, with splits/ and feature lists
+    }
+    overrides = {} if run_config is None else run_config
+    if not isinstance(overrides, dict):
+        raise TypeError('Run settings must be a dictionary')
+    unknown = set(overrides) - set(defaults)
+    if unknown:
+        raise ValueError(f'Unknown run settings: {sorted(unknown)}')
+    cfg = {**defaults, **overrides}
+    if cfg['odds'] not in ('open', 'close1', 'close2'):
+        raise ValueError("odds must be 'open', 'close1', or 'close2'")
+    if cfg['quality'] not in ('extreme_quality', 'best_quality', 'high_quality',
+                              'good_quality', 'medium_quality'):
+        raise ValueError('Invalid quality preset')
+    if cfg['time_limit'] is not None and cfg['time_limit'] <= 0:
+        raise ValueError('time_limit must be positive or None')
+    if cfg['shuffle_sets'] < 1:
+        raise ValueError('shuffle_sets must be positive')
+    for name in ('feature_selection', 'skip_importance', 'auto_stack', 'dynamic_stacking'):
+        if not isinstance(cfg[name], bool):
+            raise ValueError(f'{name} must be True or False')
 
-    features = (json.loads(Path(FEATURES_JSON).read_text(encoding='utf-8'))
-                if FEATURES_JSON else list(dict.fromkeys(load_stat_features() + [f'proba_fair_{ODDS}_diff'])))
+    lasso_source = None
+    if not cfg['features_json']:
+        ranking = (Path(cfg['ranked_features_path']).resolve() if cfg['ranked_features_path']
+                   else latest_lasso_ranking(cfg['ranked_features_dir']))
+        cfg['ranked_features_path'] = str(ranking)
+        lasso_source = dict(path=str(ranking), modified_time_ns=ranking.stat().st_mtime_ns,
+                            sha256=hashlib.sha256(ranking.read_bytes()).hexdigest(),
+                            filter='vanish_index > 0', feature_limit=None)
+    features = (json.loads(Path(cfg['features_json']).read_text(encoding='utf-8'))
+                if cfg['features_json'] else list(dict.fromkeys(
+                    [f for f in load_stat_features(ranking)
+                     if not any(m in f for m in ('open', 'close1', 'close2'))]
+                    + ['proba_fair_open_diff']
+                    + ([] if cfg['odds'] == 'open' else [f"proba_fair_{cfg['odds']}_diff"]))))
     if (not isinstance(features, list) or not features
             or not all(isinstance(f, str) for f in features)
             or len(set(features)) != len(features)):
@@ -213,22 +305,48 @@ def main(argv=None):
     forbidden = {'winner', 'date', 'method', 'winner_name', 'performance_bonus_winner', 'fight_otn_bonus'}
     if forbidden.intersection(features):
         raise ValueError('Features contain an outcome or date column')
-    history, evaluation = load_run_data(args.train_set, args.eval_set, features)
-    run_name = f"{args.train_set.replace('+', '')}_{args.eval_set}"
-    root = Path(OUTPUT_DIR) / ODDS / args.quality / run_name
+    input_kwargs = {'input_dir': cfg['input_dir']} if cfg['input_dir'] else {}
+    history, evaluation = load_run_data(cfg['train_set'], cfg['eval_set'], features, odds=cfg['odds'], **input_kwargs)
+    run_name = f"{cfg['train_set'].replace('+', '')}_{cfg['eval_set']}"
+    model_output = Path(cfg['output_dir'])
+    root = model_output / cfg['odds'] / cfg['quality'] / run_name
+    prediction_output = Path(cfg['prediction_output_dir']) / cfg['odds'] / run_name
+    selection = dict(features=features, feature_count=len(features), lasso_source=lasso_source,
+                     market=cfg['odds'], train_set=cfg['train_set'], eval_set=cfg['eval_set'],
+                     train_rows=len(history), evaluation_rows=len(evaluation),
+                     train_start=str(history.date.min()), train_end=str(history.date.max()),
+                     evaluation_start=str(evaluation.date.min()), evaluation_end=str(evaluation.date.max()),
+                     model_output=str(root), prediction_output=str(prediction_output))
+    print(f"Lasso ranking: {lasso_source['path']} (vanish_index > 0)" if lasso_source
+          else f"Explicit feature override: {cfg['features_json']}")
+    print(f"Features: {len(features)} | {cfg['train_set']}: {len(history)} rows "
+          f"| {cfg['eval_set']}: {len(evaluation)} rows")
+    print(f'Model output: {root}\nPrediction output: {prediction_output}')
+    if check_only:
+        print('Input check passed. No models fitted or files written.')
+        return selection
     from ufc_betting.Models.AutoGluon.check_gpu import check_gpu
-    gpu_report = check_gpu(expected_gpu=EXPECTED_GPU, num_gpus=NUM_GPUS)
-    remove_previous_run(root, OUTPUT_DIR)
+    gpu_report = check_gpu(expected_gpu=cfg['expected_gpu'], num_gpus=cfg['num_gpus'])
+    remove_previous_run(root, model_output)
     run_stage(
         history, evaluation, features, root,
-        time_limit=TIME_LIMIT,
-        feature_selection=FEATURE_SELECTION, shuffle_sets=SHUFFLE_SETS,
-        preset=args.quality, num_gpus=NUM_GPUS,
+        time_limit=cfg['time_limit'],
+        feature_selection=cfg['feature_selection'], shuffle_sets=cfg['shuffle_sets'],
+        preset=cfg['quality'], num_gpus=cfg['num_gpus'],
+        compute_importance=not cfg['skip_importance'],
+        auto_stack=cfg['auto_stack'], dynamic_stacking=cfg['dynamic_stacking'],
+        num_stack_levels=cfg['num_stack_levels'],
+        prediction_output=prediction_output,
     )
     write_json(root / 'gpu_check.json', gpu_report)
-    write_json(root / 'split_selection.json', dict(train_set=args.train_set, eval_set=args.eval_set))
+    write_json(root / 'split_selection.json', dict(train_set=cfg['train_set'], eval_set=cfg['eval_set']))
+    write_json(root / 'requested_settings.json', cfg)
+    write_json(root / 'feature_selection.json', selection)
+    write_json(prediction_output / 'training_metadata.json', dict(**selection, settings=cfg))
     print(f'Results saved to {root}')
+    return selection
 
 
 if __name__ == '__main__':
-    main()
+    from ufc_betting.Models.AutoGluon.train_config import main as configured_main
+    configured_main()

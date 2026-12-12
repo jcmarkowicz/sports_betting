@@ -1,9 +1,13 @@
 import unittest
 import numpy as np
 import test_joint_kelly_decay_search as fixtures
-from ufc_betting.Models.Search.frozen_betting import path_mean_log_growth, path_max_drawdowns, path_ulcer_indices, validate_score_settings, worst_tail_drawdown
-from ufc_betting.Models.Search.engine import optimize_kelly_params
-from ufc_betting.BettingStrategy.betting_params import BettingParams
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import path_mean_log_growth
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import path_max_drawdowns
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import path_ulcer_indices
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import validate_score_settings
+from ufc_betting.BettingStrategy.search.kelly.frozen_betting import worst_tail_drawdown
+from ufc_betting.BettingStrategy.search.kelly.engine import optimize_kelly_params
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
 
 
 class EventLogGrowthTests(unittest.TestCase):

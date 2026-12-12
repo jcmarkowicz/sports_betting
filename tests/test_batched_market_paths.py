@@ -3,8 +3,8 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from ufc_betting.BettingStrategy.betting_params import BettingParams
-from ufc_betting.BettingStrategy.MonteCarlo.sampled_paths import simulate_sampled_predictions
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+from ufc_betting.BettingStrategy.monte_carlo.sampled_simulation import simulate_sampled_predictions
 
 
 def make_paths(n=4):

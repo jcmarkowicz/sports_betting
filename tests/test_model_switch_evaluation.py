@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 import pandas as pd
-from ufc_betting.Models.RiskManagement.model_switch_evaluation import choose_open, losses, settle
+from ufc_betting.BettingStrategy.scenario_analysis.model_switch_evaluation import choose_open, losses, settle
 
 
 class SwitchTests(unittest.TestCase):

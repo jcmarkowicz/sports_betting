@@ -1,6 +1,6 @@
 import unittest
 import pandas as pd
-from ufc_betting.Models.RiskManagement.target_ev_bankroll import build_paths
+from ufc_betting.BettingStrategy.scenario_analysis.target_ev_bankroll import build_paths
 
 
 class TargetBankrollTests(unittest.TestCase):

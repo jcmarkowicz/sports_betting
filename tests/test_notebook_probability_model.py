@@ -10,8 +10,8 @@ from unittest.mock import Mock
 
 import numpy as np
 import pandas as pd
-from ufc_betting.Models.LogisticRegression.inference import predict_logit
-from ufc_betting.Models.LogisticRegression.utils import save_results
+from ufc_betting.Models.logit.prediction.inference import predict_logit
+from ufc_betting.Models.logit.reporting.utils import save_results
 
 
 class ProbabilityModelTests(unittest.TestCase):
@@ -29,7 +29,7 @@ class ProbabilityModelTests(unittest.TestCase):
             sm=SimpleNamespace(load=self.loader), joblib=SimpleNamespace(load=lambda p: SimpleNamespace(feature_names_in_=['feature'] if p == 'scaler' else [])),
             TrainTestBuilder=SimpleNamespace(prepare_inference_data=lambda frame, **kw: frame[['feature']]),
             plot_model_metrics=Mock())
-        file = Path(__file__).resolve().parents[1] / 'Notebooks/Models/training/lr_workflow.py'
+        file = Path(__file__).resolve().parents[1] / 'src/ufc_betting/Models/LogisticRegression/training/lr_workflow.py'
         tree = ast.parse(file.read_text(encoding='utf-8'))
         tree.body = [n for n in tree.body if isinstance(n, ast.FunctionDef)
                      and n.name in ('run_inference', 'parlay_accuracy_metrics')]

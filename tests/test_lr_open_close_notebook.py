@@ -10,9 +10,9 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pandas as pd
 
-from ufc_betting.Models.LogisticRegression.inference import predict_logit
-from ufc_betting.Models.LogisticRegression.train_test_builder import TrainTestBuilder
-from ufc_betting.Models.LogisticRegression.utils import save_results
+from ufc_betting.Models.logit.prediction.inference import predict_logit
+from ufc_betting.Models.datasets.train_test_builder import TrainTestBuilder
+from ufc_betting.Models.logit.reporting.utils import save_results
 
 
 class NotebookInferenceTests(unittest.TestCase):
@@ -64,7 +64,7 @@ class NotebookInferenceTests(unittest.TestCase):
             sm=SimpleNamespace(load=artifacts.__getitem__),
             joblib=SimpleNamespace(load=artifacts.__getitem__),
         )
-        module = Path(__file__).resolve().parents[1] / 'Notebooks/Models/training/lr_workflow.py'
+        module = Path(__file__).resolve().parents[1] / 'src/ufc_betting/Models/LogisticRegression/training/lr_workflow.py'
         tree = ast.parse(module.read_text(encoding='utf-8'))
         tree.body = [node for node in tree.body if isinstance(node, ast.FunctionDef)]
         self.env.update(TRAIN_START_YEAR=2010, TRAIN_START_MONTH=2, TRAIN_START_DAY=26)

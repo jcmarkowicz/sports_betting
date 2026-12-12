@@ -3,10 +3,10 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from ufc_betting.BettingStrategy.betting_returns import BettingReturnCalculator as Calculator
-from ufc_betting.BettingStrategy.betting_params import BettingParams
-from ufc_betting.BettingStrategy.Backtest.kelly_sim_input import KellySimInput
-from ufc_betting.BettingStrategy.Backtest.backtest_functions import simulate_kelly
+from ufc_betting.BettingStrategy.settlement.betting_returns import BettingReturnCalculator as Calculator
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+from ufc_betting.BettingStrategy.inputs.kelly_sim_input import KellySimInput
+from ufc_betting.BettingStrategy.backtesting.engine import simulate_kelly
 from ufc_betting.UpcomingPicks.betting_pipeline import betting_pipeline
 from ufc_betting.DataPipeline.dataframes.moneylines import MoneylineDataFrame
 from ufc_betting.DataPipeline.dataframes.parlays import ParlayDataFrame

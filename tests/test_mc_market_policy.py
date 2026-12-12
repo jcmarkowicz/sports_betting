@@ -6,11 +6,12 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from ufc_betting.BettingStrategy.MonteCarlo.market_policy import (
-    load_predictor, predict_sampled_prices, settle_market_event, nearest_market,
-)
-from ufc_betting.BettingStrategy.betting_params import BettingParams
-from ufc_betting.BettingStrategy.betting_returns import BettingReturnCalculator as Calculator
+from ufc_betting.BettingStrategy.monte_carlo.market_policy import load_predictor
+from ufc_betting.BettingStrategy.monte_carlo.market_policy import predict_sampled_prices
+from ufc_betting.BettingStrategy.monte_carlo.market_policy import settle_market_event
+from ufc_betting.BettingStrategy.monte_carlo.market_policy import nearest_market
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+from ufc_betting.BettingStrategy.settlement.betting_returns import BettingReturnCalculator as Calculator
 
 
 class MarketPolicyTests(unittest.TestCase):
@@ -25,7 +26,8 @@ class MarketPolicyTests(unittest.TestCase):
             dec_fair_close1_blue=rng.uniform(1.05, 8, count),
             dec_close1_red=rng.uniform(1.05, 8, count),
             dec_close1_blue=rng.uniform(1.05, 8, count)))
-        from ufc_betting.BettingStrategy.kelly_scaling import decimal_to_american, expected_value
+        from ufc_betting.BettingStrategy.policies.kelly_scaling import decimal_to_american
+        from ufc_betting.BettingStrategy.policies.kelly_scaling import expected_value
         p = np.where(sides == 1, red, 1-red)
         fair = data[['dec_fair_close1_blue', 'dec_fair_close1_red']].to_numpy()[np.arange(count), sides]
         offered = data[['dec_close1_blue', 'dec_close1_red']].to_numpy()[np.arange(count), sides]
@@ -137,9 +139,9 @@ class MarketPolicyTests(unittest.TestCase):
             np.testing.assert_allclose(inputs.proba_fair_close2_diff, scaler.observed.iloc[:, 0] * 2)
             self.assertTrue(inputs.category.eq(7).all())
             return pd.DataFrame(dict(proba_red=[.6,.7], pred_winner=[1,1], proba_se=[.01,.01]))
-        with patch('ufc_betting.Models.LogisticRegression.train_test_builder.TrainTestBuilder.encode_categorical',
+        with patch('ufc_betting.Models.datasets.train_test_builder.TrainTestBuilder.encode_categorical',
                    return_value=pd.DataFrame({'category': [7,7]})) as encode, patch(
-                   'ufc_betting.BettingStrategy.MonteCarlo.market_policy.predict_logit', side_effect=prediction):
+                   'ufc_betting.BettingStrategy.monte_carlo.market_policy.predict_logit', side_effect=prediction):
             result = predict_sampled_prices(data, prices, predictor, 'close2')
         self.assertIs(encode.call_args.args[1], encoder)
         np.testing.assert_allclose(result.dec_close1_red, prices[:,0])

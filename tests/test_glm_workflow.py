@@ -6,8 +6,8 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from ufc_betting.Models.LogisticRegression.glm_workflow import fit_glm_bundle, predict_glm_bundle
-from ufc_betting.Models.Search.prediction_input import read_frozen_predictions
+from ufc_betting.Models.glm.glm_workflow import fit_glm_bundle, predict_glm_bundle
+from ufc_betting.BettingStrategy.inputs.frozen_predictions import read_frozen_predictions
 
 
 class GLMWorkflowTests(unittest.TestCase):

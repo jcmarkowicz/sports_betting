@@ -1,6 +1,6 @@
 import unittest
 import pandas as pd
-from ufc_betting.Models.RiskManagement.compounded_sensitivity import compound
+from ufc_betting.BettingStrategy.scenario_analysis.compounded_sensitivity import compound
 
 
 class CompoundTests(unittest.TestCase):

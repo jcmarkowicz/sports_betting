@@ -20,3 +20,5 @@ cvxopt
 pyarrow
 
 plotly>=5.18
+
+beautifulsoup4

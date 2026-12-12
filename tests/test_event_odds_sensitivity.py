@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from ufc_betting.Models.RiskManagement.event_odds_sensitivity import (
+from ufc_betting.BettingStrategy.scenario_analysis.event_odds_sensitivity import (
     interpolate_prices, fair_probabilities, expected_bets,
 )
 

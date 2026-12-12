@@ -12,10 +12,10 @@ import statsmodels.api as sm
 from scipy.stats import pearsonr
 from sklearn.metrics import accuracy_score, f1_score, brier_score_loss
 from ufc_betting.config import settings
-from ufc_betting.Models.Search.prediction_input import read_frozen_predictions
-from ufc_betting.BettingStrategy.betting_params import BettingParams
-from ufc_betting.BettingStrategy.Backtest.kelly_sim_input import KellySimInput
-from ufc_betting.BettingStrategy.Backtest.backtest_functions import simulate_kelly
+from ufc_betting.BettingStrategy.inputs.frozen_predictions import read_frozen_predictions
+from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+from ufc_betting.BettingStrategy.inputs.kelly_sim_input import KellySimInput
+from ufc_betting.BettingStrategy.backtesting.engine import simulate_kelly
 
 
 def load_accuracy_data(path, market):

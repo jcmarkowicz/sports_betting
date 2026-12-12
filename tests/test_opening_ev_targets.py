@@ -1,8 +1,8 @@
 import unittest
 import numpy as np
 import pandas as pd
-from ufc_betting.Models.RiskManagement.opening_ev_targets import expected_events, required_targets
-from ufc_betting.BettingStrategy.Backtest.backtest_functions import simulate_kelly
+from ufc_betting.BettingStrategy.scenario_analysis.opening_ev_targets import expected_events, required_targets
+from ufc_betting.BettingStrategy.backtesting.engine import simulate_kelly
 
 
 class OpeningTargetTests(unittest.TestCase):

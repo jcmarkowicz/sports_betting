@@ -4,8 +4,8 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from ufc_betting.Models.RiskManagement.bayesian_search import BayesianSearchLR
-from ufc_betting.BettingStrategy.Backtest.backtest_functions import parlay_heavy_favorites
+from ufc_betting.BettingStrategy.search.kelly.bayesian_search import BayesianSearchLR
+from ufc_betting.BettingStrategy.backtesting.engine import parlay_heavy_favorites
 
 
 class ParlaySearchTests(unittest.TestCase):

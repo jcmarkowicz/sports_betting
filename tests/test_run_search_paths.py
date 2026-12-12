@@ -6,8 +6,9 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 import test_joint_kelly_decay_search as fixtures
-from Notebooks.Search.run_search import load_search_paths, run_search
-from ufc_betting.BettingStrategy.MonteCarlo.ordered_sampling import generate_ordered_paths
+from ufc_betting.BettingStrategy.workflows.run_kelly_search import load_search_paths
+from ufc_betting.BettingStrategy.workflows.run_kelly_search import run_search
+from ufc_betting.BettingStrategy.paths.ordered_sampling import generate_ordered_paths
 
 
 class SearchPathLoadingTests(unittest.TestCase):
@@ -49,7 +50,7 @@ class SearchPathLoadingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             file = Path(tmp) / "legacy.pkl"
             pd.to_pickle([frame, frame], file)
-            with patch("Notebooks.Search.run_search.predict_intermediate_paths", return_value=[frame]) as infer:
+            with patch("ufc_betting.BettingStrategy.workflows.run_kelly_search.predict_intermediate_paths", return_value=[frame]) as infer:
                 actual = load_search_paths(file, "unused.csv", search_market="close1", n_paths=2)
                 self.assertEqual(len(actual), 1)
                 self.assertEqual(infer.call_args.kwargs["search_market"], "close1")

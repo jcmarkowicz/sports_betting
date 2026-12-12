@@ -5,8 +5,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'Notebooks/Models/training'))
-from pooled_odds import stack_odds_observations
+from ufc_betting.Models.logit.training.pooled_odds import stack_odds_observations
 
 
 class PooledOddsTests(unittest.TestCase):

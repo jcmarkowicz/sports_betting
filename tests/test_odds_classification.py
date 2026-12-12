@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import pandas as pd
 
-from ufc_betting.Models.RiskManagement.odds_classification import (
+from ufc_betting.Models.LineMovement.odds_classification import (
     ODDS_TYPES, evaluate_returns, load_split,
 )
 from ufc_betting.config import config

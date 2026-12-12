@@ -2,11 +2,11 @@
 import numpy as np 
 import pandas as pd 
 import statsmodels.api as sm
-from ufc_betting.Models.LogisticRegression.train_test_builder import TrainTestBuilder
-from ufc_betting.Models.LogisticRegression.inference import predict_logit
-from ufc_betting.BettingStrategy.model_statistics import (
-    align_model_columns, model_covariance_and_variance, probability_standard_error,
-)
+from ufc_betting.Models.datasets.train_test_builder import TrainTestBuilder
+from ufc_betting.Models.logit.prediction.inference import predict_logit
+from ufc_betting.Models.logit.prediction.model_statistics import align_model_columns
+from ufc_betting.Models.logit.prediction.model_statistics import model_covariance_and_variance
+from ufc_betting.Models.logit.prediction.model_statistics import probability_standard_error
 
 def logit_predict(
         model, 

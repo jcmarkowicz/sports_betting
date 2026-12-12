@@ -6,8 +6,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from ufc_betting.BettingStrategy.Backtest.kelly_sim_input import KellySimInput
-from ufc_betting.BettingStrategy.kelly_utils import kelly_simulation_input, portable_kelly_input
+from ufc_betting.BettingStrategy.inputs.kelly_sim_input import KellySimInput
+from ufc_betting.BettingStrategy.inputs.prediction_inputs import kelly_simulation_input
+from ufc_betting.BettingStrategy.inputs.prediction_inputs import portable_kelly_input
 
 
 class KellySimInputTests(unittest.TestCase):
@@ -62,7 +63,7 @@ class KellySimInputTests(unittest.TestCase):
 
     def test_all_simulator_arguments_are_supported(self):
         # Inspect the signature without importing unrelated backtest dependencies.
-        path = Path(__file__).parents[1] / 'src/ufc_betting/BettingStrategy/Backtest/backtest_functions.py'
+        path = Path(__file__).parents[1] / 'src/ufc_betting/BettingStrategy/backtesting/engine.py'
         module = ast.parse(path.read_text())
         function = next(node for node in module.body
                         if isinstance(node, ast.FunctionDef) and node.name == 'simulate_kelly')

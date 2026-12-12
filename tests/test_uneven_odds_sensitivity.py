@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from ufc_betting.Models.RiskManagement.uneven_odds_sensitivity import sample_movements, scenario_totals
+from ufc_betting.BettingStrategy.scenario_analysis.uneven_odds_sensitivity import sample_movements, scenario_totals
 
 
 class UnevenTests(unittest.TestCase):
