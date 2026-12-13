@@ -28,7 +28,8 @@ class UpcomingPublicationTests(unittest.TestCase):
             dict(path='reports/upcoming/new/000.csv'),dict(path='reports/upcoming/new/001.csv')]),
             training=dict(items=[dict(path='reports/training/old/000.png')]))))
         selection=dict(models=[dict(id='chosen',directory='chosen'),dict(id='other',directory='other')])
-        outcome=[dict(model='chosen',rebuilt=True),dict(model='other',rebuilt=False)]
+        outcome=[dict(model='chosen',rebuilt=True,removed=['reports/upcoming/old/unused.csv']),
+                 dict(model='other',rebuilt=False)]
         with patch('ufc_betting.Frontend.build_reports.build',return_value=outcome), \
              patch('ufc_betting.Frontend.refresh_upcoming.load_registry',return_value=selection), \
              patch('ufc_betting.DataPipeline.utils.github_utils.PublicationBatch') as factory:
@@ -36,7 +37,7 @@ class UpcomingPublicationTests(unittest.TestCase):
         publication=factory.return_value.__enter__.return_value
         paths={call.args[0] for call in publication.register.call_args_list}
         self.assertEqual(paths,{bundle/'reports/upcoming/new/000.csv',bundle/'reports/upcoming/new/001.csv',
-                                index,self.root/'last_build.json'})
+                                bundle/'reports/upcoming/old/unused.csv',index,self.root/'last_build.json'})
         publication.publish.assert_called_once_with('Refresh selected upcoming model reports')
 
     def test_failed_build_does_not_publish(self):

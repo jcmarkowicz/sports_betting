@@ -9,7 +9,7 @@ value = registry()
 directory = inside(ROOT, value['lasso'])
 provenance = read_json(directory / 'provenance.json')
 st.caption(f'Latest exported Lasso report: {provenance["source"]}')
-for filename, title in [('lasso_paths.png', 'Lasso coefficient paths'), ('lasso_importance.png', 'Lasso feature ranking')]:
+for filename, title in [('lasso_paths.png', 'Lasso coefficient paths')]:
     path = directory / filename
     if path.is_file():
         st.subheader(title)

@@ -17,15 +17,23 @@ from .reports import Export, make_analysis, configured_case, prediction_path
 KEYS = ['date', 'fighter_red', 'fighter_blue']
 
 
+def live_feature_source():
+    """Prefer the feature snapshot just written by Results Tracking, including CI."""
+    if config.test_feats_file.is_file():
+        return config.test_feats_file
+    candidates = list(settings.all_feats_dir.glob('entire_odds_stats_*.csv'))
+    return max(candidates, key=lambda path: path.name) if candidates else None
+
+
 def dynamic_inputs(section):
     files = [settings.ml_history_file]
     if section == 'upcoming':
         files += list(settings.event_features_dir.glob('upcoming_odds_stats_*.csv'))
         files += [settings.stats_history_file, settings.non_merged_stats_file]
     else:
-        candidates = list(settings.all_feats_dir.glob('entire_odds_stats_*.csv'))
-        if candidates:
-            files.append(max(candidates, key=lambda p: p.name))
+        source = live_feature_source()
+        if source is not None:
+            files.append(source)
     return [p for p in files if p.is_file()]
 
 
@@ -83,9 +91,8 @@ def tracked_predictions(bundle, model, market):
     # prediction order used by the notebooks, rather than the legacy tracking order.
     prediction = saved.merge(tracking[KEYS].drop_duplicates(), on=KEYS, how='inner', validate='one_to_one', sort=False)
     new = tracking.loc[tracking.date.gt(saved.date.max()), KEYS].drop_duplicates()
-    candidates = list(settings.all_feats_dir.glob('entire_odds_stats_*.csv'))
-    if len(new) and candidates:
-        path = max(candidates, key=lambda p: p.name)
+    path = live_feature_source()
+    if len(new) and path is not None:
         source = dated(pd.read_csv(path))
         source = new.merge(source, on=KEYS, how='inner')
         if source.duplicated(KEYS).any():
@@ -145,6 +152,7 @@ def build_live(bundle, model, directory):
     from ufc_betting.BettingStrategy.backtesting.plots import (
         plot_backtest, plot_bankroll_distributions, plot_event_accuracy_distributions)
     from sklearn.calibration import calibration_curve
+    from .metrics import live_accuracy_table
     export = Export(directory)
     def convert(figure):
         try:
@@ -158,9 +166,9 @@ def build_live(bundle, model, directory):
         predictions, tracked = tracked_predictions(bundle, model, market)
         moneylines, parlays = simulate_frame(bundle, predictions, market)
         export.table(predictions, 'Recalculated tracked-fight predictions', market=market, hidden=True)
-        export.table(pd.DataFrame([dict(tracked_fights=tracked, eligible_predictions=len(predictions),
-            excluded_missing_inputs=tracked-len(predictions), first_date=predictions.date.min(),
-            last_date=predictions.date.max(), fit=model['live_fit'])]), 'Live prediction coverage', market=market)
+        coverage = dict(tracked_fights=tracked, eligible_predictions=len(predictions),
+            excluded_missing_inputs=tracked-len(predictions), first_date=str(predictions.date.min().date()),
+            last_date=str(predictions.date.max().date()), fit=model['live_fit'])
         decided = predictions.loc[predictions.winner.isin([0, 1])]
         q = 1/decided[f'dec_fair_{market}_red']
         curves = []
@@ -182,6 +190,8 @@ def build_live(bundle, model, directory):
             if 'fstar_parlay' in chosen_pl:
                 chosen_pl['fstar_parlay'] *= pd.to_datetime(chosen_pl.date).map(scalar)
             metadata = dict(market=market, pair=curve['id'], filter_label=curve['label'])
+            export.table(live_accuracy_table(predictions, chosen_ml, chosen_pl, market),
+                         'Live prediction accuracy', coverage=coverage, **metadata)
             export.save(convert(plot_backtest(events, 500, show=False)[0]),
                 'Bankroll and cumulative results', 'plotly', **metadata)
             export.save(convert(plot_bankroll_distributions(events, show=False)[0]),
@@ -220,9 +230,9 @@ def build_upcoming(bundle, model, directory):
                          'model_se_metadata.json')['input_features']
     if any(set(required) - set(frame) for frame in upcoming):
         upcoming = enrich_upcoming(upcoming)
+    all_singles, all_tickets, groups = [], [], []
     for frame in upcoming:
         date = frame.date.iloc[0]
-        export.table(frame, 'Regenerated upcoming model inputs', group=date.date().isoformat(), hidden=True)
         singles, tickets = [], []
         for market, spec in model['markets'].items():
             prediction = infer(bundle, model, frame, market)
@@ -251,11 +261,17 @@ def build_upcoming(bundle, model, directory):
                     **{'Decimal odds':decimal, 'Win probability':legs.prob_winner.prod(),
                        'Wager':float(allocation['parlay_stakes'][0] * allocation['multiplier'][0]) * bankroll * scalar}))
         group = date.date().isoformat()
-        export.table(pd.concat(singles, ignore_index=True) if singles else pd.DataFrame(
-            columns=['Market', 'Fight', 'Choice fighter', 'American odds', 'Decimal odds', 'Win probability', 'Wager']),
-            'Moneyline Wagers', group=group)
-        export.table(pd.DataFrame(tickets, columns=['Market', 'Selections', 'Decimal odds', 'Win probability', 'Wager']),
-            'Parlay Wagers', group=group)
+        groups.append(group)
+        all_singles.extend(part.assign(**{'Event date': group}) for part in singles)
+        if tickets:
+            all_tickets.append(pd.DataFrame(tickets).assign(**{'Event date': group}))
+    single_columns = ['Event date', 'Market', 'Fight', 'Choice fighter', 'American odds',
+                      'Decimal odds', 'Win probability', 'Wager']
+    parlay_columns = ['Event date', 'Market', 'Selections', 'Decimal odds', 'Win probability', 'Wager']
+    export.table(pd.concat(all_singles, ignore_index=True)[single_columns] if all_singles else pd.DataFrame(columns=single_columns),
+                 'Moneyline Wagers', groups=groups, group_column='Event date')
+    export.table(pd.concat(all_tickets, ignore_index=True)[parlay_columns] if all_tickets else pd.DataFrame(columns=parlay_columns),
+                 'Parlay Wagers', groups=groups, group_column='Event date')
     return export.items
 
 

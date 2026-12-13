@@ -6,10 +6,12 @@ import json
 from pathlib import Path
 import shutil
 import sys
+import tempfile
 
 from ufc_betting.config import settings, config
 from .registry import ROOT, MARKETS, PAGES, digest, inside, load_registry, read_json, write_json
 from .prediction_exports import copy_predictions
+from .report_storage import assets_exist, pack_section, remove_old_generations
 
 
 def copy_file(source, target, records):
@@ -144,26 +146,27 @@ def build(root=ROOT, *, force=False, sections=None):
                 paths += dynamic_inputs(name)
             signature = fingerprint(paths, dict(model=model, show_other_live_pairs=registry.get('show_other_live_pairs', False)))
             previous = old['sections'].get(name, {})
-            if not force and previous.get('signature') == signature and all(
-                    inside(bundle, item['path']).is_file() for item in previous.get('items', [])):
+            if not force and previous.get('signature') == signature and assets_exist(bundle, previous.get('items', [])):
                 print(f'[frontend] {model["id"]}/{name}: unchanged', flush=True)
                 outcome.append(dict(model=model['id'], section=name, rebuilt=False))
                 continue
             print(f'[frontend] {model["id"]}/{name}: building', flush=True)
-            # Generation directories preserve the last successful report if a build fails.
-            destination = bundle / 'reports' / name / signature[:16]
-            destination.mkdir(parents=True, exist_ok=True)
-            items = function(bundle, model, destination)
-            for item in items:
-                item['path'] = Path(item['path']).relative_to(bundle).as_posix()
+            # Build privately; only replace the current archive after all reports succeed.
+            with tempfile.TemporaryDirectory(prefix=f'frontend_{name}_') as temporary:
+                items = function(bundle, model, Path(temporary))
+                items = pack_section(bundle, name, items)
             old['sections'][name] = dict(signature=signature, items=items, configuration=model,
                                         filters_sha256=digest(bundle / 'filters.json'),
                                         built_at=datetime.now(timezone.utc).isoformat())
             old['configuration'] = model
             old['filters_sha256'] = digest(bundle / 'filters.json')
             write_json(state_path, old)
-            outcome.append(dict(model=model['id'], section=name, rebuilt=True, artifacts=len(items)))
-    write_json(root / 'last_build.json', outcome)
+            removed = remove_old_generations(bundle, name)
+            outcome.append(dict(model=model['id'], section=name, rebuilt=True,
+                                artifacts=len(items), removed=removed))
+    if any(entry['rebuilt'] for entry in outcome) or not (root / 'last_build.json').exists():
+        write_json(root / 'last_build.json', [{key: value for key, value in entry.items() if key != 'removed'}
+                                            for entry in outcome])
     return outcome
 
 

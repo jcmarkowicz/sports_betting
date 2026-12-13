@@ -7,18 +7,24 @@ import streamlit as st
 from ufc_betting.Frontend.registry import ROOT, inside, load_registry, read_json, digest, selected_models
 from ufc_betting.Frontend.plotly_reports import load_plotly_report
 from ufc_betting.Frontend.wagers import rescale_wagers
+from ufc_betting.Frontend.report_storage import asset_bytes, read_table
 
 BUILD_COMMAND = 'python frontend_models/build_config.py'
 
 
 @st.cache_data(show_spinner=False)
-def csv(path, version):
-    return pd.read_csv(path)
+def csv(path, version, member=None):
+    return read_table(path, member)
 
 
 @st.cache_data(show_spinner=False)
-def plotly_json(path, version):
-    return Path(path).read_text(encoding='utf-8')
+def plotly_json(path, version, member=None):
+    return asset_bytes(path, member).decode('utf-8')
+
+
+@st.cache_data(show_spinner=False)
+def image_bytes(path, version, member=None):
+    return asset_bytes(path, member)
 
 
 def registry():
@@ -36,7 +42,8 @@ def catalog(model, section):
         saved = index['sections'][section]
         if saved.get('configuration') != model or saved.get('filters_sha256') != digest(bundle / 'filters.json'):
             raise ValueError('Model selections or filters changed after the last report build')
-        st.caption(f'{model["label"]} | Saved report: {saved["built_at"]}')
+        if section not in ('live', 'upcoming', 'vegas'):
+            st.caption(f'{model["label"]} | Saved report: {saved["built_at"]}')
         return bundle, saved['items']
     except (OSError, KeyError, ValueError) as error:
         st.info(f'Saved {section} reports are unavailable: {error}. Run `{BUILD_COMMAND}`.')
@@ -52,14 +59,14 @@ def render_asset(bundle, item, *, key=''):
         return
     st.subheader(item['title'])
     if item['kind'] == 'image':
-        st.image(str(path), width='stretch')
+        st.image(image_bytes(str(path), path.stat().st_mtime_ns, item.get('member')), width='stretch')
     elif item['kind'] == 'plotly':
-        figure = load_plotly_report(plotly_json(str(path), path.stat().st_mtime_ns))
+        figure = load_plotly_report(plotly_json(str(path), path.stat().st_mtime_ns, item.get('member')))
         figure.update_layout(template='none', plot_bgcolor='rgba(0,0,0,0)', paper_bgcolor='rgba(0,0,0,0)', font=dict(color=None))
-        st.plotly_chart(figure, width='stretch', theme='streamlit', key=f'{key}_{item["path"]}',
+        st.plotly_chart(figure, width='stretch', theme='streamlit', key=f'{key}_{item["path"]}_{item.get("member", "")}',
                         config={'displaylogo':False, 'scrollZoom':False})
     else:
-        frame = csv(str(path), path.stat().st_mtime_ns)
+        frame = csv(str(path), path.stat().st_mtime_ns, item.get('member'))
         st.dataframe(frame, hide_index=True, width='stretch',
             column_config={'Wager':st.column_config.NumberColumn(format='$%.2f'),
                            'Win probability':st.column_config.NumberColumn(format='%.3f')})
@@ -95,14 +102,18 @@ def render_page(section, *, bankroll=None):
         if section == 'upcoming':
             from datetime import datetime
             from zoneinfo import ZoneInfo
-            for group in sorted({item['group'] for item in items}):
+            groups = {group for item in items for group in item.get('groups', [item.get('group')]) if group}
+            for group in sorted(groups):
                 if group < datetime.now(ZoneInfo('America/New_York')).date().isoformat():
                     continue
                 st.header(group)
                 for item in items:
-                    if item['group'] == group and not item.get('hidden'):
+                    if group in item.get('groups', [item.get('group')]) and not item.get('hidden'):
                         path = inside(bundle, item['path'])
-                        frame = csv(str(path), path.stat().st_mtime_ns)
+                        frame = csv(str(path), path.stat().st_mtime_ns, item.get('member'))
+                        if item.get('group_column'):
+                            column = item['group_column']
+                            frame = frame.loc[frame[column].eq(group)].drop(columns=[column])
                         frame = frame.loc[frame.Market.isin(markets)]
                         if bankroll is not None:
                             frame = rescale_wagers(frame, bankroll, model['upcoming_bankroll'])
@@ -110,7 +121,7 @@ def render_page(section, *, bankroll=None):
                         st.dataframe(frame, hide_index=True, width='stretch',
                             column_config={'Wager':st.column_config.NumberColumn(format='$%.2f'),
                                 'Win probability':st.column_config.NumberColumn(format='%.3f')})
-            if not items:
+            if not groups:
                 st.info('No upcoming event reports have been built from local event features.')
             continue
         for tab, market in zip(st.tabs(markets), markets):
@@ -129,7 +140,7 @@ def render_page(section, *, bankroll=None):
                         continue
                     if section == 'live' and item['title'] == 'Configured live filter results' and not show_other:
                         path = inside(bundle, item['path'])
-                        summary = csv(str(path), path.stat().st_mtime_ns)
+                        summary = csv(str(path), path.stat().st_mtime_ns, item.get('member'))
                         st.dataframe(summary.loc[summary.filter_id.eq(spec['best_filter'])], hide_index=True, width='stretch')
                         continue
                     if item.get('filter_label'):

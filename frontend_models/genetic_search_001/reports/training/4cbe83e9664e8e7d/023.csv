@@ -1,2 +1,0 @@
-fit,selection_alpha,training_rows,training_first_date,training_last_date,created_at_utc,input_features,coefficient_terms
-trainval,7.5,3672,2010-03-21,2026-02-07,2026-12-12T18:44:58.912481+00:00,29,26

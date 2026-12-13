@@ -52,6 +52,12 @@ jobs:
           MPLBACKEND: Agg
         run: python -m ufc_betting.DataPipeline.dataset_workers.workflow_smoke results --check-browser
 
+      - name: Verify result reports and publication
+        env:
+          MPLBACKEND: Agg
+          GIT_TERMINAL_PROMPT: "0"
+        run: python -m unittest discover -s tests -p test_results_workflow.py
+
 
       - name: Run script
         env:

@@ -63,8 +63,21 @@ frontend_models/
     filters.json
     provenance.json
     reports/index.json           # successful build manifest
-    reports/<section>/<hash>/    # PNG, Plotly JSON, CSV
+    reports/<section>.zip        # one current package of PNG, Plotly JSON and tables
 ```
+
+Each report section has one compressed archive and a shared `reports/index.json`.
+Archive members use descriptive names; unchanged reports are reused. A new build
+replaces the section archive after successful generation and removes obsolete
+hash directories. Upcoming reports contain just two tables across all dates:
+Moneyline Wagers and Parlay Wagers. Raw upcoming features remain in `Data`, rather
+than being copied into every event report. The pages group those two tables by
+event date and rescale dollar amounts from the saved allocations.
+
+Training calibration and metric tables compare Model and Vegas on the same
+eligible fights. Live accuracy columns include overall model/market accuracy,
+wager accuracy, favorite/underdog wager accuracy, parlay accuracy, Brier and ROC
+AUC. Wager-only columns follow the selected filter; void tickets are excluded.
 
 ## Choose what each page displays
 
@@ -125,15 +138,16 @@ registry's `display.upcoming` model selections for wager generation and checks
 the selected artifacts before scraping. Running the refresh command without
 `--publish` builds only local report files.
 
-Live reports use the bundled model on locally available tracked fight features,
-and explicitly save coverage of omitted fights. They do not reuse old published
-model probabilities: existing dates use this bundle's verified saved predictions;
-new tracked dates are inferred locally at build time. Upcoming reports apply the selected model/policy/filter and
-save only Moneyline Wagers and Parlay Wagers tables per event for display, including choice
-fighter odds. These are report previews; they do not overwrite published bets.
+Results Tracking refreshes Live Results after settlement and publishes the
+report package with the updated data. New live inference uses the feature snapshot
+from that run; existing dates use the bundle's verified saved predictions. Coverage
+details remain in the manifest, while the page shows accuracy metrics. Upcoming
+reports apply the selected model/policy/filter and save two consolidated wager
+tables, displayed by event, including choice fighter odds. These are report
+previews; they do not overwrite published bets.
 When upcoming CSVs lack calendar features, the builder regenerates them from the
-local statistical history in memory and saves the enriched inputs inside the
-bundle for audit. It does not change the original feature CSVs or fetch data.
+local statistical history in memory. It does not duplicate those inputs in the
+report package, change the original feature CSVs, or fetch data.
 
 The AI Input Features page uses the newest exported `ranked_features.csv` under
 `reports/feature_selection` or `reports/feature_selection/lasso/**`, selected by

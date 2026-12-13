@@ -1,8 +1,20 @@
 [
   {
     "model": "genetic_search_001",
+    "section": "training",
+    "rebuilt": true,
+    "artifacts": 24
+  },
+  {
+    "model": "genetic_search_001",
+    "section": "live",
+    "rebuilt": true,
+    "artifacts": 39
+  },
+  {
+    "model": "genetic_search_001",
     "section": "upcoming",
     "rebuilt": true,
-    "artifacts": 18
+    "artifacts": 2
   }
 ]

@@ -279,10 +279,19 @@ class PublicationTests(unittest.TestCase):
             github.delete_and_commit("old.csv", "delete")
             self.assertEqual(self.remote_head(), self.base)
 
-        with patch.dict(entrypoint.__globals__, {"_generate_results": generate}):
+        def refresh(*, publication, root):
+            self.assertTrue(Path('new.csv').is_file())
+            path = self.repo / 'frontend_models/live.csv'
+            path.parent.mkdir(parents=True)
+            path.write_text('date\n2026-12-12\n')
+            publication.register(path)
+            self.assertEqual(self.remote_head(), self.base)
+
+        with patch.dict(entrypoint.__globals__, {"_generate_results": generate, "refresh_live": refresh}):
             entrypoint()
         self.assertEqual(self.git("rev-list", "--count", f"{self.base}..HEAD").stdout.strip(), "1")
         self.assertEqual(self.remote_head(), self.git("rev-parse", "HEAD").stdout.strip())
+        self.assertEqual(self.git('show', 'HEAD:frontend_models/live.csv').stdout.strip(), 'date\n2026-12-12')
 
 
 if __name__ == "__main__":

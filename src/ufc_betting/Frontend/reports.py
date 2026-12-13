@@ -72,15 +72,17 @@ def build_training(bundle, model, directory):
         rows, curves = [], []
         for market in model['markets']:
             frame = pd.read_csv(prediction_path(bundle, model, fit, split, market))
-            scores = score_predictions(frame)
-            scores.update(parlay_accuracy_metrics(frame, market))
-            rows.append(dict(model=model['id'], odds=market, fit=fit, split=split,
-                **{key: scores[key] for key in ('accuracy', 'parlay_accuracy_pct', 'f1', 'brier',
-                     'log_loss', 'roc_auc', 'n_scored', 'n_void_or_missing')},
-                expected_calibration_error=scores['ece']))
-            decided = frame.loc[frame.winner.isin([0, 1])]
-            actual, predicted = calibration_curve(decided.winner, decided.proba_red, n_bins=10)
-            curves.append((f'{model["training_market"]} → {market}', predicted, actual, len(decided)))
+            from .metrics import comparison_frames
+            decided, vegas = comparison_frames(frame, market)
+            for source, comparison in [('Model', decided), ('Vegas', vegas)]:
+                scores = score_predictions(comparison)
+                scores.update(parlay_accuracy_metrics(comparison, market))
+                rows.append(dict(model=model['id'], source=source, odds=market, fit=fit, split=split,
+                    **{key: scores[key] for key in ('accuracy', 'parlay_accuracy_pct', 'f1', 'brier',
+                         'log_loss', 'roc_auc', 'n_scored', 'n_void_or_missing')},
+                    expected_calibration_error=scores['ece']))
+                actual, predicted = calibration_curve(comparison.winner, comparison.proba_red, n_bins=10)
+                curves.append((f'{source} | {market}', predicted, actual, len(comparison)))
             with export.capture(title, market=market, group=title):
                 plot_model_metrics(decided.winner, decided.proba_red.ge(.5), decided.proba_red,
                                    suptitle=f'{title} | {model["id"]} | {market}')

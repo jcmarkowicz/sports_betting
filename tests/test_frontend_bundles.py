@@ -94,11 +94,13 @@ class BundleTests(unittest.TestCase):
             first = build(self.root, sections=['training'])
             index = self.root / 'test/reports/index.json'
             modified = index.stat().st_mtime_ns
+            build_metadata = (self.root / 'last_build.json').read_bytes()
             second = build(self.root, sections=['training'])
             self.assertTrue(first[0]['rebuilt'])
             self.assertFalse(second[0]['rebuilt'])
             self.assertEqual(generator.call_count, 1)
             self.assertEqual(index.stat().st_mtime_ns, modified)
+            self.assertEqual((self.root / 'last_build.json').read_bytes(), build_metadata)
             self.model['markets']['close1']['display']['training'] = False
             self.save()
             self.assertTrue(build(self.root, sections=['training'])[0]['rebuilt'])
@@ -143,6 +145,50 @@ class BundleTests(unittest.TestCase):
             predictions, count = tracked_predictions(self.root, self.model, 'open')
         self.assertEqual(count, 3)
         self.assertEqual(predictions.fighter_red.tolist(), ['A','B','C'])
+
+    def test_new_live_dates_use_results_tracking_features_without_local_full_dataset(self):
+        from ufc_betting.Frontend.picks import tracked_predictions, dynamic_inputs
+        saved = pd.DataFrame(dict(date=['2020-01-01'], fighter_red=['A'],
+                                  fighter_blue=['B'], proba_red=[.6]))
+        saved_path = self.root / 'saved.csv'
+        saved.to_csv(saved_path, index=False)
+        fresh = pd.DataFrame(dict(date=['2020-02-01'], fighter_red=['C'],
+                                  fighter_blue=['D'], new_feature=[7.]))
+        feature_path = self.root / 'test_data.csv'
+        fresh.to_csv(feature_path, index=False)
+        tracking_path = self.root / 'tracking.csv'
+        pd.concat([saved, fresh]).to_csv(tracking_path, index=False)
+        write_json(self.root / 'predictions/metadata.json', {'test_start':'2019-01-01'})
+        with patch('ufc_betting.Frontend.picks.settings', SimpleNamespace(
+                ml_history_file=tracking_path, all_feats_dir=self.root / 'absent-local-data')), \
+             patch('ufc_betting.Frontend.picks.config', SimpleNamespace(test_feats_file=feature_path)), \
+             patch('ufc_betting.Frontend.picks.prediction_path', return_value=saved_path), \
+             patch('ufc_betting.Frontend.picks.infer', side_effect=lambda bundle, model, data, market:
+                   data.assign(proba_red=.8)) as inference:
+            result, count = tracked_predictions(self.root, self.model, 'open')
+            self.assertEqual(dynamic_inputs('live'), [tracking_path, feature_path])
+        self.assertEqual(count, 2)
+        self.assertEqual(result.fighter_red.tolist(), ['A', 'C'])
+        self.assertEqual(result.proba_red.tolist(), [.6, .8])
+        self.assertEqual(inference.call_args.args[2].new_feature.tolist(), [7.])
+
+    def test_live_refresh_registers_assets_in_existing_publication_batch(self):
+        from ufc_betting.Frontend.refresh_live import refresh_live
+        bundle = self.root / 'test'
+        index = bundle / 'reports/index.json'
+        write_json(index, dict(sections=dict(
+            live=dict(items=[dict(path='reports/live/new/000.csv')]),
+            upcoming=dict(items=[dict(path='reports/upcoming/other/000.csv')]))))
+        publication = MagicMock()
+        with patch('ufc_betting.Frontend.build_reports.build',
+                   return_value=[dict(model='test', section='live', rebuilt=True,
+                                      removed=['reports/live/old/unused.csv'])]) as builder:
+            refresh_live(root=self.root, publication=publication)
+        builder.assert_called_once_with(root=self.root, sections=['live'])
+        self.assertEqual({call.args[0] for call in publication.register.call_args_list}, {
+            bundle / 'reports/live/new/000.csv', bundle / 'reports/live/old/unused.csv',
+            index, self.root / 'last_build.json'})
+        publication.publish.assert_not_called()
 
     def test_enrichment_maps_clean_names_to_statistical_identities(self):
         from ufc_betting.Frontend.picks import enrich_upcoming

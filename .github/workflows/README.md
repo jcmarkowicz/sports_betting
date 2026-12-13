@@ -30,6 +30,32 @@ automatically resets or discards them. Untracked downloads and ignored build
 metadata do not block publication.
 
 The data workflow subsequently scrapes and generates features/bets, then refreshes
-and publishes the saved Upcoming Picks reports. Results Tracking retains its
-existing batch publication and recovery artifact behavior. Both use the same
-concurrency group to prevent concurrent generated-data publications.
+and publishes the saved Upcoming Picks reports. Results Tracking rebuilds changed
+Live Results reports after settling new data and before publishing. Its new
+inference inputs come from `Data/test_data/test_data.csv`, the feature snapshot
+written by that run; it does not require an ignored local training dataset.
+The live report assets, indexes and underlying result files are included in the
+same publication commit. A report build failure stops publication and preserves
+the generated result files in the recovery artifact. No training or search runs
+during this refresh. Both workflows share a concurrency group to prevent
+concurrent generated-data publications.
+
+Each frontend section now replaces one current `reports/<section>.zip` archive.
+The index names its tables/charts inside that archive. Superseded generated
+directories are removed and their deletions are included in publication. Upcoming
+exports contain two consolidated wager tables across all cards, without copying
+the full feature frames into reports. Streamlit only reads these prepared assets.
+
+Results Tracking also runs `test_results_workflow.py` before scraping. This uses
+two saved event cards, the registry-selected bundled Logit models and Kelly
+policies, actual settlement, all ten plot writers, summary tables, and a
+disposable local Git remote. It verifies publication, deletion of settled
+upcoming wagers, preservation of future wagers, independent bankroll accounting,
+an identical repeat run, and recovery after a report failure. The real
+repository, model files and GitHub remote are not modified by these tests.
+
+Run the same check locally with:
+
+```powershell
+python -m unittest discover -s tests -p test_results_workflow.py
+```

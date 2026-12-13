@@ -23,6 +23,10 @@ def refresh_upcoming(*, publish=False, root=ROOT):
                 section = read_json(index_path)['sections']['upcoming']
                 for item in section['items']:
                     publication.register(inside(bundle, item['path']))
+                for entry in outcome:
+                    if entry['model'] == model['id']:
+                        for path in entry.get('removed', []):
+                            publication.register(inside(bundle, path))
                 publication.register(index_path)
             publication.register(root / 'last_build.json')
             publication.publish('Refresh selected upcoming model reports')

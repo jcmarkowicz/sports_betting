@@ -1,171 +1,195 @@
 {
   "sections": {
     "training": {
-      "signature": "4cbe83e9664e8e7d8c47a688b5a8ab4df9ca48c6d38c5f1285a955cd7e10c91e",
+      "signature": "d0d1aad890a44669a95118f96e5b7037c2a7cb5e3d5e0dcae0402f9f4fb1f733",
       "items": [
         {
           "kind": "image",
           "title": "Training \u2014 train fit (in-sample) | genetic_search_001 | open",
-          "path": "reports/training/4cbe83e9664e8e7d/000.png",
+          "path": "reports/training.zip",
           "market": "open",
-          "group": "Training \u2014 train fit (in-sample)"
+          "group": "Training \u2014 train fit (in-sample)",
+          "member": "open/training_train_fit_in_sample/training_train_fit_in_sample_genetic_search_001_open.png"
         },
         {
           "kind": "image",
           "title": "Training \u2014 train fit (in-sample) | genetic_search_001 | close1",
-          "path": "reports/training/4cbe83e9664e8e7d/001.png",
+          "path": "reports/training.zip",
           "market": "close1",
-          "group": "Training \u2014 train fit (in-sample)"
+          "group": "Training \u2014 train fit (in-sample)",
+          "member": "close1/training_train_fit_in_sample/training_train_fit_in_sample_genetic_search_001_close1.png"
         },
         {
           "kind": "image",
           "title": "Training \u2014 train fit (in-sample) | genetic_search_001 | close2",
-          "path": "reports/training/4cbe83e9664e8e7d/002.png",
+          "path": "reports/training.zip",
           "market": "close2",
-          "group": "Training \u2014 train fit (in-sample)"
+          "group": "Training \u2014 train fit (in-sample)",
+          "member": "close2/training_train_fit_in_sample/training_train_fit_in_sample_genetic_search_001_close2.png"
         },
         {
           "kind": "image",
           "title": "Calibration",
-          "path": "reports/training/4cbe83e9664e8e7d/003.png",
-          "group": "Training \u2014 train fit (in-sample)"
+          "path": "reports/training.zip",
+          "group": "Training \u2014 train fit (in-sample)",
+          "member": "training_train_fit_in_sample/calibration.png"
         },
         {
           "kind": "csv",
           "title": "Accuracy and probability metrics",
-          "path": "reports/training/4cbe83e9664e8e7d/004.csv",
+          "path": "reports/training.zip",
           "market": null,
-          "group": "Training \u2014 train fit (in-sample)"
+          "group": "Training \u2014 train fit (in-sample)",
+          "member": "training_train_fit_in_sample/accuracy_and_probability_metrics.csv"
         },
         {
           "kind": "image",
           "title": "Validation \u2014 train fit | genetic_search_001 | open",
-          "path": "reports/training/4cbe83e9664e8e7d/005.png",
+          "path": "reports/training.zip",
           "market": "open",
-          "group": "Validation \u2014 train fit"
+          "group": "Validation \u2014 train fit",
+          "member": "open/validation_train_fit/validation_train_fit_genetic_search_001_open.png"
         },
         {
           "kind": "image",
           "title": "Validation \u2014 train fit | genetic_search_001 | close1",
-          "path": "reports/training/4cbe83e9664e8e7d/006.png",
+          "path": "reports/training.zip",
           "market": "close1",
-          "group": "Validation \u2014 train fit"
+          "group": "Validation \u2014 train fit",
+          "member": "close1/validation_train_fit/validation_train_fit_genetic_search_001_close1.png"
         },
         {
           "kind": "image",
           "title": "Validation \u2014 train fit | genetic_search_001 | close2",
-          "path": "reports/training/4cbe83e9664e8e7d/007.png",
+          "path": "reports/training.zip",
           "market": "close2",
-          "group": "Validation \u2014 train fit"
+          "group": "Validation \u2014 train fit",
+          "member": "close2/validation_train_fit/validation_train_fit_genetic_search_001_close2.png"
         },
         {
           "kind": "image",
           "title": "Calibration",
-          "path": "reports/training/4cbe83e9664e8e7d/008.png",
-          "group": "Validation \u2014 train fit"
+          "path": "reports/training.zip",
+          "group": "Validation \u2014 train fit",
+          "member": "validation_train_fit/calibration.png"
         },
         {
           "kind": "csv",
           "title": "Accuracy and probability metrics",
-          "path": "reports/training/4cbe83e9664e8e7d/009.csv",
+          "path": "reports/training.zip",
           "market": null,
-          "group": "Validation \u2014 train fit"
+          "group": "Validation \u2014 train fit",
+          "member": "validation_train_fit/accuracy_and_probability_metrics.csv"
         },
         {
           "kind": "image",
           "title": "Training + validation \u2014 combined fit (in-sample) | genetic_search_001 | open",
-          "path": "reports/training/4cbe83e9664e8e7d/010.png",
+          "path": "reports/training.zip",
           "market": "open",
-          "group": "Training + validation \u2014 combined fit (in-sample)"
+          "group": "Training + validation \u2014 combined fit (in-sample)",
+          "member": "open/training_validation_combined_fit_in_sample/training_validation_combined_fit_in_sample_genetic_search_001_open.png"
         },
         {
           "kind": "image",
           "title": "Training + validation \u2014 combined fit (in-sample) | genetic_search_001 | close1",
-          "path": "reports/training/4cbe83e9664e8e7d/011.png",
+          "path": "reports/training.zip",
           "market": "close1",
-          "group": "Training + validation \u2014 combined fit (in-sample)"
+          "group": "Training + validation \u2014 combined fit (in-sample)",
+          "member": "close1/training_validation_combined_fit_in_sample/training_validation_combined_fit_in_sample_genetic_search_001_close1.png"
         },
         {
           "kind": "image",
           "title": "Training + validation \u2014 combined fit (in-sample) | genetic_search_001 | close2",
-          "path": "reports/training/4cbe83e9664e8e7d/012.png",
+          "path": "reports/training.zip",
           "market": "close2",
-          "group": "Training + validation \u2014 combined fit (in-sample)"
+          "group": "Training + validation \u2014 combined fit (in-sample)",
+          "member": "close2/training_validation_combined_fit_in_sample/training_validation_combined_fit_in_sample_genetic_search_001_close2.png"
         },
         {
           "kind": "image",
           "title": "Calibration",
-          "path": "reports/training/4cbe83e9664e8e7d/013.png",
-          "group": "Training + validation \u2014 combined fit (in-sample)"
+          "path": "reports/training.zip",
+          "group": "Training + validation \u2014 combined fit (in-sample)",
+          "member": "training_validation_combined_fit_in_sample/calibration.png"
         },
         {
           "kind": "csv",
           "title": "Accuracy and probability metrics",
-          "path": "reports/training/4cbe83e9664e8e7d/014.csv",
+          "path": "reports/training.zip",
           "market": null,
-          "group": "Training + validation \u2014 combined fit (in-sample)"
+          "group": "Training + validation \u2014 combined fit (in-sample)",
+          "member": "training_validation_combined_fit_in_sample/accuracy_and_probability_metrics.csv"
         },
         {
           "kind": "image",
           "title": "Held-out test \u2014 combined fit | genetic_search_001 | open",
-          "path": "reports/training/4cbe83e9664e8e7d/015.png",
+          "path": "reports/training.zip",
           "market": "open",
-          "group": "Held-out test \u2014 combined fit"
+          "group": "Held-out test \u2014 combined fit",
+          "member": "open/held_out_test_combined_fit/held_out_test_combined_fit_genetic_search_001_open.png"
         },
         {
           "kind": "image",
           "title": "Held-out test \u2014 combined fit | genetic_search_001 | close1",
-          "path": "reports/training/4cbe83e9664e8e7d/016.png",
+          "path": "reports/training.zip",
           "market": "close1",
-          "group": "Held-out test \u2014 combined fit"
+          "group": "Held-out test \u2014 combined fit",
+          "member": "close1/held_out_test_combined_fit/held_out_test_combined_fit_genetic_search_001_close1.png"
         },
         {
           "kind": "image",
           "title": "Held-out test \u2014 combined fit | genetic_search_001 | close2",
-          "path": "reports/training/4cbe83e9664e8e7d/017.png",
+          "path": "reports/training.zip",
           "market": "close2",
-          "group": "Held-out test \u2014 combined fit"
+          "group": "Held-out test \u2014 combined fit",
+          "member": "close2/held_out_test_combined_fit/held_out_test_combined_fit_genetic_search_001_close2.png"
         },
         {
           "kind": "image",
           "title": "Calibration",
-          "path": "reports/training/4cbe83e9664e8e7d/018.png",
-          "group": "Held-out test \u2014 combined fit"
+          "path": "reports/training.zip",
+          "group": "Held-out test \u2014 combined fit",
+          "member": "held_out_test_combined_fit/calibration.png"
         },
         {
           "kind": "csv",
           "title": "Accuracy and probability metrics",
-          "path": "reports/training/4cbe83e9664e8e7d/019.csv",
+          "path": "reports/training.zip",
           "market": null,
-          "group": "Held-out test \u2014 combined fit"
+          "group": "Held-out test \u2014 combined fit",
+          "member": "held_out_test_combined_fit/accuracy_and_probability_metrics.csv"
         },
         {
           "kind": "csv",
           "title": "Inference coefficients \u2014 train fit",
-          "path": "reports/training/4cbe83e9664e8e7d/020.csv",
+          "path": "reports/training.zip",
           "market": null,
-          "group": "Model fits"
+          "group": "Model fits",
+          "member": "model_fits/inference_coefficients_train_fit.csv"
         },
         {
           "kind": "csv",
           "title": "Model metadata \u2014 train",
-          "path": "reports/training/4cbe83e9664e8e7d/021.csv",
+          "path": "reports/training.zip",
           "market": null,
-          "group": "Model fits"
+          "group": "Model fits",
+          "member": "model_fits/model_metadata_train.csv"
         },
         {
           "kind": "csv",
           "title": "Inference coefficients \u2014 trainval fit",
-          "path": "reports/training/4cbe83e9664e8e7d/022.csv",
+          "path": "reports/training.zip",
           "market": null,
-          "group": "Model fits"
+          "group": "Model fits",
+          "member": "model_fits/inference_coefficients_trainval_fit.csv"
         },
         {
           "kind": "csv",
           "title": "Model metadata \u2014 trainval",
-          "path": "reports/training/4cbe83e9664e8e7d/023.csv",
+          "path": "reports/training.zip",
           "market": null,
-          "group": "Model fits"
+          "group": "Model fits",
+          "member": "model_fits/model_metadata_trainval.csv"
         }
       ],
       "configuration": {
@@ -226,7 +250,7 @@
         "upcoming_bankroll": 3500.0
       },
       "filters_sha256": "954eb10eec3f5fb6af051db89d125d970d5a0c602d4533b555b5dda96b6bed02",
-      "built_at": "2026-12-12T22:57:41.107662+00:00"
+      "built_at": "2026-12-13T17:11:30.171560+00:00"
     },
     "backtest": {
       "signature": "4cbe83e9664e8e7d8c47a688b5a8ab4df9ca48c6d38c5f1285a955cd7e10c91e",
@@ -234,104 +258,119 @@
         {
           "kind": "image",
           "title": "Bankroll and cumulative profit \u2014 raw validation",
-          "path": "reports/backtest/4cbe83e9664e8e7d/000.png",
-          "market": "open"
+          "path": "reports/backtest.zip",
+          "market": "open",
+          "member": "open/bankroll_and_cumulative_profit_raw_validation.png"
         },
         {
           "kind": "image",
           "title": "Event bankroll returns and growth \u2014 raw validation",
-          "path": "reports/backtest/4cbe83e9664e8e7d/001.png",
-          "market": "open"
+          "path": "reports/backtest.zip",
+          "market": "open",
+          "member": "open/event_bankroll_returns_and_growth_raw_validation.png"
         },
         {
           "kind": "image",
           "title": "Event accuracy and bankroll exposure \u2014 raw validation",
-          "path": "reports/backtest/4cbe83e9664e8e7d/002.png",
-          "market": "open"
+          "path": "reports/backtest.zip",
+          "market": "open",
+          "member": "open/event_accuracy_and_bankroll_exposure_raw_validation.png"
         },
         {
           "kind": "csv",
           "title": "Raw moneyline results",
-          "path": "reports/backtest/4cbe83e9664e8e7d/003.csv",
+          "path": "reports/backtest.zip",
           "market": "open",
           "group": null,
-          "hidden": true
+          "hidden": true,
+          "member": "open/raw_moneyline_results.csv"
         },
         {
           "kind": "csv",
           "title": "Raw parlay results",
-          "path": "reports/backtest/4cbe83e9664e8e7d/004.csv",
+          "path": "reports/backtest.zip",
           "market": "open",
           "group": null,
-          "hidden": true
+          "hidden": true,
+          "member": "open/raw_parlay_results.csv"
         },
         {
           "kind": "image",
           "title": "Bankroll and cumulative profit \u2014 raw validation",
-          "path": "reports/backtest/4cbe83e9664e8e7d/005.png",
-          "market": "close1"
+          "path": "reports/backtest.zip",
+          "market": "close1",
+          "member": "close1/bankroll_and_cumulative_profit_raw_validation.png"
         },
         {
           "kind": "image",
           "title": "Event bankroll returns and growth \u2014 raw validation",
-          "path": "reports/backtest/4cbe83e9664e8e7d/006.png",
-          "market": "close1"
+          "path": "reports/backtest.zip",
+          "market": "close1",
+          "member": "close1/event_bankroll_returns_and_growth_raw_validation.png"
         },
         {
           "kind": "image",
           "title": "Event accuracy and bankroll exposure \u2014 raw validation",
-          "path": "reports/backtest/4cbe83e9664e8e7d/007.png",
-          "market": "close1"
+          "path": "reports/backtest.zip",
+          "market": "close1",
+          "member": "close1/event_accuracy_and_bankroll_exposure_raw_validation.png"
         },
         {
           "kind": "csv",
           "title": "Raw moneyline results",
-          "path": "reports/backtest/4cbe83e9664e8e7d/008.csv",
+          "path": "reports/backtest.zip",
           "market": "close1",
           "group": null,
-          "hidden": true
+          "hidden": true,
+          "member": "close1/raw_moneyline_results.csv"
         },
         {
           "kind": "csv",
           "title": "Raw parlay results",
-          "path": "reports/backtest/4cbe83e9664e8e7d/009.csv",
+          "path": "reports/backtest.zip",
           "market": "close1",
           "group": null,
-          "hidden": true
+          "hidden": true,
+          "member": "close1/raw_parlay_results.csv"
         },
         {
           "kind": "image",
           "title": "Bankroll and cumulative profit \u2014 raw validation",
-          "path": "reports/backtest/4cbe83e9664e8e7d/010.png",
-          "market": "close2"
+          "path": "reports/backtest.zip",
+          "market": "close2",
+          "member": "close2/bankroll_and_cumulative_profit_raw_validation.png"
         },
         {
           "kind": "image",
           "title": "Event bankroll returns and growth \u2014 raw validation",
-          "path": "reports/backtest/4cbe83e9664e8e7d/011.png",
-          "market": "close2"
+          "path": "reports/backtest.zip",
+          "market": "close2",
+          "member": "close2/event_bankroll_returns_and_growth_raw_validation.png"
         },
         {
           "kind": "image",
           "title": "Event accuracy and bankroll exposure \u2014 raw validation",
-          "path": "reports/backtest/4cbe83e9664e8e7d/012.png",
-          "market": "close2"
+          "path": "reports/backtest.zip",
+          "market": "close2",
+          "member": "close2/event_accuracy_and_bankroll_exposure_raw_validation.png"
         },
         {
           "kind": "csv",
           "title": "Raw moneyline results",
-          "path": "reports/backtest/4cbe83e9664e8e7d/013.csv",
+          "path": "reports/backtest.zip",
           "market": "close2",
           "group": null,
-          "hidden": true
+          "hidden": true,
+          "member": "close2/raw_moneyline_results.csv"
         },
         {
           "kind": "csv",
           "title": "Raw parlay results",
-          "path": "reports/backtest/4cbe83e9664e8e7d/014.csv",
+          "path": "reports/backtest.zip",
           "market": "close2",
           "group": null,
-          "hidden": true
+          "hidden": true,
+          "member": "close2/raw_parlay_results.csv"
         }
       ],
       "configuration": {
@@ -400,116 +439,133 @@
         {
           "kind": "csv",
           "title": "Saved Kelly parameters",
-          "path": "reports/strategy/4cbe83e9664e8e7d/000.csv",
+          "path": "reports/strategy.zip",
           "market": "open",
-          "group": null
+          "group": null,
+          "member": "open/saved_kelly_parameters.csv"
         },
         {
           "kind": "image",
           "title": "Optimization History",
-          "path": "reports/strategy/4cbe83e9664e8e7d/001.png",
-          "market": "open"
+          "path": "reports/strategy.zip",
+          "market": "open",
+          "member": "open/optimization_history.png"
         },
         {
           "kind": "image",
           "title": "Parameter Importance",
-          "path": "reports/strategy/4cbe83e9664e8e7d/002.png",
-          "market": "open"
+          "path": "reports/strategy.zip",
+          "market": "open",
+          "member": "open/parameter_importance.png"
         },
         {
           "kind": "csv",
           "title": "Saved optimization trials",
-          "path": "reports/strategy/4cbe83e9664e8e7d/003.csv",
+          "path": "reports/strategy.zip",
           "market": "open",
           "group": null,
-          "hidden": true
+          "hidden": true,
+          "member": "open/saved_optimization_trials.csv"
         },
         {
           "kind": "csv",
           "title": "Search objective components",
-          "path": "reports/strategy/4cbe83e9664e8e7d/004.csv",
+          "path": "reports/strategy.zip",
           "market": "open",
-          "group": null
+          "group": null,
+          "member": "open/search_objective_components.csv"
         },
         {
           "kind": "csv",
           "title": "Saved Kelly parameters",
-          "path": "reports/strategy/4cbe83e9664e8e7d/005.csv",
+          "path": "reports/strategy.zip",
           "market": "close1",
-          "group": null
+          "group": null,
+          "member": "close1/saved_kelly_parameters.csv"
         },
         {
           "kind": "image",
           "title": "Optimization History",
-          "path": "reports/strategy/4cbe83e9664e8e7d/006.png",
-          "market": "close1"
+          "path": "reports/strategy.zip",
+          "market": "close1",
+          "member": "close1/optimization_history.png"
         },
         {
           "kind": "image",
           "title": "Parameter Importance",
-          "path": "reports/strategy/4cbe83e9664e8e7d/007.png",
-          "market": "close1"
+          "path": "reports/strategy.zip",
+          "market": "close1",
+          "member": "close1/parameter_importance.png"
         },
         {
           "kind": "csv",
           "title": "Saved optimization trials",
-          "path": "reports/strategy/4cbe83e9664e8e7d/008.csv",
+          "path": "reports/strategy.zip",
           "market": "close1",
           "group": null,
-          "hidden": true
+          "hidden": true,
+          "member": "close1/saved_optimization_trials.csv"
         },
         {
           "kind": "csv",
           "title": "Search objective components",
-          "path": "reports/strategy/4cbe83e9664e8e7d/009.csv",
+          "path": "reports/strategy.zip",
           "market": "close1",
-          "group": null
+          "group": null,
+          "member": "close1/search_objective_components.csv"
         },
         {
           "kind": "image",
           "title": "Fitted decay",
-          "path": "reports/strategy/4cbe83e9664e8e7d/010.png",
-          "market": "close1"
+          "path": "reports/strategy.zip",
+          "market": "close1",
+          "member": "close1/fitted_decay.png"
         },
         {
           "kind": "csv",
           "title": "Saved Kelly parameters",
-          "path": "reports/strategy/4cbe83e9664e8e7d/011.csv",
+          "path": "reports/strategy.zip",
           "market": "close2",
-          "group": null
+          "group": null,
+          "member": "close2/saved_kelly_parameters.csv"
         },
         {
           "kind": "image",
           "title": "Optimization History",
-          "path": "reports/strategy/4cbe83e9664e8e7d/012.png",
-          "market": "close2"
+          "path": "reports/strategy.zip",
+          "market": "close2",
+          "member": "close2/optimization_history.png"
         },
         {
           "kind": "image",
           "title": "Parameter Importance",
-          "path": "reports/strategy/4cbe83e9664e8e7d/013.png",
-          "market": "close2"
+          "path": "reports/strategy.zip",
+          "market": "close2",
+          "member": "close2/parameter_importance.png"
         },
         {
           "kind": "csv",
           "title": "Saved optimization trials",
-          "path": "reports/strategy/4cbe83e9664e8e7d/014.csv",
+          "path": "reports/strategy.zip",
           "market": "close2",
           "group": null,
-          "hidden": true
+          "hidden": true,
+          "member": "close2/saved_optimization_trials.csv"
         },
         {
           "kind": "csv",
           "title": "Search objective components",
-          "path": "reports/strategy/4cbe83e9664e8e7d/015.csv",
+          "path": "reports/strategy.zip",
           "market": "close2",
-          "group": null
+          "group": null,
+          "member": "close2/search_objective_components.csv"
         },
         {
           "kind": "image",
           "title": "Fitted decay",
-          "path": "reports/strategy/4cbe83e9664e8e7d/016.png",
-          "market": "close2"
+          "path": "reports/strategy.zip",
+          "market": "close2",
+          "member": "close2/fitted_decay.png"
         }
       ],
       "configuration": {
@@ -578,80 +634,92 @@
         {
           "kind": "image",
           "title": "Event accuracy, F1 and Brier scores",
-          "path": "reports/vegas/4cbe83e9664e8e7d/000.png",
-          "market": "open"
+          "path": "reports/vegas.zip",
+          "market": "open",
+          "member": "open/event_accuracy_f1_and_brier_scores.png"
         },
         {
           "kind": "image",
           "title": "Model accuracy vs Vegas accuracy regression",
-          "path": "reports/vegas/4cbe83e9664e8e7d/001.png",
-          "market": "open"
+          "path": "reports/vegas.zip",
+          "market": "open",
+          "member": "open/model_accuracy_vs_vegas_accuracy_regression.png"
         },
         {
           "kind": "csv",
           "title": "Regression summary",
-          "path": "reports/vegas/4cbe83e9664e8e7d/002.csv",
+          "path": "reports/vegas.zip",
           "market": "open",
-          "group": null
+          "group": null,
+          "member": "open/regression_summary.csv"
         },
         {
           "kind": "csv",
           "title": "Prediction coverage",
-          "path": "reports/vegas/4cbe83e9664e8e7d/003.csv",
+          "path": "reports/vegas.zip",
           "market": "open",
-          "group": null
+          "group": null,
+          "member": "open/prediction_coverage.csv"
         },
         {
           "kind": "image",
           "title": "Event accuracy, F1 and Brier scores",
-          "path": "reports/vegas/4cbe83e9664e8e7d/004.png",
-          "market": "close1"
+          "path": "reports/vegas.zip",
+          "market": "close1",
+          "member": "close1/event_accuracy_f1_and_brier_scores.png"
         },
         {
           "kind": "image",
           "title": "Model accuracy vs Vegas accuracy regression",
-          "path": "reports/vegas/4cbe83e9664e8e7d/005.png",
-          "market": "close1"
+          "path": "reports/vegas.zip",
+          "market": "close1",
+          "member": "close1/model_accuracy_vs_vegas_accuracy_regression.png"
         },
         {
           "kind": "csv",
           "title": "Regression summary",
-          "path": "reports/vegas/4cbe83e9664e8e7d/006.csv",
+          "path": "reports/vegas.zip",
           "market": "close1",
-          "group": null
+          "group": null,
+          "member": "close1/regression_summary.csv"
         },
         {
           "kind": "csv",
           "title": "Prediction coverage",
-          "path": "reports/vegas/4cbe83e9664e8e7d/007.csv",
+          "path": "reports/vegas.zip",
           "market": "close1",
-          "group": null
+          "group": null,
+          "member": "close1/prediction_coverage.csv"
         },
         {
           "kind": "image",
           "title": "Event accuracy, F1 and Brier scores",
-          "path": "reports/vegas/4cbe83e9664e8e7d/008.png",
-          "market": "close2"
+          "path": "reports/vegas.zip",
+          "market": "close2",
+          "member": "close2/event_accuracy_f1_and_brier_scores.png"
         },
         {
           "kind": "image",
           "title": "Model accuracy vs Vegas accuracy regression",
-          "path": "reports/vegas/4cbe83e9664e8e7d/009.png",
-          "market": "close2"
+          "path": "reports/vegas.zip",
+          "market": "close2",
+          "member": "close2/model_accuracy_vs_vegas_accuracy_regression.png"
         },
         {
           "kind": "csv",
           "title": "Regression summary",
-          "path": "reports/vegas/4cbe83e9664e8e7d/010.csv",
+          "path": "reports/vegas.zip",
           "market": "close2",
-          "group": null
+          "group": null,
+          "member": "close2/regression_summary.csv"
         },
         {
           "kind": "csv",
           "title": "Prediction coverage",
-          "path": "reports/vegas/4cbe83e9664e8e7d/011.csv",
+          "path": "reports/vegas.zip",
           "market": "close2",
-          "group": null
+          "group": null,
+          "member": "close2/prediction_coverage.csv"
         }
       ],
       "configuration": {
@@ -720,358 +788,414 @@
         {
           "kind": "image",
           "title": "Validation only: smoothing performance",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/000.png",
-          "market": "open"
+          "path": "reports/event_scaling.zip",
+          "market": "open",
+          "member": "open/validation_only_smoothing_performance.png"
         },
         {
           "kind": "image",
           "title": "Validation only: wealth paths",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/001.png",
-          "market": "open"
+          "path": "reports/event_scaling.zip",
+          "market": "open",
+          "member": "open/validation_only_wealth_paths.png"
         },
         {
           "kind": "image",
           "title": "Effect per event: positive = loss avoided; negative = profit forgone\nEWMA-5, +/-0.02 | Same 100 non-flat events",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/002.png",
-          "market": "open"
+          "path": "reports/event_scaling.zip",
+          "market": "open",
+          "member": "open/effect_per_event_positive_loss_avoided_negative_profit_forgone_ewma_5_0_02_same_100_non_flat_events.png"
         },
         {
           "kind": "image",
           "title": "Flat event returns: above and at/below mean\nEWMA-5, +/-0.02 | Validation + test | Unscaled returns",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/003.png",
-          "market": "open"
+          "path": "reports/event_scaling.zip",
+          "market": "open",
+          "member": "open/flat_event_returns_above_and_at_below_mean_ewma_5_0_02_validation_test_unscaled_returns.png"
         },
         {
           "kind": "image",
           "title": "Uptrend event returns: above and at/below mean\nEWMA-5, +/-0.02 | Validation + test | Unscaled returns",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/004.png",
-          "market": "open"
+          "path": "reports/event_scaling.zip",
+          "market": "open",
+          "member": "open/uptrend_event_returns_above_and_at_below_mean_ewma_5_0_02_validation_test_unscaled_returns.png"
         },
         {
           "kind": "image",
           "title": "Downtrend event returns: above and at/below mean\nEWMA-5, +/-0.02 | Validation + test | Unscaled returns",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/005.png",
-          "market": "open"
+          "path": "reports/event_scaling.zip",
+          "market": "open",
+          "member": "open/downtrend_event_returns_above_and_at_below_mean_ewma_5_0_02_validation_test_unscaled_returns.png"
         },
         {
           "kind": "image",
           "title": "Validation + test: above versus at/below historical mean (flat events included)",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/006.png",
-          "market": "open"
+          "path": "reports/event_scaling.zip",
+          "market": "open",
+          "member": "open/validation_test_above_versus_at_below_historical_mean_flat_events_included.png"
         },
         {
           "kind": "image",
           "title": "Opening event scaling",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/007.png",
-          "market": "open"
+          "path": "reports/event_scaling.zip",
+          "market": "open",
+          "member": "open/opening_event_scaling.png"
         },
         {
           "kind": "image",
           "title": "open inference: validation event returns, unscaled and including flat events",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/008.png",
-          "market": "open"
+          "path": "reports/event_scaling.zip",
+          "market": "open",
+          "member": "open/open_inference_validation_event_returns_unscaled_and_including_flat_events.png"
         },
         {
           "kind": "image",
           "title": "Opening: manual curves + validation winners",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/009.png",
-          "market": "open"
+          "path": "reports/event_scaling.zip",
+          "market": "open",
+          "member": "open/opening_manual_curves_validation_winners.png"
         },
         {
           "kind": "csv",
           "title": "Smoothing metrics \u2014 all filters and periods",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/010.csv",
+          "path": "reports/event_scaling.zip",
           "market": "open",
-          "group": null
+          "group": null,
+          "member": "open/smoothing_metrics_all_filters_and_periods.csv"
         },
         {
           "kind": "csv",
           "title": "Bankroll summary",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/011.csv",
+          "path": "reports/event_scaling.zip",
           "market": "open",
-          "group": null
+          "group": null,
+          "member": "open/bankroll_summary.csv"
         },
         {
           "kind": "csv",
           "title": "Filter event accuracy",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/012.csv",
+          "path": "reports/event_scaling.zip",
           "market": "open",
-          "group": null
+          "group": null,
+          "member": "open/filter_event_accuracy.csv"
         },
         {
           "kind": "csv",
           "title": "Event correlations",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/013.csv",
+          "path": "reports/event_scaling.zip",
           "market": "open",
-          "group": null
+          "group": null,
+          "member": "open/event_correlations.csv"
         },
         {
           "kind": "image",
           "title": "close1: Flat filter only | Validation",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/014.png",
-          "market": "close1"
+          "path": "reports/event_scaling.zip",
+          "market": "close1",
+          "member": "close1/close1_flat_filter_only_validation.png"
         },
         {
           "kind": "image",
           "title": "close1: Volatility only | Validation",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/015.png",
-          "market": "close1"
+          "path": "reports/event_scaling.zip",
+          "market": "close1",
+          "member": "close1/close1_volatility_only_validation.png"
         },
         {
           "kind": "image",
           "title": "close1: Prior-Brier only | Validation",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/016.png",
-          "market": "close1"
+          "path": "reports/event_scaling.zip",
+          "market": "close1",
+          "member": "close1/close1_prior_brier_only_validation.png"
         },
         {
           "kind": "image",
           "title": "close1: Combined | Validation",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/017.png",
-          "market": "close1"
+          "path": "reports/event_scaling.zip",
+          "market": "close1",
+          "member": "close1/close1_combined_validation.png"
         },
         {
           "kind": "image",
           "title": "close2: Flat filter only | Validation",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/018.png",
-          "market": "close2"
+          "path": "reports/event_scaling.zip",
+          "market": "close2",
+          "member": "close2/close2_flat_filter_only_validation.png"
         },
         {
           "kind": "image",
           "title": "close2: Volatility only | Validation",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/019.png",
-          "market": "close2"
+          "path": "reports/event_scaling.zip",
+          "market": "close2",
+          "member": "close2/close2_volatility_only_validation.png"
         },
         {
           "kind": "image",
           "title": "close2: Prior-Brier only | Validation",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/020.png",
-          "market": "close2"
+          "path": "reports/event_scaling.zip",
+          "market": "close2",
+          "member": "close2/close2_prior_brier_only_validation.png"
         },
         {
           "kind": "image",
           "title": "close2: Combined | Validation",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/021.png",
-          "market": "close2"
+          "path": "reports/event_scaling.zip",
+          "market": "close2",
+          "member": "close2/close2_combined_validation.png"
         },
         {
           "kind": "image",
           "title": "close1: manual curves + validation winners",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/022.png",
-          "market": "close1"
+          "path": "reports/event_scaling.zip",
+          "market": "close1",
+          "member": "close1/close1_manual_curves_validation_winners.png"
         },
         {
           "kind": "csv",
           "title": "Smoothing metrics \u2014 all filters and periods",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/023.csv",
+          "path": "reports/event_scaling.zip",
           "market": "close1",
-          "group": null
+          "group": null,
+          "member": "close1/smoothing_metrics_all_filters_and_periods.csv"
         },
         {
           "kind": "csv",
           "title": "Bankroll summary",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/024.csv",
+          "path": "reports/event_scaling.zip",
           "market": "close1",
-          "group": null
+          "group": null,
+          "member": "close1/bankroll_summary.csv"
         },
         {
           "kind": "image",
           "title": "close2: manual curves + validation winners",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/025.png",
-          "market": "close2"
+          "path": "reports/event_scaling.zip",
+          "market": "close2",
+          "member": "close2/close2_manual_curves_validation_winners.png"
         },
         {
           "kind": "csv",
           "title": "Smoothing metrics \u2014 all filters and periods",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/026.csv",
+          "path": "reports/event_scaling.zip",
           "market": "close2",
-          "group": null
+          "group": null,
+          "member": "close2/smoothing_metrics_all_filters_and_periods.csv"
         },
         {
           "kind": "csv",
           "title": "Bankroll summary",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/027.csv",
+          "path": "reports/event_scaling.zip",
           "market": "close2",
-          "group": null
+          "group": null,
+          "member": "close2/bankroll_summary.csv"
         },
         {
           "kind": "image",
           "title": "close1: combined strategy, crossed sources",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/028.png",
-          "market": "close1"
+          "path": "reports/event_scaling.zip",
+          "market": "close1",
+          "member": "close1/close1_combined_strategy_crossed_sources.png"
         },
         {
           "kind": "image",
           "title": "close2: combined strategy, crossed sources",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/029.png",
-          "market": "close2"
+          "path": "reports/event_scaling.zip",
+          "market": "close2",
+          "member": "close2/close2_combined_strategy_crossed_sources.png"
         },
         {
           "kind": "image",
           "title": "close1: Flat event distributions | EWMA-5 +/-0.02",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/030.png",
-          "market": "close1"
+          "path": "reports/event_scaling.zip",
+          "market": "close1",
+          "member": "close1/close1_flat_event_distributions_ewma_5_0_02.png"
         },
         {
           "kind": "image",
           "title": "close1: Uptrend event distributions | EWMA-5 +/-0.02",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/031.png",
-          "market": "close1"
+          "path": "reports/event_scaling.zip",
+          "market": "close1",
+          "member": "close1/close1_uptrend_event_distributions_ewma_5_0_02.png"
         },
         {
           "kind": "image",
           "title": "close1: Downtrend event distributions | EWMA-5 +/-0.02",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/032.png",
-          "market": "close1"
+          "path": "reports/event_scaling.zip",
+          "market": "close1",
+          "member": "close1/close1_downtrend_event_distributions_ewma_5_0_02.png"
         },
         {
           "kind": "image",
           "title": "close2: Flat event distributions | EWMA-5 +/-0.02",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/033.png",
-          "market": "close2"
+          "path": "reports/event_scaling.zip",
+          "market": "close2",
+          "member": "close2/close2_flat_event_distributions_ewma_5_0_02.png"
         },
         {
           "kind": "image",
           "title": "close2: Uptrend event distributions | EWMA-5 +/-0.02",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/034.png",
-          "market": "close2"
+          "path": "reports/event_scaling.zip",
+          "market": "close2",
+          "member": "close2/close2_uptrend_event_distributions_ewma_5_0_02.png"
         },
         {
           "kind": "image",
           "title": "close2: Downtrend event distributions | EWMA-5 +/-0.02",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/035.png",
-          "market": "close2"
+          "path": "reports/event_scaling.zip",
+          "market": "close2",
+          "member": "close2/close2_downtrend_event_distributions_ewma_5_0_02.png"
         },
         {
           "kind": "image",
           "title": "close1: unscaled returns, flats included",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/036.png",
-          "market": "close1"
+          "path": "reports/event_scaling.zip",
+          "market": "close1",
+          "member": "close1/close1_unscaled_returns_flats_included.png"
         },
         {
           "kind": "image",
           "title": "close2: unscaled returns, flats included",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/037.png",
-          "market": "close2"
+          "path": "reports/event_scaling.zip",
+          "market": "close2",
+          "member": "close2/close2_unscaled_returns_flats_included.png"
         },
         {
           "kind": "image",
           "title": "close1 versus opening Brier history",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/038.png",
-          "market": "close1"
+          "path": "reports/event_scaling.zip",
+          "market": "close1",
+          "member": "close1/close1_versus_opening_brier_history.png"
         },
         {
           "kind": "image",
           "title": "close2 versus opening Brier history",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/039.png",
-          "market": "close2"
+          "path": "reports/event_scaling.zip",
+          "market": "close2",
+          "member": "close2/close2_versus_opening_brier_history.png"
         },
         {
           "kind": "image",
           "title": "Closing history diagnostics",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/040.png",
-          "market": null
+          "path": "reports/event_scaling.zip",
+          "market": null,
+          "member": "closing_history_diagnostics.png"
         },
         {
           "kind": "image",
           "title": "Closing history diagnostics",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/041.png",
-          "market": null
+          "path": "reports/event_scaling.zip",
+          "market": null,
+          "member": "closing_history_diagnostics_2.png"
         },
         {
           "kind": "image",
           "title": "close1: event-only correlations, validation",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/042.png",
-          "market": "close1"
+          "path": "reports/event_scaling.zip",
+          "market": "close1",
+          "member": "close1/close1_event_only_correlations_validation.png"
         },
         {
           "kind": "image",
           "title": "close2: event-only correlations, validation",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/043.png",
-          "market": "close2"
+          "path": "reports/event_scaling.zip",
+          "market": "close2",
+          "member": "close2/close2_event_only_correlations_validation.png"
         },
         {
           "kind": "csv",
           "title": "Crossed sources",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/044.csv",
+          "path": "reports/event_scaling.zip",
           "market": "close1",
-          "group": null
+          "group": null,
+          "member": "close1/crossed_sources.csv"
         },
         {
           "kind": "csv",
           "title": "Crossed sources",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/045.csv",
+          "path": "reports/event_scaling.zip",
           "market": "close2",
-          "group": null
+          "group": null,
+          "member": "close2/crossed_sources.csv"
         },
         {
           "kind": "csv",
           "title": "Event accuracy",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/046.csv",
+          "path": "reports/event_scaling.zip",
           "market": "close1",
-          "group": null
+          "group": null,
+          "member": "close1/event_accuracy.csv"
         },
         {
           "kind": "csv",
           "title": "Event accuracy",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/047.csv",
+          "path": "reports/event_scaling.zip",
           "market": "close2",
-          "group": null
+          "group": null,
+          "member": "close2/event_accuracy.csv"
         },
         {
           "kind": "csv",
           "title": "Mean-group summary",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/048.csv",
+          "path": "reports/event_scaling.zip",
           "market": "close1",
-          "group": null
+          "group": null,
+          "member": "close1/mean_group_summary.csv"
         },
         {
           "kind": "csv",
           "title": "Mean-group summary",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/049.csv",
+          "path": "reports/event_scaling.zip",
           "market": "close2",
-          "group": null
+          "group": null,
+          "member": "close2/mean_group_summary.csv"
         },
         {
           "kind": "csv",
           "title": "Vegas accuracy",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/050.csv",
+          "path": "reports/event_scaling.zip",
           "market": "close1",
-          "group": null
+          "group": null,
+          "member": "close1/vegas_accuracy.csv"
         },
         {
           "kind": "csv",
           "title": "Vegas accuracy",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/051.csv",
+          "path": "reports/event_scaling.zip",
           "market": "close2",
-          "group": null
+          "group": null,
+          "member": "close2/vegas_accuracy.csv"
         },
         {
           "kind": "csv",
           "title": "Accuracy-return correlations",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/052.csv",
+          "path": "reports/event_scaling.zip",
           "market": "close1",
-          "group": null
+          "group": null,
+          "member": "close1/accuracy_return_correlations.csv"
         },
         {
           "kind": "csv",
           "title": "Accuracy-return correlations",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/053.csv",
+          "path": "reports/event_scaling.zip",
           "market": "close2",
-          "group": null
+          "group": null,
+          "member": "close2/accuracy_return_correlations.csv"
         },
         {
           "kind": "csv",
           "title": "Event correlations",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/054.csv",
+          "path": "reports/event_scaling.zip",
           "market": "close1",
-          "group": null
+          "group": null,
+          "member": "close1/event_correlations.csv"
         },
         {
           "kind": "csv",
           "title": "Event correlations",
-          "path": "reports/event_scaling/4cbe83e9664e8e7d/055.csv",
+          "path": "reports/event_scaling.zip",
           "market": "close2",
-          "group": null
+          "group": null,
+          "member": "close2/event_correlations.csv"
         }
       ],
       "configuration": {
@@ -1135,295 +1259,415 @@
       "built_at": "2026-12-12T22:58:26.971134+00:00"
     },
     "live": {
-      "signature": "a299f2f71a47b6e439de7cf1ddc979bf3f6ad05a2296c8233de2962579404665",
+      "signature": "2527ae950d3e0a067197e3ff47c9937cecb7e7189e163c20d7294dd5fa8f4966",
       "items": [
         {
           "kind": "csv",
           "title": "Recalculated tracked-fight predictions",
-          "path": "reports/live/a299f2f71a47b6e4/000.csv",
+          "path": "reports/live.zip",
           "market": "open",
           "group": null,
-          "hidden": true
-        },
-        {
-          "kind": "csv",
-          "title": "Live prediction coverage",
-          "path": "reports/live/a299f2f71a47b6e4/001.csv",
-          "market": "open",
-          "group": null
+          "hidden": true,
+          "member": "open/recalculated_tracked_fight_predictions.csv"
         },
         {
           "kind": "plotly",
           "title": "Prediction calibration",
-          "path": "reports/live/a299f2f71a47b6e4/002.json",
-          "market": "open"
+          "path": "reports/live.zip",
+          "market": "open",
+          "member": "open/prediction_calibration.json"
+        },
+        {
+          "kind": "csv",
+          "title": "Live prediction accuracy",
+          "path": "reports/live.zip",
+          "market": "open",
+          "group": null,
+          "coverage": {
+            "tracked_fights": 509,
+            "eligible_predictions": 295,
+            "excluded_missing_inputs": 214,
+            "first_date": "2026-02-21",
+            "last_date": "2026-12-12",
+            "fit": "trainval"
+          },
+          "pair": "raw",
+          "filter_label": "Raw",
+          "member": "open/raw/live_prediction_accuracy.csv"
         },
         {
           "kind": "plotly",
           "title": "Bankroll and cumulative results",
-          "path": "reports/live/a299f2f71a47b6e4/003.json",
+          "path": "reports/live.zip",
           "market": "open",
           "pair": "raw",
-          "filter_label": "Raw"
+          "filter_label": "Raw",
+          "member": "open/raw/bankroll_and_cumulative_results.json"
         },
         {
           "kind": "plotly",
           "title": "Bankroll return distributions",
-          "path": "reports/live/a299f2f71a47b6e4/004.json",
+          "path": "reports/live.zip",
           "market": "open",
           "pair": "raw",
-          "filter_label": "Raw"
+          "filter_label": "Raw",
+          "member": "open/raw/bankroll_return_distributions.json"
         },
         {
           "kind": "plotly",
           "title": "Event accuracy distributions",
-          "path": "reports/live/a299f2f71a47b6e4/005.json",
+          "path": "reports/live.zip",
           "market": "open",
           "pair": "raw",
-          "filter_label": "Raw"
+          "filter_label": "Raw",
+          "member": "open/raw/event_accuracy_distributions.json"
         },
         {
           "kind": "csv",
           "title": "Compounded live event results",
-          "path": "reports/live/a299f2f71a47b6e4/006.csv",
+          "path": "reports/live.zip",
           "market": "open",
           "group": null,
           "hidden": true,
           "pair": "raw",
-          "filter_label": "Raw"
+          "filter_label": "Raw",
+          "member": "open/raw/compounded_live_event_results.csv"
+        },
+        {
+          "kind": "csv",
+          "title": "Live prediction accuracy",
+          "path": "reports/live.zip",
+          "market": "open",
+          "group": null,
+          "coverage": {
+            "tracked_fights": 509,
+            "eligible_predictions": 295,
+            "excluded_missing_inputs": 214,
+            "first_date": "2026-02-21",
+            "last_date": "2026-12-12",
+            "fit": "trainval"
+          },
+          "pair": "flat_ma5",
+          "filter_label": "Flat only | MA 5 +/-0.02 | opening history",
+          "member": "open/flat_ma5/live_prediction_accuracy.csv"
         },
         {
           "kind": "plotly",
           "title": "Bankroll and cumulative results",
-          "path": "reports/live/a299f2f71a47b6e4/007.json",
+          "path": "reports/live.zip",
           "market": "open",
           "pair": "flat_ma5",
-          "filter_label": "Flat only | MA 5 +/-0.02 | opening history"
+          "filter_label": "Flat only | MA 5 +/-0.02 | opening history",
+          "member": "open/flat_ma5/bankroll_and_cumulative_results.json"
         },
         {
           "kind": "plotly",
           "title": "Bankroll return distributions",
-          "path": "reports/live/a299f2f71a47b6e4/008.json",
+          "path": "reports/live.zip",
           "market": "open",
           "pair": "flat_ma5",
-          "filter_label": "Flat only | MA 5 +/-0.02 | opening history"
+          "filter_label": "Flat only | MA 5 +/-0.02 | opening history",
+          "member": "open/flat_ma5/bankroll_return_distributions.json"
         },
         {
           "kind": "plotly",
           "title": "Event accuracy distributions",
-          "path": "reports/live/a299f2f71a47b6e4/009.json",
+          "path": "reports/live.zip",
           "market": "open",
           "pair": "flat_ma5",
-          "filter_label": "Flat only | MA 5 +/-0.02 | opening history"
+          "filter_label": "Flat only | MA 5 +/-0.02 | opening history",
+          "member": "open/flat_ma5/event_accuracy_distributions.json"
         },
         {
           "kind": "csv",
           "title": "Compounded live event results",
-          "path": "reports/live/a299f2f71a47b6e4/010.csv",
+          "path": "reports/live.zip",
           "market": "open",
           "group": null,
           "hidden": true,
           "pair": "flat_ma5",
-          "filter_label": "Flat only | MA 5 +/-0.02 | opening history"
+          "filter_label": "Flat only | MA 5 +/-0.02 | opening history",
+          "member": "open/flat_ma5/compounded_live_event_results.csv"
         },
         {
           "kind": "csv",
           "title": "Configured live filter results",
-          "path": "reports/live/a299f2f71a47b6e4/011.csv",
+          "path": "reports/live.zip",
           "market": "open",
-          "group": null
+          "group": null,
+          "member": "open/configured_live_filter_results.csv"
         },
         {
           "kind": "csv",
           "title": "Recalculated tracked-fight predictions",
-          "path": "reports/live/a299f2f71a47b6e4/012.csv",
+          "path": "reports/live.zip",
           "market": "close1",
           "group": null,
-          "hidden": true
-        },
-        {
-          "kind": "csv",
-          "title": "Live prediction coverage",
-          "path": "reports/live/a299f2f71a47b6e4/013.csv",
-          "market": "close1",
-          "group": null
+          "hidden": true,
+          "member": "close1/recalculated_tracked_fight_predictions.csv"
         },
         {
           "kind": "plotly",
           "title": "Prediction calibration",
-          "path": "reports/live/a299f2f71a47b6e4/014.json",
-          "market": "close1"
+          "path": "reports/live.zip",
+          "market": "close1",
+          "member": "close1/prediction_calibration.json"
+        },
+        {
+          "kind": "csv",
+          "title": "Live prediction accuracy",
+          "path": "reports/live.zip",
+          "market": "close1",
+          "group": null,
+          "coverage": {
+            "tracked_fights": 509,
+            "eligible_predictions": 295,
+            "excluded_missing_inputs": 214,
+            "first_date": "2026-02-21",
+            "last_date": "2026-12-12",
+            "fit": "trainval"
+          },
+          "pair": "raw",
+          "filter_label": "Raw",
+          "member": "close1/raw/live_prediction_accuracy.csv"
         },
         {
           "kind": "plotly",
           "title": "Bankroll and cumulative results",
-          "path": "reports/live/a299f2f71a47b6e4/015.json",
+          "path": "reports/live.zip",
           "market": "close1",
           "pair": "raw",
-          "filter_label": "Raw"
+          "filter_label": "Raw",
+          "member": "close1/raw/bankroll_and_cumulative_results.json"
         },
         {
           "kind": "plotly",
           "title": "Bankroll return distributions",
-          "path": "reports/live/a299f2f71a47b6e4/016.json",
+          "path": "reports/live.zip",
           "market": "close1",
           "pair": "raw",
-          "filter_label": "Raw"
+          "filter_label": "Raw",
+          "member": "close1/raw/bankroll_return_distributions.json"
         },
         {
           "kind": "plotly",
           "title": "Event accuracy distributions",
-          "path": "reports/live/a299f2f71a47b6e4/017.json",
+          "path": "reports/live.zip",
           "market": "close1",
           "pair": "raw",
-          "filter_label": "Raw"
+          "filter_label": "Raw",
+          "member": "close1/raw/event_accuracy_distributions.json"
         },
         {
           "kind": "csv",
           "title": "Compounded live event results",
-          "path": "reports/live/a299f2f71a47b6e4/018.csv",
+          "path": "reports/live.zip",
           "market": "close1",
           "group": null,
           "hidden": true,
           "pair": "raw",
-          "filter_label": "Raw"
+          "filter_label": "Raw",
+          "member": "close1/raw/compounded_live_event_results.csv"
+        },
+        {
+          "kind": "csv",
+          "title": "Live prediction accuracy",
+          "path": "reports/live.zip",
+          "market": "close1",
+          "group": null,
+          "coverage": {
+            "tracked_fights": 509,
+            "eligible_predictions": 295,
+            "excluded_missing_inputs": 214,
+            "first_date": "2026-02-21",
+            "last_date": "2026-12-12",
+            "fit": "trainval"
+          },
+          "pair": "flat_ewma15",
+          "filter_label": "Flat only | EWMA 15 +/-0.02 | opening history",
+          "member": "close1/flat_ewma15/live_prediction_accuracy.csv"
         },
         {
           "kind": "plotly",
           "title": "Bankroll and cumulative results",
-          "path": "reports/live/a299f2f71a47b6e4/019.json",
+          "path": "reports/live.zip",
           "market": "close1",
           "pair": "flat_ewma15",
-          "filter_label": "Flat only | EWMA 15 +/-0.02 | opening history"
+          "filter_label": "Flat only | EWMA 15 +/-0.02 | opening history",
+          "member": "close1/flat_ewma15/bankroll_and_cumulative_results.json"
         },
         {
           "kind": "plotly",
           "title": "Bankroll return distributions",
-          "path": "reports/live/a299f2f71a47b6e4/020.json",
+          "path": "reports/live.zip",
           "market": "close1",
           "pair": "flat_ewma15",
-          "filter_label": "Flat only | EWMA 15 +/-0.02 | opening history"
+          "filter_label": "Flat only | EWMA 15 +/-0.02 | opening history",
+          "member": "close1/flat_ewma15/bankroll_return_distributions.json"
         },
         {
           "kind": "plotly",
           "title": "Event accuracy distributions",
-          "path": "reports/live/a299f2f71a47b6e4/021.json",
+          "path": "reports/live.zip",
           "market": "close1",
           "pair": "flat_ewma15",
-          "filter_label": "Flat only | EWMA 15 +/-0.02 | opening history"
+          "filter_label": "Flat only | EWMA 15 +/-0.02 | opening history",
+          "member": "close1/flat_ewma15/event_accuracy_distributions.json"
         },
         {
           "kind": "csv",
           "title": "Compounded live event results",
-          "path": "reports/live/a299f2f71a47b6e4/022.csv",
+          "path": "reports/live.zip",
           "market": "close1",
           "group": null,
           "hidden": true,
           "pair": "flat_ewma15",
-          "filter_label": "Flat only | EWMA 15 +/-0.02 | opening history"
+          "filter_label": "Flat only | EWMA 15 +/-0.02 | opening history",
+          "member": "close1/flat_ewma15/compounded_live_event_results.csv"
         },
         {
           "kind": "csv",
           "title": "Configured live filter results",
-          "path": "reports/live/a299f2f71a47b6e4/023.csv",
+          "path": "reports/live.zip",
           "market": "close1",
-          "group": null
+          "group": null,
+          "member": "close1/configured_live_filter_results.csv"
         },
         {
           "kind": "csv",
           "title": "Recalculated tracked-fight predictions",
-          "path": "reports/live/a299f2f71a47b6e4/024.csv",
+          "path": "reports/live.zip",
           "market": "close2",
           "group": null,
-          "hidden": true
-        },
-        {
-          "kind": "csv",
-          "title": "Live prediction coverage",
-          "path": "reports/live/a299f2f71a47b6e4/025.csv",
-          "market": "close2",
-          "group": null
+          "hidden": true,
+          "member": "close2/recalculated_tracked_fight_predictions.csv"
         },
         {
           "kind": "plotly",
           "title": "Prediction calibration",
-          "path": "reports/live/a299f2f71a47b6e4/026.json",
-          "market": "close2"
+          "path": "reports/live.zip",
+          "market": "close2",
+          "member": "close2/prediction_calibration.json"
+        },
+        {
+          "kind": "csv",
+          "title": "Live prediction accuracy",
+          "path": "reports/live.zip",
+          "market": "close2",
+          "group": null,
+          "coverage": {
+            "tracked_fights": 509,
+            "eligible_predictions": 295,
+            "excluded_missing_inputs": 214,
+            "first_date": "2026-02-21",
+            "last_date": "2026-12-12",
+            "fit": "trainval"
+          },
+          "pair": "raw",
+          "filter_label": "Raw",
+          "member": "close2/raw/live_prediction_accuracy.csv"
         },
         {
           "kind": "plotly",
           "title": "Bankroll and cumulative results",
-          "path": "reports/live/a299f2f71a47b6e4/027.json",
+          "path": "reports/live.zip",
           "market": "close2",
           "pair": "raw",
-          "filter_label": "Raw"
+          "filter_label": "Raw",
+          "member": "close2/raw/bankroll_and_cumulative_results.json"
         },
         {
           "kind": "plotly",
           "title": "Bankroll return distributions",
-          "path": "reports/live/a299f2f71a47b6e4/028.json",
+          "path": "reports/live.zip",
           "market": "close2",
           "pair": "raw",
-          "filter_label": "Raw"
+          "filter_label": "Raw",
+          "member": "close2/raw/bankroll_return_distributions.json"
         },
         {
           "kind": "plotly",
           "title": "Event accuracy distributions",
-          "path": "reports/live/a299f2f71a47b6e4/029.json",
+          "path": "reports/live.zip",
           "market": "close2",
           "pair": "raw",
-          "filter_label": "Raw"
+          "filter_label": "Raw",
+          "member": "close2/raw/event_accuracy_distributions.json"
         },
         {
           "kind": "csv",
           "title": "Compounded live event results",
-          "path": "reports/live/a299f2f71a47b6e4/030.csv",
+          "path": "reports/live.zip",
           "market": "close2",
           "group": null,
           "hidden": true,
           "pair": "raw",
-          "filter_label": "Raw"
+          "filter_label": "Raw",
+          "member": "close2/raw/compounded_live_event_results.csv"
+        },
+        {
+          "kind": "csv",
+          "title": "Live prediction accuracy",
+          "path": "reports/live.zip",
+          "market": "close2",
+          "group": null,
+          "coverage": {
+            "tracked_fights": 509,
+            "eligible_predictions": 295,
+            "excluded_missing_inputs": 214,
+            "first_date": "2026-02-21",
+            "last_date": "2026-12-12",
+            "fit": "trainval"
+          },
+          "pair": "flat_ma5",
+          "filter_label": "Flat only | MA 5 +/-0.02 | opening history",
+          "member": "close2/flat_ma5/live_prediction_accuracy.csv"
         },
         {
           "kind": "plotly",
           "title": "Bankroll and cumulative results",
-          "path": "reports/live/a299f2f71a47b6e4/031.json",
+          "path": "reports/live.zip",
           "market": "close2",
           "pair": "flat_ma5",
-          "filter_label": "Flat only | MA 5 +/-0.02 | opening history"
+          "filter_label": "Flat only | MA 5 +/-0.02 | opening history",
+          "member": "close2/flat_ma5/bankroll_and_cumulative_results.json"
         },
         {
           "kind": "plotly",
           "title": "Bankroll return distributions",
-          "path": "reports/live/a299f2f71a47b6e4/032.json",
+          "path": "reports/live.zip",
           "market": "close2",
           "pair": "flat_ma5",
-          "filter_label": "Flat only | MA 5 +/-0.02 | opening history"
+          "filter_label": "Flat only | MA 5 +/-0.02 | opening history",
+          "member": "close2/flat_ma5/bankroll_return_distributions.json"
         },
         {
           "kind": "plotly",
           "title": "Event accuracy distributions",
-          "path": "reports/live/a299f2f71a47b6e4/033.json",
+          "path": "reports/live.zip",
           "market": "close2",
           "pair": "flat_ma5",
-          "filter_label": "Flat only | MA 5 +/-0.02 | opening history"
+          "filter_label": "Flat only | MA 5 +/-0.02 | opening history",
+          "member": "close2/flat_ma5/event_accuracy_distributions.json"
         },
         {
           "kind": "csv",
           "title": "Compounded live event results",
-          "path": "reports/live/a299f2f71a47b6e4/034.csv",
+          "path": "reports/live.zip",
           "market": "close2",
           "group": null,
           "hidden": true,
           "pair": "flat_ma5",
-          "filter_label": "Flat only | MA 5 +/-0.02 | opening history"
+          "filter_label": "Flat only | MA 5 +/-0.02 | opening history",
+          "member": "close2/flat_ma5/compounded_live_event_results.csv"
         },
         {
           "kind": "csv",
           "title": "Configured live filter results",
-          "path": "reports/live/a299f2f71a47b6e4/035.csv",
+          "path": "reports/live.zip",
           "market": "close2",
-          "group": null
+          "group": null,
+          "member": "close2/configured_live_filter_results.csv"
         }
       ],
       "configuration": {
@@ -1484,142 +1728,44 @@
         "upcoming_bankroll": 3500.0
       },
       "filters_sha256": "954eb10eec3f5fb6af051db89d125d970d5a0c602d4533b555b5dda96b6bed02",
-      "built_at": "2026-12-12T22:58:41.178292+00:00"
+      "built_at": "2026-12-13T17:11:43.224961+00:00"
     },
     "upcoming": {
-      "signature": "a63759e36719f5d05ad6246f3f3045601d5cc8eed5075591c00e6026add48b98",
+      "signature": "b66649f7314c22e52eb4807688f34b04986ec874ca1ece6af32a63614167d466",
       "items": [
         {
           "kind": "csv",
-          "title": "Regenerated upcoming model inputs",
-          "path": "reports/upcoming/a63759e36719f5d0/000.csv",
-          "market": null,
-          "group": "2027-01-16",
-          "hidden": true
-        },
-        {
-          "kind": "csv",
           "title": "Moneyline Wagers",
-          "path": "reports/upcoming/a63759e36719f5d0/001.csv",
+          "path": "reports/upcoming.zip",
           "market": null,
-          "group": "2027-01-16"
+          "group": null,
+          "groups": [
+            "2027-01-16",
+            "2027-01-23",
+            "2027-01-30",
+            "2027-02-06",
+            "2027-02-13",
+            "2027-02-20"
+          ],
+          "group_column": "Event date",
+          "member": "moneyline_wagers.csv"
         },
         {
           "kind": "csv",
           "title": "Parlay Wagers",
-          "path": "reports/upcoming/a63759e36719f5d0/002.csv",
+          "path": "reports/upcoming.zip",
           "market": null,
-          "group": "2027-01-16"
-        },
-        {
-          "kind": "csv",
-          "title": "Regenerated upcoming model inputs",
-          "path": "reports/upcoming/a63759e36719f5d0/003.csv",
-          "market": null,
-          "group": "2027-01-23",
-          "hidden": true
-        },
-        {
-          "kind": "csv",
-          "title": "Moneyline Wagers",
-          "path": "reports/upcoming/a63759e36719f5d0/004.csv",
-          "market": null,
-          "group": "2027-01-23"
-        },
-        {
-          "kind": "csv",
-          "title": "Parlay Wagers",
-          "path": "reports/upcoming/a63759e36719f5d0/005.csv",
-          "market": null,
-          "group": "2027-01-23"
-        },
-        {
-          "kind": "csv",
-          "title": "Regenerated upcoming model inputs",
-          "path": "reports/upcoming/a63759e36719f5d0/006.csv",
-          "market": null,
-          "group": "2027-01-30",
-          "hidden": true
-        },
-        {
-          "kind": "csv",
-          "title": "Moneyline Wagers",
-          "path": "reports/upcoming/a63759e36719f5d0/007.csv",
-          "market": null,
-          "group": "2027-01-30"
-        },
-        {
-          "kind": "csv",
-          "title": "Parlay Wagers",
-          "path": "reports/upcoming/a63759e36719f5d0/008.csv",
-          "market": null,
-          "group": "2027-01-30"
-        },
-        {
-          "kind": "csv",
-          "title": "Regenerated upcoming model inputs",
-          "path": "reports/upcoming/a63759e36719f5d0/009.csv",
-          "market": null,
-          "group": "2027-02-06",
-          "hidden": true
-        },
-        {
-          "kind": "csv",
-          "title": "Moneyline Wagers",
-          "path": "reports/upcoming/a63759e36719f5d0/010.csv",
-          "market": null,
-          "group": "2027-02-06"
-        },
-        {
-          "kind": "csv",
-          "title": "Parlay Wagers",
-          "path": "reports/upcoming/a63759e36719f5d0/011.csv",
-          "market": null,
-          "group": "2027-02-06"
-        },
-        {
-          "kind": "csv",
-          "title": "Regenerated upcoming model inputs",
-          "path": "reports/upcoming/a63759e36719f5d0/012.csv",
-          "market": null,
-          "group": "2027-02-13",
-          "hidden": true
-        },
-        {
-          "kind": "csv",
-          "title": "Moneyline Wagers",
-          "path": "reports/upcoming/a63759e36719f5d0/013.csv",
-          "market": null,
-          "group": "2027-02-13"
-        },
-        {
-          "kind": "csv",
-          "title": "Parlay Wagers",
-          "path": "reports/upcoming/a63759e36719f5d0/014.csv",
-          "market": null,
-          "group": "2027-02-13"
-        },
-        {
-          "kind": "csv",
-          "title": "Regenerated upcoming model inputs",
-          "path": "reports/upcoming/a63759e36719f5d0/015.csv",
-          "market": null,
-          "group": "2027-02-20",
-          "hidden": true
-        },
-        {
-          "kind": "csv",
-          "title": "Moneyline Wagers",
-          "path": "reports/upcoming/a63759e36719f5d0/016.csv",
-          "market": null,
-          "group": "2027-02-20"
-        },
-        {
-          "kind": "csv",
-          "title": "Parlay Wagers",
-          "path": "reports/upcoming/a63759e36719f5d0/017.csv",
-          "market": null,
-          "group": "2027-02-20"
+          "group": null,
+          "groups": [
+            "2027-01-16",
+            "2027-01-23",
+            "2027-01-30",
+            "2027-02-06",
+            "2027-02-13",
+            "2027-02-20"
+          ],
+          "group_column": "Event date",
+          "member": "parlay_wagers.csv"
         }
       ],
       "configuration": {
@@ -1680,7 +1826,7 @@
         "upcoming_bankroll": 3500.0
       },
       "filters_sha256": "954eb10eec3f5fb6af051db89d125d970d5a0c602d4533b555b5dda96b6bed02",
-      "built_at": "2026-12-13T09:00:47.104874+00:00"
+      "built_at": "2026-12-13T17:11:48.560043+00:00"
     }
   },
   "configuration": {

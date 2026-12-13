@@ -16,6 +16,7 @@ python-dateutil
 
 joblib
 cvxopt
+optuna
 
 pyarrow
 

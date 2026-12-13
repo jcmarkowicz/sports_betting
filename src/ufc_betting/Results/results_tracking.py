@@ -17,6 +17,7 @@ from ufc_betting.Results.returns import (
 )
 
 from ufc_betting.config import settings, config, TEST_START_DATE
+from ufc_betting.Frontend.refresh_live import refresh_live
 
 def archive_results(start_date=TEST_START_DATE, delete_old=True):
     """
@@ -158,6 +159,7 @@ def _generate_results():
 def main():
     with PublicationBatch() as publication:
         _generate_results()
+        refresh_live(publication=publication, root=settings.project_root / 'frontend_models')
         publication.publish()
 
 
