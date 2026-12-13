@@ -90,9 +90,12 @@ pair rather than choosing a winner retrospectively from live returns. Set
 true` to expand comparisons by default; the page also has an optional checkbox.
 Set `live_default: true` on exactly one enabled model per odds type to choose the
 default live model/filter pair; other enabled models appear with the comparison flag.
-`upcoming_bankroll` is the dollar bankroll used for upcoming wager previews. It is
-initialized from your existing betting config and saved with the model selection,
-so its changes invalidate the exported tables. Historical reports start at $500.
+`upcoming_bankroll` is the reference bankroll used to export saved wager amounts.
+The Upcoming Picks page has a Total bankroll input defaulting to $2,500; entering
+another amount immediately rescales both moneyline and parlay tables from those
+saved allocations. This changes the visitor's displayed amounts without running
+inference/search or changing published picks and model settings. Changing the
+reference setting still invalidates exports. Historical reports start at $500.
 
 To add a model, append its explicit source directories to `BUNDLES` in
 `build_config.py`, then run the file. Give it a unique ID and choose the desired

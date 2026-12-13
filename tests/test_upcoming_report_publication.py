@@ -49,8 +49,8 @@ class UpcomingPublicationTests(unittest.TestCase):
     def test_workflow_order_and_preprocessor_version(self):
         project=Path(__file__).resolve().parents[1]
         text=(project/'.github/workflows/run_script.yml').read_text()
-        self.assertLess(text.index('generate_bets --check'),text.index('python -m ufc_betting.DataPipeline'))
-        self.assertLess(text.index('python -m ufc_betting.DataPipeline'),text.index('refresh_upcoming --publish'))
+        self.assertLess(text.index('workflow_smoke scraping --check-browser'),text.index('python -m ufc_betting.DataPipeline.dataset_workers.build_datasets_github'))
+        self.assertLess(text.index('python -m ufc_betting.DataPipeline.dataset_workers.build_datasets_github'),text.index('refresh_upcoming --publish'))
         self.assertIn('-c requirements-models.txt',text)
         self.assertIn('scikit-learn==1.9.0',(project/'requirements-models.txt').read_text())
 

@@ -90,7 +90,7 @@ class PublicationTests(unittest.TestCase):
 
     def test_dirty_checkout_is_rejected_before_computation(self):
         Path("keep.txt").write_text("local edits")
-        with self.assertRaisesRegex(RuntimeError, "clean tracked checkout"):
+        with self.assertRaisesRegex(RuntimeError, "clean tracked checkout.*keep.txt"):
             with github.PublicationBatch():
                 self.fail("Should not enter batch")
 

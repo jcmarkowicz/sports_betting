@@ -35,6 +35,11 @@ ModelStrategy/LogisticRegression/AutogluonModels/
 
 __pycache__/
 *.py[cod]
+# Editable installs regenerate this metadata on every machine/checkout.
+*.egg-info/
+*.dist-info/
+/build/
+/dist/
 .pytest_cache/
 *.log
 

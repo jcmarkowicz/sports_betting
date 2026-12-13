@@ -41,8 +41,10 @@ apply the selected `best_filter` once when constructing wager previews. Changing
 the registry changes model selection for future generations; it does not rewrite
 previously published bets.
 
-Both GitHub workflows check selected artifacts before scraping or sending any
-reports using `python -m ufc_betting.UpcomingPicks.generate_bets --check`.
+Both GitHub workflows run `workflow_smoke` before scraping or sending reports;
+it checks selected artifacts, histories, Git state and blank Chrome startup.
+`python -m ufc_betting.UpcomingPicks.generate_bets --check` remains available for
+a model-only check.
 `requirements-models.txt` constrains scikit-learn to the version used by the
 current saved preprocessors; update it alongside a new bundle trained with a
 different version.

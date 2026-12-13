@@ -82,8 +82,12 @@ class PublicationBatch:
             raise RuntimeError("Nested publication batches are not supported")
         self.root = Path(_git("rev-parse", "--show-toplevel").stdout.strip()).resolve()
         self.base = _git("rev-parse", "HEAD").stdout.strip()
-        if _git("status", "--porcelain", "--untracked-files=no").stdout.strip():
-            raise RuntimeError("Results publication requires a clean tracked checkout")
+        changed = _git("status", "--porcelain", "--untracked-files=no").stdout.splitlines()
+        if changed:
+            paths = ', '.join(line[3:] for line in changed[:10])
+            extra = f' (+{len(changed)-10} more)' if len(changed) > 10 else ''
+            raise RuntimeError('Results publication requires a clean tracked checkout. '
+                               f'Changed tracked paths: {paths}{extra}')
         self.token = _publication.set(self)
         return self
 

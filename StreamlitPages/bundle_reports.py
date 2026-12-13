@@ -6,6 +6,7 @@ import streamlit as st
 
 from ufc_betting.Frontend.registry import ROOT, inside, load_registry, read_json, digest, selected_models
 from ufc_betting.Frontend.plotly_reports import load_plotly_report
+from ufc_betting.Frontend.wagers import rescale_wagers
 
 BUILD_COMMAND = 'python frontend_models/build_config.py'
 
@@ -64,7 +65,7 @@ def render_asset(bundle, item, *, key=''):
                            'Win probability':st.column_config.NumberColumn(format='%.3f')})
 
 
-def render_page(section):
+def render_page(section, *, bankroll=None):
     value = registry()
     selected = selected_models(value, section)
     live_others = False
@@ -103,6 +104,8 @@ def render_page(section):
                         path = inside(bundle, item['path'])
                         frame = csv(str(path), path.stat().st_mtime_ns)
                         frame = frame.loc[frame.Market.isin(markets)]
+                        if bankroll is not None:
+                            frame = rescale_wagers(frame, bankroll, model['upcoming_bankroll'])
                         st.subheader(item['title'])
                         st.dataframe(frame, hide_index=True, width='stretch',
                             column_config={'Wager':st.column_config.NumberColumn(format='$%.2f'),

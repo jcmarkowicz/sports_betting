@@ -49,10 +49,11 @@ jobs:
       - name: Install dependencies
         run: |
           pip install -r requirements.txt -c requirements-models.txt
-          python -m pip install -e . -c requirements-models.txt
 
-      - name: Check selected upcoming models
-        run: python -m ufc_betting.UpcomingPicks.generate_bets --check
+      - name: Smoke-test workflow startup
+        env:
+          MPLBACKEND: Agg
+        run: python -m ufc_betting.DataPipeline.dataset_workers.workflow_smoke scraping --check-browser
 
       - name: Run script
         env:
