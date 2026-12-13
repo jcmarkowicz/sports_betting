@@ -1,0 +1,200 @@
+{
+  "event_name": "UFC 335: Oliveira vs. Lopes",
+  "event_date": "2026-12-12",
+  "event_location": "Las Vegas, Nevada, USA",
+  "event_url": "https://www.ufcstats.com/event-details/fa2fca260beeb9c0",
+  "pending": [
+    {
+      "fighter_red": "Charles Oliveira",
+      "fighter_blue": "Diego Lopes",
+      "bout_position": 1,
+      "fighter_urls": [
+        "https://www.ufcstats.com/fighter-details/07225ba28ae309b6",
+        "https://www.ufcstats.com/fighter-details/f166e93d04a8c274"
+      ],
+      "fight_url": "https://www.ufcstats.com/fight-details/fc11508eb5ae83b0",
+      "title_fight": 1,
+      "weight_class": "Lightweight"
+    },
+    {
+      "fighter_red": "Alex Pereira",
+      "fighter_blue": "Sergei Pavlovich",
+      "bout_position": 2,
+      "fighter_urls": [
+        "https://www.ufcstats.com/fighter-details/e5549c82bfb5582d",
+        "https://www.ufcstats.com/fighter-details/f14cf73e51b29254"
+      ],
+      "fight_url": "https://www.ufcstats.com/fight-details/5a4802117b3f5fc3",
+      "title_fight": 0,
+      "weight_class": "Heavyweight"
+    },
+    {
+      "fighter_red": "Brandon Moreno",
+      "fighter_blue": "Charles Johnson",
+      "bout_position": 3,
+      "fighter_urls": [
+        "https://www.ufcstats.com/fighter-details/792be9a24df82ed6",
+        "https://www.ufcstats.com/fighter-details/814e5233e2acf2ee"
+      ],
+      "fight_url": "https://www.ufcstats.com/fight-details/01751a4065e30e97",
+      "title_fight": 0,
+      "weight_class": "Flyweight"
+    },
+    {
+      "fighter_red": "King Green",
+      "fighter_blue": "Jared Gordon",
+      "bout_position": 4,
+      "fighter_urls": [
+        "https://www.ufcstats.com/fighter-details/887961364be5ceb3",
+        "https://www.ufcstats.com/fighter-details/7026eca45f65377b"
+      ],
+      "fight_url": "https://www.ufcstats.com/fight-details/25bb8c9f2ed3db5a",
+      "title_fight": 0,
+      "weight_class": "Catch Weight"
+    },
+    {
+      "fighter_red": "Damian Pinas",
+      "fighter_blue": "Chris Ewert",
+      "bout_position": 5,
+      "fighter_urls": [
+        "https://www.ufcstats.com/fighter-details/fdd22e895a70e4a8",
+        "https://www.ufcstats.com/fighter-details/54c2576b7f2f1f57"
+      ],
+      "fight_url": "https://www.ufcstats.com/fight-details/117c4334392795ef",
+      "title_fight": 0,
+      "weight_class": "Light Heavyweight"
+    },
+    {
+      "fighter_red": "Kyler Phillips",
+      "fighter_blue": "Ethyn Ewing",
+      "bout_position": 6,
+      "fighter_urls": [
+        "https://www.ufcstats.com/fighter-details/60425d07ef4b91a7",
+        "https://www.ufcstats.com/fighter-details/d776b5814f2400b4"
+      ],
+      "fight_url": "https://www.ufcstats.com/fight-details/5943397217cca7ae",
+      "title_fight": 0,
+      "weight_class": "Bantamweight"
+    },
+    {
+      "fighter_red": "Chase Hooper",
+      "fighter_blue": "Chris Padilla",
+      "bout_position": 7,
+      "fighter_urls": [
+        "https://www.ufcstats.com/fighter-details/971246648e162f0d",
+        "https://www.ufcstats.com/fighter-details/06626b6287e1ae1e"
+      ],
+      "fight_url": "https://www.ufcstats.com/fight-details/63022bcd62a4239d",
+      "title_fight": 0,
+      "weight_class": "Lightweight"
+    },
+    {
+      "fighter_red": "Chris Gutierrez",
+      "fighter_blue": "Cody Haddon",
+      "bout_position": 8,
+      "fighter_urls": [
+        "https://www.ufcstats.com/fighter-details/45f0cc9d18f35137",
+        "https://www.ufcstats.com/fighter-details/8e6654e9f0461b8f"
+      ],
+      "fight_url": "https://www.ufcstats.com/fight-details/1672a6875687af02",
+      "title_fight": 0,
+      "weight_class": "Bantamweight"
+    },
+    {
+      "fighter_red": "Quentin Pasley",
+      "fighter_blue": "Junior Tafa",
+      "bout_position": 9,
+      "fighter_urls": [
+        "https://www.ufcstats.com/fighter-details/15b1f83a90302adf",
+        "https://www.ufcstats.com/fighter-details/c15fa95b9a12fde4"
+      ],
+      "fight_url": "https://www.ufcstats.com/fight-details/2b9718094cda9645",
+      "title_fight": 0,
+      "weight_class": "Catch Weight"
+    }
+  ],
+  "excluded": [
+    {
+      "fighter_red": "Michelle Montague",
+      "fighter_blue": "Jacqueline Cavalcanti",
+      "bout_position": 10
+    },
+    {
+      "fighter_red": "John Yannis",
+      "fighter_blue": "Malcolm Wellmaker",
+      "bout_position": 11
+    },
+    {
+      "fighter_red": "Angela Hill",
+      "fighter_blue": "Shanelle Dyer",
+      "bout_position": 12
+    },
+    {
+      "fighter_red": "Roque Conceicao",
+      "fighter_blue": "Nilson Rojas",
+      "bout_position": 13
+    }
+  ],
+  "checked_at_utc": "2026-12-13T00:10:34.798432+00:00",
+  "generated_fights": [
+    {
+      "fighter_red": "Charles Oliveira",
+      "fighter_blue": "Diego Lopes",
+      "fight_url": "https://www.ufcstats.com/fight-details/fc11508eb5ae83b0",
+      "bout_position": 1
+    },
+    {
+      "fighter_red": "Alex Pereira",
+      "fighter_blue": "Sergei Pavlovich",
+      "fight_url": "https://www.ufcstats.com/fight-details/5a4802117b3f5fc3",
+      "bout_position": 2
+    },
+    {
+      "fighter_red": "Brandon Moreno",
+      "fighter_blue": "Charles Johnson",
+      "fight_url": "https://www.ufcstats.com/fight-details/01751a4065e30e97",
+      "bout_position": 3
+    },
+    {
+      "fighter_red": "King Green",
+      "fighter_blue": "Jared Gordon",
+      "fight_url": "https://www.ufcstats.com/fight-details/25bb8c9f2ed3db5a",
+      "bout_position": 4
+    },
+    {
+      "fighter_red": "Damian Pinas",
+      "fighter_blue": "Chris Ewert",
+      "fight_url": "https://www.ufcstats.com/fight-details/117c4334392795ef",
+      "bout_position": 5
+    },
+    {
+      "fighter_red": "Kyler Phillips",
+      "fighter_blue": "Ethyn Ewing",
+      "fight_url": "https://www.ufcstats.com/fight-details/5943397217cca7ae",
+      "bout_position": 6
+    },
+    {
+      "fighter_red": "Chase Hooper",
+      "fighter_blue": "Chris Padilla",
+      "fight_url": "https://www.ufcstats.com/fight-details/63022bcd62a4239d",
+      "bout_position": 7
+    },
+    {
+      "fighter_red": "Chris Gutierrez",
+      "fighter_blue": "Cody Haddon",
+      "fight_url": "https://www.ufcstats.com/fight-details/1672a6875687af02",
+      "bout_position": 8
+    },
+    {
+      "fighter_red": "Quentin Pasley",
+      "fighter_blue": "Junior Tafa",
+      "fight_url": "https://www.ufcstats.com/fight-details/2b9718094cda9645",
+      "bout_position": 9
+    }
+  ],
+  "eligible_predictions": {
+    "open": 7,
+    "close1": 7,
+    "close2": 7
+  }
+}
