@@ -1,11 +1,34 @@
 from dataclasses import dataclass
 from pathlib import Path
+import re
+from urllib.parse import urlsplit
 
 import pandas as pd
 
 
 class StatsIntegrityError(ValueError):
     """Raised when a stats DataFrame fails an integrity check."""
+
+
+def canonical_fight_url(value):
+    """Identify a UFCStats bout independently of HTTP/HTTPS, www or query text."""
+    if not isinstance(value, str):
+        return value
+    parsed = urlsplit(value.strip())
+    if parsed.hostname not in (None, 'ufcstats.com', 'www.ufcstats.com'):
+        return value
+    match = re.fullmatch(r'/fight-details/([a-fA-F0-9]{16})/?', parsed.path)
+    if match is None:
+        return value
+    # Preserve the historical export convention while using the immutable bout ID.
+    return 'http://ufcstats.com/fight-details/' + match.group(1).lower()
+
+
+def normalize_fight_urls(frame):
+    frame = frame.copy()
+    if 'fight_url' in frame:
+        frame['fight_url'] = frame.fight_url.map(canonical_fight_url)
+    return frame
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,6 +48,12 @@ class StatsRepository:
 
         Invalid date strings raise ``StatsIntegrityError``.
 
+    Fight identity:
+        UFCStats bout IDs are stable across URL redirects and event metadata
+        corrections. HTTP/HTTPS and www URL variants are normalized before
+        deduplication; a later scrape replaces an earlier copy of that bout.
+        Rematches with different bout IDs remain separate fights.
+
     Public loading methods:
         - ``load_history()``
         - ``load_non_merged()``
@@ -38,13 +67,9 @@ class StatsRepository:
     stats_history_file: Path
     non_merged_stats_file: Path
 
-    key_columns: tuple[str, ...] = (
-        "fight_url",
-        "fighter_red",
-        "fighter_blue",
-        "event_date",
-        "event_name",
-    )
+    # Event labels, names/corners and dates may be corrected by a later scrape.
+    # Distinct rematches have distinct bout IDs, including same-day rematches.
+    key_columns: tuple[str, ...] = ("fight_url",)
 
     required_columns: tuple[str, ...] = (
         "event_name",
@@ -69,6 +94,9 @@ class StatsRepository:
             return pd.DataFrame()
 
         non_merged = self._read_csv(self.non_merged_stats_file)
+        non_merged = non_merged.drop_duplicates(
+            subset=list(self.key_columns), keep='last',
+        ).reset_index(drop=True)
         self._validate_frame(non_merged, source="non-merged stats")
         return non_merged
 
@@ -83,7 +111,10 @@ class StatsRepository:
         overlaps an existing non-merged row. This method does not write
         the resulting DataFrame to disk.
         """
-        new_stats = missing_stats.copy()
+        new_stats = normalize_fight_urls(missing_stats)
+        new_stats = new_stats.drop_duplicates(
+            subset=list(self.key_columns), keep='last',
+        ).reset_index(drop=True)
         self._validate_frame(
             new_stats,
             source="newly scraped stats",
@@ -136,7 +167,7 @@ class StatsRepository:
         if non_merged_stats.empty:
             return history
 
-        staged_stats = non_merged_stats.copy()
+        staged_stats = normalize_fight_urls(non_merged_stats)
         staged_stats = staged_stats.drop_duplicates(
             subset=list(self.key_columns),
             keep="last",
@@ -185,7 +216,7 @@ class StatsRepository:
             ~frame.columns.str.match(r"^Unnamed")
         ].copy()
 
-        return frame
+        return normalize_fight_urls(frame)
 
     def _validate_frame(
         self,
@@ -204,7 +235,11 @@ class StatsRepository:
                 f"{sorted(missing_columns)}"
             )
 
-        null_counts = frame[list(self.key_columns)].isna().sum()
+        identity_columns = list(dict.fromkeys([
+            *self.key_columns, 'fighter_red', 'fighter_blue',
+            'event_date', 'event_name',
+        ]))
+        null_counts = frame[identity_columns].isna().sum()
         columns_with_nulls = null_counts[null_counts > 0]
 
         if not columns_with_nulls.empty:

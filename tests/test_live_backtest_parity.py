@@ -84,12 +84,16 @@ class LiveBacktestParityTests(unittest.TestCase):
 
     def test_close_feature_replaces_open_without_duplicate_columns(self):
         class Scaler:
+            feature_names_in_ = np.array(['proba_fair_open_diff'])
+
             def transform(self, frame):
                 assert frame.columns.tolist() == ['proba_fair_open_diff']
                 np.testing.assert_allclose(frame.iloc[:, 0], [.4, -.2])
                 return frame.to_numpy()
 
         class Encoder:
+            feature_names_in_ = np.array([], dtype=str)
+
             def transform(self, frame):
                 return np.empty((len(frame), 0))
 
