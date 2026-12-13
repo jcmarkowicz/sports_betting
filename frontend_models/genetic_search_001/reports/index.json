@@ -1487,34 +1487,12 @@
       "built_at": "2026-12-12T22:58:41.178292+00:00"
     },
     "upcoming": {
-      "signature": "b9b760f54634393eb3f90af5b3cc7be3f4fbc43fd53ab3e7dedcd1b014490641",
+      "signature": "a63759e36719f5d05ad6246f3f3045601d5cc8eed5075591c00e6026add48b98",
       "items": [
         {
           "kind": "csv",
           "title": "Regenerated upcoming model inputs",
-          "path": "reports/upcoming/b9b760f54634393e/000.csv",
-          "market": null,
-          "group": "2026-12-12",
-          "hidden": true
-        },
-        {
-          "kind": "csv",
-          "title": "Moneyline Wagers",
-          "path": "reports/upcoming/b9b760f54634393e/001.csv",
-          "market": null,
-          "group": "2026-12-12"
-        },
-        {
-          "kind": "csv",
-          "title": "Parlay Wagers",
-          "path": "reports/upcoming/b9b760f54634393e/002.csv",
-          "market": null,
-          "group": "2026-12-12"
-        },
-        {
-          "kind": "csv",
-          "title": "Regenerated upcoming model inputs",
-          "path": "reports/upcoming/b9b760f54634393e/003.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/000.csv",
           "market": null,
           "group": "2027-01-16",
           "hidden": true
@@ -1522,21 +1500,21 @@
         {
           "kind": "csv",
           "title": "Moneyline Wagers",
-          "path": "reports/upcoming/b9b760f54634393e/004.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/001.csv",
           "market": null,
           "group": "2027-01-16"
         },
         {
           "kind": "csv",
           "title": "Parlay Wagers",
-          "path": "reports/upcoming/b9b760f54634393e/005.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/002.csv",
           "market": null,
           "group": "2027-01-16"
         },
         {
           "kind": "csv",
           "title": "Regenerated upcoming model inputs",
-          "path": "reports/upcoming/b9b760f54634393e/006.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/003.csv",
           "market": null,
           "group": "2027-01-23",
           "hidden": true
@@ -1544,21 +1522,21 @@
         {
           "kind": "csv",
           "title": "Moneyline Wagers",
-          "path": "reports/upcoming/b9b760f54634393e/007.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/004.csv",
           "market": null,
           "group": "2027-01-23"
         },
         {
           "kind": "csv",
           "title": "Parlay Wagers",
-          "path": "reports/upcoming/b9b760f54634393e/008.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/005.csv",
           "market": null,
           "group": "2027-01-23"
         },
         {
           "kind": "csv",
           "title": "Regenerated upcoming model inputs",
-          "path": "reports/upcoming/b9b760f54634393e/009.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/006.csv",
           "market": null,
           "group": "2027-01-30",
           "hidden": true
@@ -1566,21 +1544,21 @@
         {
           "kind": "csv",
           "title": "Moneyline Wagers",
-          "path": "reports/upcoming/b9b760f54634393e/010.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/007.csv",
           "market": null,
           "group": "2027-01-30"
         },
         {
           "kind": "csv",
           "title": "Parlay Wagers",
-          "path": "reports/upcoming/b9b760f54634393e/011.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/008.csv",
           "market": null,
           "group": "2027-01-30"
         },
         {
           "kind": "csv",
           "title": "Regenerated upcoming model inputs",
-          "path": "reports/upcoming/b9b760f54634393e/012.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/009.csv",
           "market": null,
           "group": "2027-02-06",
           "hidden": true
@@ -1588,21 +1566,21 @@
         {
           "kind": "csv",
           "title": "Moneyline Wagers",
-          "path": "reports/upcoming/b9b760f54634393e/013.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/010.csv",
           "market": null,
           "group": "2027-02-06"
         },
         {
           "kind": "csv",
           "title": "Parlay Wagers",
-          "path": "reports/upcoming/b9b760f54634393e/014.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/011.csv",
           "market": null,
           "group": "2027-02-06"
         },
         {
           "kind": "csv",
           "title": "Regenerated upcoming model inputs",
-          "path": "reports/upcoming/b9b760f54634393e/015.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/012.csv",
           "market": null,
           "group": "2027-02-13",
           "hidden": true
@@ -1610,21 +1588,21 @@
         {
           "kind": "csv",
           "title": "Moneyline Wagers",
-          "path": "reports/upcoming/b9b760f54634393e/016.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/013.csv",
           "market": null,
           "group": "2027-02-13"
         },
         {
           "kind": "csv",
           "title": "Parlay Wagers",
-          "path": "reports/upcoming/b9b760f54634393e/017.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/014.csv",
           "market": null,
           "group": "2027-02-13"
         },
         {
           "kind": "csv",
           "title": "Regenerated upcoming model inputs",
-          "path": "reports/upcoming/b9b760f54634393e/018.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/015.csv",
           "market": null,
           "group": "2027-02-20",
           "hidden": true
@@ -1632,14 +1610,14 @@
         {
           "kind": "csv",
           "title": "Moneyline Wagers",
-          "path": "reports/upcoming/b9b760f54634393e/019.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/016.csv",
           "market": null,
           "group": "2027-02-20"
         },
         {
           "kind": "csv",
           "title": "Parlay Wagers",
-          "path": "reports/upcoming/b9b760f54634393e/020.csv",
+          "path": "reports/upcoming/a63759e36719f5d0/017.csv",
           "market": null,
           "group": "2027-02-20"
         }
@@ -1702,7 +1680,7 @@
         "upcoming_bankroll": 3500.0
       },
       "filters_sha256": "954eb10eec3f5fb6af051db89d125d970d5a0c602d4533b555b5dda96b6bed02",
-      "built_at": "2026-12-13T04:35:01.925327+00:00"
+      "built_at": "2026-12-13T09:00:47.104874+00:00"
     }
   },
   "configuration": {
