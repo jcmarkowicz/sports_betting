@@ -64,7 +64,7 @@ jobs:
           MPLBACKEND: Agg
           EMAIL_PASSWORD: ${{ secrets.GMAIL_PASSWORD }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   
-          RESULTS_PUBLICATION_RECOVERY: ${{ runner.temp }}/results-publication-recovery.zip
+          RESULTS_PUBLICATION_RECOVERY: ${{ runner.temp }}/ufc_betting_diagnostics/publication/results-publication-recovery.zip
         run: |
           python -m ufc_betting.Results.results_tracking
 
@@ -73,7 +73,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: results-publication-recovery
-          path: ${{ runner.temp }}/results-publication-recovery.zip
+          path: ${{ runner.temp }}/ufc_betting_diagnostics/publication/results-publication-recovery.zip
           if-no-files-found: ignore
           retention-days: 7
 
@@ -82,6 +82,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: scraper-debug
-          path: scraper_debug/
+          path: ${{ runner.temp }}/ufc_betting_diagnostics/scraper/
           if-no-files-found: ignore
           retention-days: 7

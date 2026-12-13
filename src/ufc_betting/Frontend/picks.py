@@ -148,15 +148,18 @@ def multipliers(dates, curve, state):
 def build_live(bundle, model, directory):
     from ufc_betting.Results.live_scaling import reconstruct_scaled_events
     from ufc_betting.Results.live_plotly import to_plotly
+    from ufc_betting.Results.live_bankroll import (
+        live_theme, policy_path, bankroll_comparison, bankroll_statistics)
+    from ufc_betting.Models.logit.reporting.fractional_kelly import simulate_fractional_kelly_with_parlays
     from ufc_betting.Results.inference_reports import calibration_figure
     from ufc_betting.BettingStrategy.backtesting.plots import (
-        plot_backtest, plot_bankroll_distributions, plot_event_accuracy_distributions)
+        plot_bankroll_distributions, plot_event_accuracy_distributions)
     from sklearn.calibration import calibration_curve
     from .metrics import live_accuracy_table
     export = Export(directory)
     def convert(figure):
         try:
-            return to_plotly(figure)
+            return live_theme(to_plotly(figure))
         finally:
             plt.close(figure)
     filters = read_json(bundle / 'filters.json')
@@ -177,32 +180,51 @@ def build_live(bundle, model, directory):
             curves.append((label, mean, actual, len(decided)))
         export.save(convert(calibration_figure(curves, f'{market}: tracked-fight calibration')),
                     'Prediction calibration', 'plotly', market=market)
-        summary = []
+        independent = simulate_fractional_kelly_with_parlays(predictions, market=market,
+            fractions=(.25, .5), initial_bankroll=500.)
+        raw_events = moneylines.groupby('date', sort=True).first().reset_index()
+        paths = {'Raw (saved controls, no filter)': policy_path(raw_events, moneylines, parlays),
+                 '25% Kelly (independent)': independent[.25],
+                 '50% Kelly (independent)': independent[.5]}
+        details = []
         for curve in filters[market]:
             state = None if curve['filter'] == 'Raw' else source_history(bundle, model, curve,
                 current=opening, current_events=open_ml)
             dates = pd.DatetimeIndex(sorted(moneylines.date.unique()))
             scalar = multipliers(dates, curve, state)
-            raw_events = moneylines.groupby('date', sort=True).first().reset_index()
             events = reconstruct_scaled_events(raw_events, scalar, 500.)
             chosen_ml, chosen_pl = moneylines.copy(), parlays.copy()
             chosen_ml['choice_fstar'] *= chosen_ml.date.map(scalar)
             if 'fstar_parlay' in chosen_pl:
                 chosen_pl['fstar_parlay'] *= pd.to_datetime(chosen_pl.date).map(scalar)
-            metadata = dict(market=market, pair=curve['id'], filter_label=curve['label'])
+            selected = policy_path(events, chosen_ml, chosen_pl)
+            if curve['id'] == model['markets'][market]['best_filter']:
+                paths['Selected filter (saved policy)'] = selected
+            metadata = dict(market=market, pair=curve['id'],
+                            filter_label=f'Saved policy | {curve["label"]}')
             export.table(live_accuracy_table(predictions, chosen_ml, chosen_pl, market),
                          'Live prediction accuracy', coverage=coverage, **metadata)
-            export.save(convert(plot_backtest(events, 500, show=False)[0]),
-                'Bankroll and cumulative results', 'plotly', **metadata)
+            export.table(events, 'Compounded live event results', hidden=True, **metadata)
+            details.append((events, chosen_ml, chosen_pl, metadata))
+        export.save(bankroll_comparison(paths, market), 'Bankroll and cumulative results',
+                    'plotly', market=market)
+        export.table(bankroll_statistics(paths), 'Total bankroll statistics', market=market,
+            caption='All paths start at $500. Raw uses the saved, searched betting controls '
+                'with no event filter. Independent 25% and 50% Kelly use model probabilities '
+                'and execution odds without those controls. For these independent paths, '
+                'one two-leg parlay uses the two positive-EV singles with the largest edges; '
+                'leg probabilities are multiplied. If total stakes exceed available cash, they '
+                'are reduced proportionally. The selected filter retains its saved policy. '
+                'Profitable-event rates exclude events with no wagers or only refunded wagers; '
+                'settled break-even events count. Rolling volatility is the sample standard '
+                'deviation of the latest 10 active-event total returns (fewer during warmup).')
+        for label, path in paths.items():
+            export.table(path, f'Live comparison path | {label}', market=market, hidden=True)
+        for events, chosen_ml, chosen_pl, metadata in details:
             export.save(convert(plot_bankroll_distributions(events, show=False)[0]),
                 'Bankroll return distributions', 'plotly', **metadata)
             export.save(convert(plot_event_accuracy_distributions(chosen_ml, chosen_pl,
                 odds_type=market, show=False)[0]), 'Event accuracy distributions', 'plotly', **metadata)
-            export.table(events, 'Compounded live event results', hidden=True, **metadata)
-            summary.append(dict(filter=curve['label'], filter_id=curve['id'],
-                starting_bankroll=500., ending_bankroll=events.bankroll_postevent.iloc[-1],
-                retained_events=int(scalar.gt(0).sum()), events=len(events)))
-        export.table(pd.DataFrame(summary), 'Configured live filter results', market=market)
     return export.items
 
 

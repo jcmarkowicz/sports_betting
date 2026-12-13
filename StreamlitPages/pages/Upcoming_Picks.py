@@ -1,5 +1,5 @@
 import streamlit as st
-from bundle_reports import render_page
+from report_loader import render_page
 
 st.title('Upcoming Picks')
 bankroll = st.number_input('Total bankroll ($)', min_value=0.0, value=2500.0,

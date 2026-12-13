@@ -2,11 +2,21 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from ufc_betting.DataPipeline.webscrapers.scrape_diagnostics import save_listing_diagnostics
 
 
 class ScrapeDiagnosticsTests(unittest.TestCase):
+    def test_default_output_uses_shared_temporary_directory(self):
+        driver = Mock(current_url='url', title='title', page_source='<html/>')
+        driver.find_elements.return_value = []
+        with tempfile.TemporaryDirectory() as directory, \
+             patch('ufc_betting.DataPipeline.webscrapers.scrape_diagnostics.diagnostic_dir',
+                   return_value=Path(directory)) as destination:
+            save_listing_diagnostics(driver, page_number=3)
+            destination.assert_called_once_with('scraper')
+            self.assertTrue((Path(directory) / 'completed_page_3.json').is_file())
+
     def test_captures_page_and_metadata(self):
         driver=Mock(current_url='http://ufcstats.com/statistics/events/completed',title='Loading',page_source='<html>Loading</html>')
         driver.find_elements.return_value=[]

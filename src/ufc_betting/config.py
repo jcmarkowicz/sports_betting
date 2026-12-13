@@ -54,6 +54,12 @@ class Settings:
         return self.project_root / 'reports'
 
     @property
+    def diagnostics_dir(self) -> Path:
+        """Temporary developer outputs, outside production report directories."""
+        from ufc_betting.diagnostics import diagnostic_root
+        return diagnostic_root()
+
+    @property
     def stats_history_file(self) -> Path:
         return (
             self.data_dir

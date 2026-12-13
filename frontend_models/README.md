@@ -22,6 +22,9 @@ Streamlit **only reads the exported assets**. It never invokes this builder. Shi
 this entire folder with the application, including `registry.json` and each
 bundle's models, predictions, Kelly files, filters, report index and report assets.
 The original data/report directories are not required for viewing exported pages.
+Page entry points load the renderer by source version, so Cloud cannot retain
+an older image reader after a report format update. Verify that deployment case
+with `python StreamlitPages/verify_pages.py --simulate-stale-renderer`.
 
 ## Current bundle
 
@@ -37,8 +40,9 @@ The smoothing window counts completed **events**, matching the filter notebooks.
 All three use the opening model's fitted coefficients and preprocessing. No
 separately trained closing model is included. Both train and train+validation
 fits are saved. Validation uses train; test/live/upcoming use train+validation.
-Each market uses its `genetic_search_001` Kelly policy, including embedded opening
-controls and decay for closing odds. `provenance.json` records source paths and
+The selected-filter and upcoming strategies use their `genetic_search_001` Kelly
+policy, including embedded opening controls and decay for closing odds.
+`provenance.json` records source paths and
 SHA-256 checksums. Original source artifacts are left in place.
 
 Frozen prediction exports contain only report/betting inputs: fight identities,
@@ -78,6 +82,24 @@ Training calibration and metric tables compare Model and Vegas on the same
 eligible fights. Live accuracy columns include overall model/market accuracy,
 wager accuracy, favorite/underdog wager accuracy, parlay accuracy, Brier and ROC
 AUC. Wager-only columns follow the selected filter; void tickets are excluded.
+
+Live bankroll comparisons show Raw (saved controls, no filter), independent 25%
+and 50% Kelly, and the selected filter with its saved policy. Raw retains the
+searched Kelly policy without an event filter; the selected filter applies to
+that same policy. The independent Kelly paths use model probabilities and
+execution prices directly, without saved uncertainty, drawdown, allocation or
+decay controls. They reuse the notebook's independent
+moneyline/two-leg-parlay calculation: the two highest-edge positive-EV singles
+form one parlay, whose probability is the product of its leg probabilities.
+Simultaneous stakes share the pre-event bankroll and are reduced proportionally
+only if they would exceed available cash. Every path compounds independently
+from $500; the parlay and moneyline panels show its actual dollar contributions.
+
+The table below the moneyline panel describes total bankroll only. Profitable
+event rates exclude events with no wagers or only void/refunded wagers; settled
+break-even events count in the denominator. Maximum drawdown includes the initial
+balance. Rolling volatility is the sample standard deviation of the latest ten
+active-event total returns, using fewer during warmup and no annualization.
 
 ## Choose what each page displays
 

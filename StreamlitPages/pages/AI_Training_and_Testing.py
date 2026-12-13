@@ -1,5 +1,5 @@
 import streamlit as st
-from bundle_reports import render_page
+from report_loader import render_page
 
 st.title('AI Training and Testing')
 st.caption('Saved inference-model reports. Validation uses the train-only fit; held-out test uses the train+validation fit. Training reports are in-sample. Closing comparisons use the opening coefficients with the closing odds input.')

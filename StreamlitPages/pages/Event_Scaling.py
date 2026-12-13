@@ -1,5 +1,5 @@
 import streamlit as st
-from bundle_reports import render_page
+from report_loader import render_page
 
 st.title('Event Scaling')
 st.caption('Saved opening-history filter reports for models enabled in the frontend registry. Smoothing comparisons show validation only. Dollar bankroll panels label validation, test and combined periods separately.')

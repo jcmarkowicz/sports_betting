@@ -1,5 +1,19 @@
 # Workflow startup checks
 
+Standalone diagnostics live outside the repository. The default is
+`<system temp>/ufc_betting_diagnostics`; Actions automatically uses
+`<RUNNER_TEMP>/ufc_betting_diagnostics`. Set `SPORTS_BETTING_DIAGNOSTICS_DIR` to
+choose another temporary location. The helpers in `ufc_betting.diagnostics`
+create scoped paths for tests, logs, audits and verification outputs.
+
+Page verification writes `frontend/page_verification.json`; event-filter checks
+write `logit/event_filter_verification.json`; scraper snapshots use `scraper/`.
+Publication recovery defaults to `publication/results-publication-recovery.zip`.
+The workflows upload scraper/recovery artifacts from those temporary paths.
+Notebook audit CSVs use the `audits/` subtree and retain their run-relative paths.
+Production predictions, search results, model metadata and reports keep their
+existing locations. Do not redirect testing output into `reports/`.
+
 Both workflows install `requirements.txt` with `requirements-models.txt`
 constraints. `requirements.txt` already contains `-e .`; a second editable
 installation is unnecessary.

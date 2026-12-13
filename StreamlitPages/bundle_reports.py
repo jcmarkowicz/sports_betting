@@ -50,7 +50,7 @@ def catalog(model, section):
         return bundle, []
 
 
-def render_asset(bundle, item, *, key=''):
+def render_asset(bundle, item, *, key='', section=None):
     path = inside(bundle, item['path'])
     if not path.is_file():
         st.info(f'Missing saved report: {path.name}. Run `{BUILD_COMMAND}`.')
@@ -58,18 +58,25 @@ def render_asset(bundle, item, *, key=''):
     if item.get('hidden'):
         return
     st.subheader(item['title'])
+    if item.get('caption'):
+        st.caption(item['caption'])
     if item['kind'] == 'image':
         st.image(image_bytes(str(path), path.stat().st_mtime_ns, item.get('member')), width='stretch')
     elif item['kind'] == 'plotly':
         figure = load_plotly_report(plotly_json(str(path), path.stat().st_mtime_ns, item.get('member')))
-        figure.update_layout(template='none', plot_bgcolor='rgba(0,0,0,0)', paper_bgcolor='rgba(0,0,0,0)', font=dict(color=None))
-        st.plotly_chart(figure, width='stretch', theme='streamlit', key=f'{key}_{item["path"]}_{item.get("member", "")}',
+        if section != 'live':
+            figure.update_layout(template='none', plot_bgcolor='rgba(0,0,0,0)', paper_bgcolor='rgba(0,0,0,0)', font=dict(color=None))
+        st.plotly_chart(figure, width='stretch', theme=None if section == 'live' else 'streamlit', key=f'{key}_{item["path"]}_{item.get("member", "")}',
                         config={'displaylogo':False, 'scrollZoom':False})
     else:
         frame = csv(str(path), path.stat().st_mtime_ns, item.get('member'))
+        formats = {'Wager':st.column_config.NumberColumn(format='$%.2f'),
+                   'Win probability':st.column_config.NumberColumn(format='%.3f')}
+        if section == 'live' and item['title'] == 'Total bankroll statistics':
+            formats.update({name: st.column_config.NumberColumn(format='$%.2f' if '($)' in name else '%.2f')
+                            for name in frame.select_dtypes(include='number') if name != 'Active settled events'})
         st.dataframe(frame, hide_index=True, width='stretch',
-            column_config={'Wager':st.column_config.NumberColumn(format='$%.2f'),
-                           'Win probability':st.column_config.NumberColumn(format='%.3f')})
+                     column_config=formats)
 
 
 def render_page(section, *, bankroll=None):
@@ -145,4 +152,4 @@ def render_page(section, *, bankroll=None):
                         continue
                     if item.get('filter_label'):
                         st.caption(item['filter_label'])
-                    render_asset(bundle, item, key=f'{model["id"]}_{market}')
+                    render_asset(bundle, item, key=f'{model["id"]}_{market}', section=section)

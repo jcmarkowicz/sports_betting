@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from pandas.api.types import is_float_dtype, is_integer_dtype
+from ufc_betting.diagnostics import diagnostic_root
 
 
 _publication = ContextVar("publication", default=None)
@@ -80,7 +81,8 @@ class PublicationBatch:
         self.branch = branch
         self.paths = set()
         self.computation_complete = False
-        self.recovery_path = recovery_path or os.environ.get("RESULTS_PUBLICATION_RECOVERY")
+        self.recovery_path = (recovery_path or os.environ.get("RESULTS_PUBLICATION_RECOVERY") or
+                              diagnostic_root() / 'publication' / 'results-publication-recovery.zip')
 
     def __enter__(self):
         if _publication.get() is not None:

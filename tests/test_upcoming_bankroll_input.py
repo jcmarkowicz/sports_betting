@@ -13,6 +13,7 @@ from ufc_betting.Frontend.wagers import rescale_wagers
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / 'StreamlitPages'))
+from report_loader import get_renderer
 
 
 class UpcomingBankrollTests(unittest.TestCase):
@@ -45,8 +46,9 @@ class UpcomingBankrollTests(unittest.TestCase):
                        markets={'open':dict(display={'upcoming':True})})
             items=[dict(group='2099-01-01',title='Moneyline Wagers',path='ml.csv'),
                    dict(group='2099-01-01',title='Parlay Wagers',path='parlay.csv')]
-            with patch('bundle_reports.registry',return_value={'models':[model]}), \
-                 patch('bundle_reports.catalog',return_value=(directory,items)), \
+            renderer = get_renderer()
+            with patch.object(renderer,'registry',return_value={'models':[model]}), \
+                 patch.object(renderer,'catalog',return_value=(directory,items)), \
                  patch('ufc_betting.Frontend.build_reports.build',side_effect=AssertionError('No report rebuild')), \
                  patch('ufc_betting.Models.logit.training.lr_workflow.run_inference',side_effect=AssertionError('No inference')):
                 app=AppTest.from_file(str(PROJECT/'StreamlitPages/pages/Upcoming_Picks.py')).run()

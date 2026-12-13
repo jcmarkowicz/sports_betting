@@ -1,5 +1,5 @@
 import streamlit as st
-from bundle_reports import registry, csv
+from report_loader import registry, csv
 from ufc_betting.Frontend.registry import ROOT, inside, read_json
 
 st.title('AI Input Features')

@@ -1,5 +1,5 @@
 import streamlit as st
-from bundle_reports import render_page
+from report_loader import render_page
 
 st.title('Betting Strategy')
 st.caption('Saved Kelly search diagnostics for the selected model/policy pair. These reports reuse saved Optuna studies; optimization is not rerun.')

@@ -24,7 +24,7 @@ import pandas as pd
 import ufc_betting.config as configuration
 from ufc_betting.Frontend import registry  # Resolve read-only bundles before patching output paths.
 from ufc_betting.Results import results_tracking
-from ufc_betting.Frontend.report_storage import read_table
+from ufc_betting.Frontend.report_storage import read_table, asset_bytes
 
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -142,6 +142,39 @@ class ResultsWorkflowTests(unittest.TestCase):
                 self.assertIn('Underdog wager accuracy (%)', accuracy)
                 self.assertNotIn('tracked_fights', accuracy)
                 self.assertEqual(item['coverage']['last_date'], '2026-02-28')
+        for market in ('open', 'close1', 'close2'):
+            items = [item for item in live['items'] if item.get('market') == market]
+            position = next(i for i, item in enumerate(items) if item['title'] == 'Bankroll and cumulative results')
+            plot, summary = items[position:position + 2]
+            self.assertEqual(summary['title'], 'Total bankroll statistics')
+            chart = json.loads(asset_bytes(bundle / plot['path'], plot['member']))
+            statistics = read_table(bundle / summary['path'], summary['member'])
+            self.assertEqual(len(chart['data']), 12)
+            self.assertEqual(len(statistics), 4)
+            self.assertEqual(statistics.Strategy.tolist(), [
+                'Raw (saved controls, no filter)', '25% Kelly (independent)',
+                '50% Kelly (independent)', 'Selected filter (saved policy)'])
+            raw = next(item for item in items if item['title'] == 'Compounded live event results'
+                       and item.get('pair') == 'raw')
+            raw_events = read_table(bundle / raw['path'], raw['member'])
+            comparison = next(item for item in items
+                if item['title'] == 'Live comparison path | Raw (saved controls, no filter)')
+            raw_path = read_table(bundle / comparison['path'], comparison['member'])
+            np.testing.assert_allclose(raw_path.bankroll, raw_events.bankroll_postevent)
+            np.testing.assert_allclose(raw_path.moneyline_profit, raw_events.event_payout_money_line)
+            np.testing.assert_allclose(raw_path.parlay_profit, raw_events.parlay_net)
+            self.assertEqual(chart['layout']['plot_bgcolor'], '#1C2A3D')
+            self.assertFalse(any('milestone' in annotation['text'].lower()
+                                 for annotation in chart['layout']['annotations']))
+            # Plotly may store numeric vectors in its binary-array representation.
+            from ufc_betting.Frontend.plotly_reports import load_plotly_report
+            import base64
+            figure = load_plotly_report(json.dumps(chart))
+            for row, trace in zip(statistics.itertuples(index=False, name=None), figure.data[::3]):
+                values = trace.y
+                if isinstance(values, dict):
+                    values = np.frombuffer(base64.b64decode(values['bdata']), dtype=values['dtype'])
+                self.assertAlmostEqual(row[2], float(values[-1]))
 
         published = self.git('rev-parse', 'HEAD')
         table_hashes = {path: hashlib.sha256(path.read_bytes()).hexdigest()

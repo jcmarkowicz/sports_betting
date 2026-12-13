@@ -1,15 +1,16 @@
 """Best-effort browser snapshots for diagnosing failed scraper lookups."""
 import json
 from pathlib import Path
+from ufc_betting.diagnostics import diagnostic_dir
 
 
-def save_listing_diagnostics(driver, *, page_number, upcoming=False, directory="scraper_debug"):
+def save_listing_diagnostics(driver, *, page_number, upcoming=False, directory=None):
     """Capture before navigation; diagnostic failures never mask the scrape error."""
     prefix = f"{'upcoming' if upcoming else 'completed'}_page_{page_number}"
-    folder = Path(directory)
     try:
+        folder = Path(directory) if directory is not None else diagnostic_dir('scraper')
         folder.mkdir(parents=True, exist_ok=True)
-    except OSError as error:
+    except (OSError, ValueError) as error:
         print(f"Could not create scraper diagnostics folder: {error}")
         return
     details = {}

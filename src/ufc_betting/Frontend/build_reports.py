@@ -127,6 +127,7 @@ def build(root=ROOT, *, force=False, sections=None):
     code = list(Path(__file__).parent.glob('*.py'))
     code += list((settings.project_root / 'Notebooks/Bets/brier_smoothing').glob('*.py'))
     code += list((settings.project_root / 'src/ufc_betting/Results').glob('*.py'))
+    code += [Path(__file__).resolve().parents[1] / 'Models/logit/reporting/fractional_kelly.py']
     code += list((settings.project_root / 'src/ufc_betting/BettingStrategy/policies').glob('*.py'))
     outcome = []
     for model in registry['models']:

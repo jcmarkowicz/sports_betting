@@ -63,6 +63,7 @@ def simulate_fractional_kelly_with_parlays(frame, *, market, fractions, initial_
         eligible = ids[edges[ids] > 0]
         legs = eligible[np.argsort(-edges[eligible], kind='stable')][:parlay_legs]
         parlay_stake = parlay_profit = 0.
+        parlay_settled = False
         parlay_probability = parlay_odds = np.nan
         if len(legs) == parlay_legs:
             parlay_probability = float(np.prod(chosen_p[legs]))
@@ -74,11 +75,14 @@ def simulate_fractional_kelly_with_parlays(frame, *, market, fractions, initial_
                 parlay_unit = 0.
             else:
                 parlay_unit = parlay_odds - 1 if (sides[legs] == outcomes[legs]).all() else -1.
+                parlay_settled = True
             parlay_profit = parlay_stake * parlay_unit
         events.append(dict(date=date, moneyline_full_stake=float(full_stakes[ids].sum()),
             moneyline_full_profit=float(np.dot(full_stakes[ids], unit_profit[ids])),
             parlay_full_stake=parlay_stake, parlay_full_profit=parlay_profit,
             moneyline_bets=int((full_stakes[ids] > 0).sum()),
+            settled_moneyline_bets=int(((full_stakes[ids] > 0) & np.isin(outcomes[ids], [0, 1])).sum()),
+            settled_parlay_bet=bool(parlay_stake > 0 and parlay_settled),
             parlay_probability=parlay_probability, parlay_decimal_odds=parlay_odds))
     paths = {}
     for fraction in fractions:
@@ -103,6 +107,8 @@ def simulate_fractional_kelly_with_parlays(frame, *, market, fractions, initial_
                 moneyline_profit=moneyline_profit, parlay_profit=parlay_profit,
                 moneyline_contribution=moneyline_cumulative, parlay_contribution=parlay_cumulative,
                 moneyline_bets=event['moneyline_bets'] if before > 0 else 0,
+                settled_moneyline_bets=event['settled_moneyline_bets'] if before > 0 else 0,
+                settled_parlay_bets=int(event['settled_parlay_bet'] and before > 0),
                 parlay_bets=int(parlay_stake > 0),
                 parlay_probability=event['parlay_probability'], parlay_decimal_odds=event['parlay_decimal_odds']))
         path = pd.DataFrame(rows).set_index('date')

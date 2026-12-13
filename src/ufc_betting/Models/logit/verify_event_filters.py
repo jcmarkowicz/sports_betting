@@ -8,6 +8,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
+from ufc_betting.diagnostics import diagnostic_path
 
 
 def main():
@@ -44,8 +45,9 @@ def main():
             records.append(dict(notebook=str(path), executed=True))
         plt.close('all')
         print(json.dumps(records[-1]), flush=True)
-    destination = Path('reports/model_predictions/logit/event_filter_verification.json')
-    destination.write_text(json.dumps(records, indent=2))
+    destination = diagnostic_path('logit', 'event_filter_verification.json')
+    destination.write_text(json.dumps(records, indent=2), encoding='utf-8')
+    print(f'Diagnostics saved to {destination}', flush=True)
 
 
 if __name__ == '__main__':

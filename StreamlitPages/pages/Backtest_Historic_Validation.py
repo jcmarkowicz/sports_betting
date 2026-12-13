@@ -1,5 +1,5 @@
 import streamlit as st
-from bundle_reports import render_page
+from report_loader import render_page
 
 st.title('Betting Simulation')
 st.subheader("Bet sizing")
