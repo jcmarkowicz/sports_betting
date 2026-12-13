@@ -5,7 +5,8 @@ import pandas as pd
 
 from ufc_betting.Models.logit.reporting.fractional_kelly import simulate_fractional_kelly_with_parlays
 from ufc_betting.Results.live_bankroll import (
-    active_events, bankroll_comparison, bankroll_statistics, policy_path, profitable_rate)
+    active_events, bankroll_comparison, bankroll_statistics, policy_path, profitable_rate,
+    average_strategy_path)
 
 
 class LiveBankrollTests(unittest.TestCase):
@@ -55,12 +56,30 @@ class LiveBankrollTests(unittest.TestCase):
         dates = pd.date_range('2026-01-01', periods=3)
         events = pd.DataFrame(dict(date=dates, bankroll_postevent=[500., 500., 550.],
             event_payout_money_line=[0., 0., 50.], parlay_net=0.))
-        ml = pd.DataFrame(dict(date=dates, choice_fstar=[0., .2, .2], winner=[1, 2, 1], parlay_net_odds=0.))
+        ml = pd.DataFrame(dict(date=dates, choice_fstar=[0., .2, .2], winner=[1, 2, 1],
+                               net_odds=[1., 0., .5], parlay_net_odds=0.))
         pl = pd.DataFrame(dict(date=dates, fstar_parlay=0.))
         path = policy_path(events, ml, pl)
         self.assertEqual(active_events(path).tolist(), [False, False, True])
         np.testing.assert_array_equal(path.bankroll, events.bankroll_postevent)
         self.assertEqual(profitable_rate(path), 100.)
+
+    def test_average_compounds_mean_event_returns_instead_of_averaging_balances(self):
+        paths = simulate_fractional_kelly_with_parlays(self.predictions([1, 0]),
+                    market='open', fractions=(.25, .5, 1.))
+        result = average_strategy_path(paths.values())
+        rate = np.mean([.125, .25, .5])
+        self.assertAlmostEqual(result.bankroll.iloc[-1], 500 * (1 + rate) * (1 - rate))
+        self.assertNotAlmostEqual(result.bankroll.iloc[-1], np.mean([p.bankroll.iloc[-1] for p in paths.values()]))
+        np.testing.assert_allclose(result.bankroll, 500 + result.moneyline_contribution + result.parlay_contribution)
+
+    def test_average_can_continue_when_a_standalone_component_has_exhausted_cash(self):
+        paths = simulate_fractional_kelly_with_parlays(self.predictions([0, 1], [1., 1.]),
+                    market='open', fractions=(.25, .5, 1.))
+        self.assertEqual(paths[1.].bankroll.iloc[-1], 0.)
+        result = average_strategy_path(paths.values())
+        rate = np.mean([.25, .5, 1.])
+        self.assertAlmostEqual(result.bankroll.iloc[-1], 500 * (1 - rate) * (1 + rate))
 
     def test_plot_has_three_dollar_panels_slate_background_and_no_milestones(self):
         paths = simulate_fractional_kelly_with_parlays(self.predictions([1, 0]), market='open', fractions=(1., .25, .5))

@@ -1259,7 +1259,7 @@
       "built_at": "2026-12-12T22:58:26.971134+00:00"
     },
     "live": {
-      "signature": "5c41c33694cced7824725d16981b6590060e41673887e72a9ed78471d8cbeee8",
+      "signature": "122a448a92ecfdbed6fa3e4f2557e7b47bb3189b19d139387b9c055ff577760c",
       "items": [
         {
           "kind": "csv",
@@ -1348,7 +1348,7 @@
           "path": "reports/live.zip",
           "market": "open",
           "group": null,
-          "caption": "All paths start at $500. Raw uses the saved, searched betting controls with no event filter. Independent 25% and 50% Kelly use model probabilities and execution odds without those controls. For these independent paths, one two-leg parlay uses the two positive-EV singles with the largest edges; leg probabilities are multiplied. If total stakes exceed available cash, they are reduced proportionally. The selected filter retains its saved policy. Profitable-event rates exclude events with no wagers or only refunded wagers; settled break-even events count. Rolling volatility is the sample standard deviation of the latest 10 active-event total returns (fewer during warmup).",
+          "caption": "All paths start at $500. Raw uses the saved, searched betting controls with no event filter. Independent 25% and 50% Kelly use model probabilities and execution odds without those controls. For these independent paths, one two-leg parlay uses the two positive-EV singles with the largest edges; leg probabilities are multiplied. If total stakes exceed available cash, they are reduced proportionally. The selected filter retains its saved policy. Average assigns equal thirds to 25% Kelly, 50% Kelly and the selected filter at each event, then compounds their combined return. Profitable-event rates exclude events with no wagers or only refunded wagers; settled break-even events count. Rolling volatility is the sample standard deviation of the latest 10 active-event total returns (fewer during warmup).",
           "member": "open/total_bankroll_statistics.csv"
         },
         {
@@ -1386,6 +1386,15 @@
           "group": null,
           "hidden": true,
           "member": "open/live_comparison_path_selected_filter_saved_policy.csv"
+        },
+        {
+          "kind": "csv",
+          "title": "Live comparison path | Average (equal-weight blend)",
+          "path": "reports/live.zip",
+          "market": "open",
+          "group": null,
+          "hidden": true,
+          "member": "open/live_comparison_path_average_equal_weight_blend.csv"
         },
         {
           "kind": "plotly",
@@ -1510,7 +1519,7 @@
           "path": "reports/live.zip",
           "market": "close1",
           "group": null,
-          "caption": "All paths start at $500. Raw uses the saved, searched betting controls with no event filter. Independent 25% and 50% Kelly use model probabilities and execution odds without those controls. For these independent paths, one two-leg parlay uses the two positive-EV singles with the largest edges; leg probabilities are multiplied. If total stakes exceed available cash, they are reduced proportionally. The selected filter retains its saved policy. Profitable-event rates exclude events with no wagers or only refunded wagers; settled break-even events count. Rolling volatility is the sample standard deviation of the latest 10 active-event total returns (fewer during warmup).",
+          "caption": "All paths start at $500. Raw uses the saved, searched betting controls with no event filter. Independent 25% and 50% Kelly use model probabilities and execution odds without those controls. For these independent paths, one two-leg parlay uses the two positive-EV singles with the largest edges; leg probabilities are multiplied. If total stakes exceed available cash, they are reduced proportionally. The selected filter retains its saved policy. Average assigns equal thirds to 25% Kelly, 50% Kelly and the selected filter at each event, then compounds their combined return. Profitable-event rates exclude events with no wagers or only refunded wagers; settled break-even events count. Rolling volatility is the sample standard deviation of the latest 10 active-event total returns (fewer during warmup).",
           "member": "close1/total_bankroll_statistics.csv"
         },
         {
@@ -1548,6 +1557,15 @@
           "group": null,
           "hidden": true,
           "member": "close1/live_comparison_path_selected_filter_saved_policy.csv"
+        },
+        {
+          "kind": "csv",
+          "title": "Live comparison path | Average (equal-weight blend)",
+          "path": "reports/live.zip",
+          "market": "close1",
+          "group": null,
+          "hidden": true,
+          "member": "close1/live_comparison_path_average_equal_weight_blend.csv"
         },
         {
           "kind": "plotly",
@@ -1672,7 +1690,7 @@
           "path": "reports/live.zip",
           "market": "close2",
           "group": null,
-          "caption": "All paths start at $500. Raw uses the saved, searched betting controls with no event filter. Independent 25% and 50% Kelly use model probabilities and execution odds without those controls. For these independent paths, one two-leg parlay uses the two positive-EV singles with the largest edges; leg probabilities are multiplied. If total stakes exceed available cash, they are reduced proportionally. The selected filter retains its saved policy. Profitable-event rates exclude events with no wagers or only refunded wagers; settled break-even events count. Rolling volatility is the sample standard deviation of the latest 10 active-event total returns (fewer during warmup).",
+          "caption": "All paths start at $500. Raw uses the saved, searched betting controls with no event filter. Independent 25% and 50% Kelly use model probabilities and execution odds without those controls. For these independent paths, one two-leg parlay uses the two positive-EV singles with the largest edges; leg probabilities are multiplied. If total stakes exceed available cash, they are reduced proportionally. The selected filter retains its saved policy. Average assigns equal thirds to 25% Kelly, 50% Kelly and the selected filter at each event, then compounds their combined return. Profitable-event rates exclude events with no wagers or only refunded wagers; settled break-even events count. Rolling volatility is the sample standard deviation of the latest 10 active-event total returns (fewer during warmup).",
           "member": "close2/total_bankroll_statistics.csv"
         },
         {
@@ -1710,6 +1728,15 @@
           "group": null,
           "hidden": true,
           "member": "close2/live_comparison_path_selected_filter_saved_policy.csv"
+        },
+        {
+          "kind": "csv",
+          "title": "Live comparison path | Average (equal-weight blend)",
+          "path": "reports/live.zip",
+          "market": "close2",
+          "group": null,
+          "hidden": true,
+          "member": "close2/live_comparison_path_average_equal_weight_blend.csv"
         },
         {
           "kind": "plotly",
@@ -1806,10 +1833,10 @@
         "upcoming_bankroll": 3500.0
       },
       "filters_sha256": "954eb10eec3f5fb6af051db89d125d970d5a0c602d4533b555b5dda96b6bed02",
-      "built_at": "2026-12-13T18:20:21.773707+00:00"
+      "built_at": "2026-12-13T18:40:09.812422+00:00"
     },
     "upcoming": {
-      "signature": "b66649f7314c22e52eb4807688f34b04986ec874ca1ece6af32a63614167d466",
+      "signature": "9c07ad07c8589f5ea92fae190fe597b3114a0a1bebb1205a40e20a57c14b9663",
       "items": [
         {
           "kind": "csv",
@@ -1826,6 +1853,12 @@
             "2027-02-20"
           ],
           "group_column": "Event date",
+          "risk_profiles": [
+            "Low",
+            "Medium",
+            "High",
+            "Average"
+          ],
           "member": "moneyline_wagers.csv"
         },
         {
@@ -1843,6 +1876,12 @@
             "2027-02-20"
           ],
           "group_column": "Event date",
+          "risk_profiles": [
+            "Low",
+            "Medium",
+            "High",
+            "Average"
+          ],
           "member": "parlay_wagers.csv"
         }
       ],
@@ -1904,7 +1943,7 @@
         "upcoming_bankroll": 3500.0
       },
       "filters_sha256": "954eb10eec3f5fb6af051db89d125d970d5a0c602d4533b555b5dda96b6bed02",
-      "built_at": "2026-12-13T17:11:48.560043+00:00"
+      "built_at": "2026-12-13T18:40:13.645244+00:00"
     }
   },
   "configuration": {

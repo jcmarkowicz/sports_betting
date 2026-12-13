@@ -7,6 +7,61 @@ import numpy as np
 import pandas as pd
 
 
+def _kelly_choices(probability, odds):
+    probability, odds = np.asarray(probability, float), np.asarray(odds, float)
+    if probability.ndim != 1 or not len(probability) or odds.shape != (len(probability), 2):
+        raise ValueError('Supply one probability and two decimal prices per fight')
+    if not np.isfinite(odds).all() or (odds <= 1).any():
+        raise ValueError('Decimal prices must be finite and greater than one')
+    if not np.isfinite(probability).all() or ((probability < 0) | (probability > 1)).any():
+        raise ValueError('Model probabilities must be finite values between zero and one')
+    sides = (probability * odds[:, 0] - 1 >= (1 - probability) * odds[:, 1] - 1).astype(int)
+    chosen_p = np.where(sides == 1, probability, 1 - probability)
+    chosen_odds = np.where(sides == 1, odds[:, 0], odds[:, 1])
+    edges = chosen_p * chosen_odds - 1
+    return sides, chosen_p, chosen_odds, edges, np.clip(edges / (chosen_odds - 1), 0, 1)
+
+
+def _kelly_parlay(probability, odds, edges, parlay_legs):
+    eligible = np.flatnonzero(edges > 0)
+    legs = eligible[np.argsort(-edges[eligible], kind='stable')][:parlay_legs]
+    if len(legs) < parlay_legs:
+        return np.array([], dtype=int), np.nan, np.nan, 0.
+    ticket_p, ticket_odds = float(np.prod(probability[legs])), float(np.prod(odds[legs]))
+    if not np.isfinite(ticket_odds):
+        raise ValueError('Parlay decimal odds exceed the supported numeric range')
+    stake = float(np.clip((ticket_p * ticket_odds - 1) / (ticket_odds - 1), 0, 1))
+    return legs, ticket_p, ticket_odds, stake
+
+
+def _fractional_weight(fraction, full_stake):
+    if (not isinstance(fraction, Real) or isinstance(fraction, bool)
+            or not np.isfinite(fraction) or not 0 < fraction <= 1):
+        raise ValueError('Kelly fraction must be finite and in (0, 1]')
+    return fraction * min(1., 1 / (fraction * full_stake)) if full_stake > 0 else fraction
+
+
+def allocate_fractional_kelly_card(frame, *, market, fraction, parlay_legs=2):
+    """Outcome-free allocations using exactly the independent historical rules."""
+    if market not in ('open', 'close1', 'close2'):
+        raise ValueError('market must be open, close1, or close2')
+    if not isinstance(parlay_legs, int) or isinstance(parlay_legs, bool) or parlay_legs < 2:
+        raise ValueError('parlay_legs must be an integer of at least two')
+    keys = ['date', 'fighter_red', 'fighter_blue']
+    data = frame.copy()
+    data['date'] = pd.to_datetime(data.date, errors='raise').dt.normalize()
+    if data.empty or data.date.nunique() != 1 or data[keys].isna().any().any() or data.duplicated(keys).any():
+        raise ValueError('Supply one nonempty card with unique, nonmissing fight identities')
+    data = data.sort_values(keys, kind='stable').reset_index(drop=True)
+    sides, probability, odds, edges, stakes = _kelly_choices(data.proba_red,
+        data[[f'dec_{market}_red', f'dec_{market}_blue']])
+    legs, ticket_p, ticket_odds, ticket_stake = _kelly_parlay(probability, odds, edges, parlay_legs)
+    weight = _fractional_weight(fraction, float(stakes.sum()) + ticket_stake)
+    return dict(frame=data, sides=sides, moneyline_stakes=weight * stakes,
+        legs=legs, parlay_stake=weight * ticket_stake,
+        parlay_probability=ticket_p, parlay_decimal_odds=ticket_odds)
+
+
 def simulate_fractional_kelly_with_parlays(frame, *, market, fractions, initial_bankroll=500., parlay_legs=2):
     """Size singles and one highest-positive-EV parlay per event using Kelly.
 
@@ -48,29 +103,18 @@ def simulate_fractional_kelly_with_parlays(frame, *, market, fractions, initial_
         raise ValueError('Model probabilities must be finite values between zero and one')
     if not np.isin(outcomes, [0, 1, 2, 3]).all():
         raise ValueError('Historical outcomes must be 0/1 or 2/3 for void fights')
-    red_edge = probability * odds[:, 0] - 1
-    blue_edge = (1 - probability) * odds[:, 1] - 1
-    sides = (red_edge >= blue_edge).astype(int)
-    chosen_p = np.where(sides == 1, probability, 1 - probability)
-    chosen_odds = np.where(sides == 1, odds[:, 0], odds[:, 1])
-    edges = chosen_p * chosen_odds - 1
-    full_stakes = np.clip(edges / (chosen_odds - 1), 0, 1)
+    sides, chosen_p, chosen_odds, edges, full_stakes = _kelly_choices(probability, odds)
     unit_profit = np.where(np.isin(outcomes, [2, 3]), 0.,
                            np.where(sides == outcomes, chosen_odds - 1, -1.))
     events = []
     for date, group in data.groupby('date', sort=True):
         ids = group.index.to_numpy()
-        eligible = ids[edges[ids] > 0]
-        legs = eligible[np.argsort(-edges[eligible], kind='stable')][:parlay_legs]
-        parlay_stake = parlay_profit = 0.
+        local_legs, parlay_probability, parlay_odds, parlay_stake = _kelly_parlay(
+            chosen_p[ids], chosen_odds[ids], edges[ids], parlay_legs)
+        legs = ids[local_legs]
+        parlay_profit = 0.
         parlay_settled = False
-        parlay_probability = parlay_odds = np.nan
         if len(legs) == parlay_legs:
-            parlay_probability = float(np.prod(chosen_p[legs]))
-            parlay_odds = float(np.prod(chosen_odds[legs]))
-            if not np.isfinite(parlay_odds):
-                raise ValueError('Parlay decimal odds exceed the supported numeric range')
-            parlay_stake = float(np.clip((parlay_probability * parlay_odds - 1) / (parlay_odds - 1), 0, 1))
             if np.isin(outcomes[legs], [2, 3]).any():
                 parlay_unit = 0.
             else:
@@ -90,9 +134,7 @@ def simulate_fractional_kelly_with_parlays(frame, *, market, fractions, initial_
         moneyline_cumulative = parlay_cumulative = 0.
         rows = []
         for event in events:
-            total_fraction = fraction * (event['moneyline_full_stake'] + event['parlay_full_stake'])
-            scale = min(1., 1 / total_fraction) if total_fraction > 0 else 1.
-            weight = fraction * scale
+            weight = _fractional_weight(fraction, event['moneyline_full_stake'] + event['parlay_full_stake'])
             before = bankroll
             moneyline_stake = before * weight * event['moneyline_full_stake']
             parlay_stake = before * weight * event['parlay_full_stake']
@@ -105,10 +147,14 @@ def simulate_fractional_kelly_with_parlays(frame, *, market, fractions, initial_
                 moneyline_stake=moneyline_stake, parlay_stake=parlay_stake,
                 exposure_fraction=weight * (event['moneyline_full_stake'] + event['parlay_full_stake']),
                 moneyline_profit=moneyline_profit, parlay_profit=parlay_profit,
+                moneyline_return_fraction=weight * event['moneyline_full_profit'],
+                parlay_return_fraction=weight * event['parlay_full_profit'],
                 moneyline_contribution=moneyline_cumulative, parlay_contribution=parlay_cumulative,
                 moneyline_bets=event['moneyline_bets'] if before > 0 else 0,
                 settled_moneyline_bets=event['settled_moneyline_bets'] if before > 0 else 0,
                 settled_parlay_bets=int(event['settled_parlay_bet'] and before > 0),
+                planned_settled_moneyline_bets=event['settled_moneyline_bets'],
+                planned_settled_parlay_bets=int(event['settled_parlay_bet']),
                 parlay_bets=int(parlay_stake > 0),
                 parlay_probability=event['parlay_probability'], parlay_decimal_odds=event['parlay_decimal_odds']))
         path = pd.DataFrame(rows).set_index('date')

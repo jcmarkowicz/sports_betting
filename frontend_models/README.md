@@ -84,7 +84,9 @@ wager accuracy, favorite/underdog wager accuracy, parlay accuracy, Brier and ROC
 AUC. Wager-only columns follow the selected filter; void tickets are excluded.
 
 Live bankroll comparisons show Raw (saved controls, no filter), independent 25%
-and 50% Kelly, and the selected filter with its saved policy. Raw retains the
+and 50% Kelly, the selected filter with its saved policy, and Average
+(25% Kelly / 50% Kelly / selected filter).
+Raw retains the
 searched Kelly policy without an event filter; the selected filter applies to
 that same policy. The independent Kelly paths use model probabilities and
 execution prices directly, without saved uncertainty, drawdown, allocation or
@@ -100,6 +102,10 @@ event rates exclude events with no wagers or only void/refunded wagers; settled
 break-even events count in the denominator. Maximum drawdown includes the initial
 balance. Rolling volatility is the sample standard deviation of the latest ten
 active-event total returns, using fewer during warmup and no annualization.
+Average allocates equal thirds of the current bankroll to 25% Kelly, 50% Kelly
+and the selected filter at each event, then compounds their combined return.
+The moneyline and parlay panels show the actual contributions from that same
+shared bankroll. A filtered-out third remains cash for that event.
 
 ## Choose what each page displays
 
@@ -131,6 +137,15 @@ another amount immediately rescales both moneyline and parlay tables from those
 saved allocations. This changes the visitor's displayed amounts without running
 inference/search or changing published picks and model settings. Changing the
 reference setting still invalidates exports. Historical reports start at $500.
+
+Below bankroll, Risk tolerance selects **Low** (independent 25% Kelly), **Medium**
+(independent 50% Kelly), **High** (selected saved policy/filter), or **Average**
+(equal thirds of those three strategies). High is the default. Both wager tables
+store all profiles in the same two CSV members, so switching risk only selects
+saved rows and rescales dollars. The same independent allocation functions are
+used for historical Live Results and upcoming cards. Average merges identical
+bets and retains different fighter choices or parlay selections as separate rows;
+it averages wager amounts, leaving each bet's odds and probability intact.
 
 To add a model, append its explicit source directories to `BUNDLES` in
 `build_config.py`, then run the file. Give it a unique ID and choose the desired

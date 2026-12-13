@@ -21,7 +21,7 @@ def live_theme(figure):
 
 
 def policy_path(events, moneylines, parlays):
-    """Adapt the selected saved-policy path, retaining its exact dollar results."""
+    """Adapt a saved-policy path, retaining its exact dollar results."""
     indexed = events.copy().set_index('date').sort_index()
     path = pd.DataFrame(index=indexed.index)
     path['bankroll'] = indexed.bankroll_postevent
@@ -32,15 +32,49 @@ def policy_path(events, moneylines, parlays):
     path['parlay_contribution'] = path.parlay_profit.cumsum()
     singles = moneylines.choice_fstar.gt(0) & moneylines.winner.isin([0, 1])
     path['settled_moneyline_bets'] = singles.groupby(moneylines.date).sum().reindex(path.index, fill_value=0)
+    path['moneyline_return_fraction'] = (moneylines.choice_fstar * moneylines.net_odds).groupby(
+        moneylines.date).sum().reindex(path.index, fill_value=0.)
     if 'fstar_parlay' in parlays and not parlays.empty:
         tickets = parlays.assign(date=pd.to_datetime(parlays.date)).groupby('date').fstar_parlay.first()
         unit_profit = moneylines.groupby('date').parlay_net_odds.first()
         active = tickets.gt(0) & unit_profit.notna() & unit_profit.ne(0)
         path['settled_parlay_bets'] = active.reindex(path.index, fill_value=False).astype(int)
+        path['parlay_return_fraction'] = (tickets * unit_profit).reindex(path.index, fill_value=0.).fillna(0.)
     else:
         path['settled_parlay_bets'] = 0
+        path['parlay_return_fraction'] = 0.
+    for component in ('moneyline', 'parlay'):
+        path[f'planned_settled_{component}_bets'] = path[f'settled_{component}_bets']
+        np.testing.assert_allclose(path.bankroll_before * path[f'{component}_return_fraction'],
+                                   path[f'{component}_profit'], rtol=1e-10, atol=1e-8)
     path.loc[path.bankroll_before.le(0), ['settled_moneyline_bets', 'settled_parlay_bets']] = 0
     return path
+
+
+def average_strategy_path(paths, initial=500.):
+    """Rebalance equal thirds at each event; preserve total-bankroll attribution."""
+    paths = tuple(paths)
+    if len(paths) != 3:
+        raise ValueError('Average requires the Low, Medium and High strategy paths')
+    for path in paths[1:]:
+        pd.testing.assert_index_equal(paths[0].index, path.index)
+    result = pd.DataFrame(index=paths[0].index)
+    for component in ('moneyline', 'parlay'):
+        result[f'{component}_return_fraction'] = sum(path[f'{component}_return_fraction'] for path in paths) / 3.
+        result[f'planned_settled_{component}_bets'] = sum(path[f'planned_settled_{component}_bets'] for path in paths)
+    growth = 1 + result.moneyline_return_fraction + result.parlay_return_fraction
+    if not np.isfinite(growth).all() or growth.lt(-1e-12).any():
+        raise ValueError('Invalid blended event returns')
+    result['bankroll'] = initial * growth.clip(lower=0.).cumprod()
+    result['bankroll_before'] = result.bankroll.shift(fill_value=initial)
+    for component in ('moneyline', 'parlay'):
+        result[f'{component}_profit'] = result.bankroll_before * result[f'{component}_return_fraction']
+        result[f'{component}_contribution'] = result[f'{component}_profit'].cumsum()
+        result[f'settled_{component}_bets'] = result[f'planned_settled_{component}_bets'].where(
+            result.bankroll_before.gt(0), 0)
+    np.testing.assert_allclose(result.bankroll,
+        initial + result.moneyline_contribution + result.parlay_contribution, atol=1e-8)
+    return result
 
 
 def active_events(path, component=None):

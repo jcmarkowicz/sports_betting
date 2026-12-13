@@ -149,7 +149,7 @@ def build_live(bundle, model, directory):
     from ufc_betting.Results.live_scaling import reconstruct_scaled_events
     from ufc_betting.Results.live_plotly import to_plotly
     from ufc_betting.Results.live_bankroll import (
-        live_theme, policy_path, bankroll_comparison, bankroll_statistics)
+        live_theme, policy_path, bankroll_comparison, bankroll_statistics, average_strategy_path)
     from ufc_betting.Models.logit.reporting.fractional_kelly import simulate_fractional_kelly_with_parlays
     from ufc_betting.Results.inference_reports import calibration_figure
     from ufc_betting.BettingStrategy.backtesting.plots import (
@@ -206,6 +206,9 @@ def build_live(bundle, model, directory):
                          'Live prediction accuracy', coverage=coverage, **metadata)
             export.table(events, 'Compounded live event results', hidden=True, **metadata)
             details.append((events, chosen_ml, chosen_pl, metadata))
+        paths['Average (equal-weight blend)'] = average_strategy_path([
+            paths['25% Kelly (independent)'], paths['50% Kelly (independent)'],
+            paths['Selected filter (saved policy)']])
         export.save(bankroll_comparison(paths, market), 'Bankroll and cumulative results',
                     'plotly', market=market)
         export.table(bankroll_statistics(paths), 'Total bankroll statistics', market=market,
@@ -215,6 +218,8 @@ def build_live(bundle, model, directory):
                 'one two-leg parlay uses the two positive-EV singles with the largest edges; '
                 'leg probabilities are multiplied. If total stakes exceed available cash, they '
                 'are reduced proportionally. The selected filter retains its saved policy. '
+                'Average assigns equal thirds to 25% Kelly, 50% Kelly and the selected filter '
+                'at each event, then compounds their combined return. '
                 'Profitable-event rates exclude events with no wagers or only refunded wagers; '
                 'settled break-even events count. Rolling volatility is the sample standard '
                 'deviation of the latest 10 active-event total returns (fewer during warmup).')
@@ -229,8 +234,8 @@ def build_live(bundle, model, directory):
 
 
 def build_upcoming(bundle, model, directory):
-    from ufc_betting.UpcomingPicks.betting_pipeline import allocate_upcoming_bets
     from ufc_betting.BettingStrategy.policies.betting_params import BettingParams
+    from .risk import risk_wager_tables, RISK_LEVELS
     export = Export(directory)
     filters = read_json(bundle / 'filters.json')
     today = pd.Timestamp(datetime.now(ZoneInfo('America/New_York')).date())
@@ -264,36 +269,22 @@ def build_upcoming(bundle, model, directory):
                 continue
             scalar = float(multipliers(pd.DatetimeIndex([date]), curve, states[market]).iloc[0])
             params = BettingParams.load(bundle / spec['kelly'])
-            allocation = allocate_upcoming_bets(prediction, params, market)
-            sides = prediction.pred_winner.eq(1)
-            rows = pd.DataFrame({
-                'Market':market, 'Fight':prediction.fighter_red + ' vs ' + prediction.fighter_blue,
-                'Choice fighter':prediction.fighter_red.where(sides, prediction.fighter_blue),
-                'American odds':prediction[f'{market}_red'].where(sides, prediction[f'{market}_blue']),
-                'Decimal odds':prediction[f'dec_{market}_red'].where(sides, prediction[f'dec_{market}_blue']),
-                'Win probability':prediction.proba_red.where(sides, 1-prediction.proba_red),
-                'Wager':allocation['moneyline_stakes'][0] * bankroll * scalar,
-            })
+            rows, ticket_rows = risk_wager_tables(prediction, params, market, bankroll, scalar)
             singles.append(rows)
-            if len(prediction) >= 2:
-                legs = prediction.iloc[allocation['legs'][0]]
-                picks = legs.fighter_red.where(legs.pred_winner.eq(1), legs.fighter_blue)
-                decimal = legs[f'dec_{market}_red'].where(legs.pred_winner.eq(1), legs[f'dec_{market}_blue']).prod()
-                tickets.append(dict(Market=market, Selections=' + '.join(picks),
-                    **{'Decimal odds':decimal, 'Win probability':legs.prob_winner.prod(),
-                       'Wager':float(allocation['parlay_stakes'][0] * allocation['multiplier'][0]) * bankroll * scalar}))
+            if not ticket_rows.empty:
+                tickets.append(ticket_rows)
         group = date.date().isoformat()
         groups.append(group)
         all_singles.extend(part.assign(**{'Event date': group}) for part in singles)
         if tickets:
-            all_tickets.append(pd.DataFrame(tickets).assign(**{'Event date': group}))
-    single_columns = ['Event date', 'Market', 'Fight', 'Choice fighter', 'American odds',
+            all_tickets.append(pd.concat(tickets, ignore_index=True).assign(**{'Event date': group}))
+    single_columns = ['Event date', 'Risk tolerance', 'Market', 'Fight', 'Choice fighter', 'American odds',
                       'Decimal odds', 'Win probability', 'Wager']
-    parlay_columns = ['Event date', 'Market', 'Selections', 'Decimal odds', 'Win probability', 'Wager']
+    parlay_columns = ['Event date', 'Risk tolerance', 'Market', 'Selections', 'Decimal odds', 'Win probability', 'Wager']
     export.table(pd.concat(all_singles, ignore_index=True)[single_columns] if all_singles else pd.DataFrame(columns=single_columns),
-                 'Moneyline Wagers', groups=groups, group_column='Event date')
+                 'Moneyline Wagers', groups=groups, group_column='Event date', risk_profiles=list(RISK_LEVELS))
     export.table(pd.concat(all_tickets, ignore_index=True)[parlay_columns] if all_tickets else pd.DataFrame(columns=parlay_columns),
-                 'Parlay Wagers', groups=groups, group_column='Event date')
+                 'Parlay Wagers', groups=groups, group_column='Event date', risk_profiles=list(RISK_LEVELS))
     return export.items
 
 

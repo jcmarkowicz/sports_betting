@@ -149,11 +149,11 @@ class ResultsWorkflowTests(unittest.TestCase):
             self.assertEqual(summary['title'], 'Total bankroll statistics')
             chart = json.loads(asset_bytes(bundle / plot['path'], plot['member']))
             statistics = read_table(bundle / summary['path'], summary['member'])
-            self.assertEqual(len(chart['data']), 12)
-            self.assertEqual(len(statistics), 4)
+            self.assertEqual(len(chart['data']), 15)
+            self.assertEqual(len(statistics), 5)
             self.assertEqual(statistics.Strategy.tolist(), [
                 'Raw (saved controls, no filter)', '25% Kelly (independent)',
-                '50% Kelly (independent)', 'Selected filter (saved policy)'])
+                '50% Kelly (independent)', 'Selected filter (saved policy)', 'Average (equal-weight blend)'])
             raw = next(item for item in items if item['title'] == 'Compounded live event results'
                        and item.get('pair') == 'raw')
             raw_events = read_table(bundle / raw['path'], raw['member'])

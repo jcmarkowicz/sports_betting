@@ -6,7 +6,7 @@ import streamlit as st
 
 from ufc_betting.Frontend.registry import ROOT, inside, load_registry, read_json, digest, selected_models
 from ufc_betting.Frontend.plotly_reports import load_plotly_report
-from ufc_betting.Frontend.wagers import rescale_wagers
+from ufc_betting.Frontend.wagers import rescale_wagers, select_risk_wagers
 from ufc_betting.Frontend.report_storage import asset_bytes, read_table
 
 BUILD_COMMAND = 'python frontend_models/build_config.py'
@@ -79,7 +79,7 @@ def render_asset(bundle, item, *, key='', section=None):
                      column_config=formats)
 
 
-def render_page(section, *, bankroll=None):
+def render_page(section, *, bankroll=None, risk_tolerance='High'):
     value = registry()
     selected = selected_models(value, section)
     live_others = False
@@ -122,6 +122,11 @@ def render_page(section, *, bankroll=None):
                             column = item['group_column']
                             frame = frame.loc[frame[column].eq(group)].drop(columns=[column])
                         frame = frame.loc[frame.Market.isin(markets)]
+                        try:
+                            frame = select_risk_wagers(frame, risk_tolerance)
+                        except ValueError as error:
+                            st.info(f'{error}. Run `{BUILD_COMMAND}`.')
+                            continue
                         if bankroll is not None:
                             frame = rescale_wagers(frame, bankroll, model['upcoming_bankroll'])
                         st.subheader(item['title'])

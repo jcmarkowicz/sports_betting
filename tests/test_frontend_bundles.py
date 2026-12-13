@@ -216,7 +216,7 @@ class BundleTests(unittest.TestCase):
                               'opening_report()', 'closing_report(', 'scaled_live_figures('):
                 self.assertNotIn(forbidden, text, name)
         upcoming = (root / 'StreamlitPages/pages/Upcoming_Picks.py').read_text()
-        self.assertNotIn('selectbox', upcoming)
+        self.assertIn("st.selectbox('Risk tolerance'", upcoming)
         self.assertNotIn('Wager filters', upcoming)
 
     def test_plotly_reports_are_utf8_on_windows(self):

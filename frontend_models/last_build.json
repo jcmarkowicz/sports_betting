@@ -3,6 +3,12 @@
     "model": "genetic_search_001",
     "section": "live",
     "rebuilt": true,
-    "artifacts": 48
+    "artifacts": 51
+  },
+  {
+    "model": "genetic_search_001",
+    "section": "upcoming",
+    "rebuilt": true,
+    "artifacts": 2
   }
 ]

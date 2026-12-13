@@ -38,8 +38,11 @@ class UpcomingBankrollTests(unittest.TestCase):
     def test_widget_defaults_to_2500_and_updates_both_tables(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory=Path(temporary)
-            moneyline=pd.DataFrame({'Market':['open'],'Choice fighter':['A'],'Wager':[350.]})
-            parlay=pd.DataFrame({'Market':['open'],'Selections':['A + B'],'Wager':[175.]})
+            levels=['High','Low','Medium','Average']
+            moneyline=pd.DataFrame({'Market':['open']*4,'Choice fighter':['A']*4,
+                'Risk tolerance':levels,'Wager':[350.,70.,140.,560./3]})
+            parlay=pd.DataFrame({'Market':['open']*4,'Selections':['A + B']*4,
+                'Risk tolerance':levels,'Wager':[175.,35.,70.,280./3]})
             moneyline.to_csv(directory/'ml.csv',index=False)
             parlay.to_csv(directory/'parlay.csv',index=False)
             model=dict(id='sample',directory='sample',upcoming_bankroll=3500.,
@@ -54,6 +57,8 @@ class UpcomingBankrollTests(unittest.TestCase):
                 app=AppTest.from_file(str(PROJECT/'StreamlitPages/pages/Upcoming_Picks.py')).run()
                 self.assertFalse(app.exception)
                 self.assertEqual(app.number_input[0].value,2500.)
+                self.assertEqual(app.selectbox[0].value,'High')
+                self.assertNotIn('Risk tolerance',app.dataframe[0].value)
                 self.assertEqual(app.dataframe[0].value.Wager.iloc[0],250.)
                 self.assertEqual(app.dataframe[1].value.Wager.iloc[0],125.)
                 app.number_input[0].set_value(5000.).run()
@@ -62,6 +67,13 @@ class UpcomingBankrollTests(unittest.TestCase):
                 self.assertEqual(app.dataframe[1].value.Wager.iloc[0],250.)
                 app.number_input[0].set_value(0.).run()
                 self.assertTrue(all(table.value.Wager.eq(0).all() for table in app.dataframe))
+                app.number_input[0].set_value(2500.).run()
+                for level, ml, pl in [('Low',50.,25.),('Medium',100.,50.),
+                                       ('High',250.,125.),('Average',400./3,200./3)]:
+                    app.selectbox[0].select(level).run()
+                    self.assertFalse(app.exception)
+                    self.assertAlmostEqual(app.dataframe[0].value.Wager.iloc[0],ml)
+                    self.assertAlmostEqual(app.dataframe[1].value.Wager.iloc[0],pl)
             self.assertEqual(pd.read_csv(directory/'ml.csv').Wager.iloc[0],350.)
             self.assertEqual(pd.read_csv(directory/'parlay.csv').Wager.iloc[0],175.)
 

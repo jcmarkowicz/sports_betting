@@ -3,6 +3,21 @@ import math
 
 import pandas as pd
 
+RISK_LEVELS = ('Low', 'Medium', 'High', 'Average')
+RISK_LABELS = {'Low': 'Low — 25% Kelly', 'Medium': 'Medium — 50% Kelly',
+               'High': 'High — selected filter', 'Average': 'Average — equal blend of all three'}
+
+
+def select_risk_wagers(frame, risk_tolerance):
+    """Select saved allocations without evaluating models or betting policies."""
+    if risk_tolerance not in RISK_LEVELS:
+        raise ValueError(f'Unknown risk tolerance: {risk_tolerance}')
+    if 'Risk tolerance' not in frame:
+        if risk_tolerance != 'High':
+            raise ValueError('Saved risk allocations are missing; rebuild Upcoming Picks reports')
+        return frame.copy()
+    return frame.loc[frame['Risk tolerance'].eq(risk_tolerance)].drop(columns='Risk tolerance').copy()
+
 
 def rescale_wagers(frame, bankroll, saved_bankroll):
     """Keep saved allocations and filters, changing only their dollar amounts."""

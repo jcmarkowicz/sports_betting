@@ -46,12 +46,25 @@ def main():
             record['comparison_exceptions'] = [str(e.message) for e in app.exception]
             record['comparison_charts'] = len(app.get('plotly_chart'))
             record['default_charts'] = before
+        if page.name == 'Upcoming_Picks.py' and app.selectbox:
+            record['risk_default'] = app.selectbox[0].value
+            record['risk_choices'] = []
+            for level in ('Low', 'Medium', 'High', 'Average'):
+                with patch('ufc_betting.Frontend.build_reports.build', side_effect=AssertionError('Page attempted a report build')), \
+                     patch('ufc_betting.Models.logit.training.lr_workflow.run_inference', side_effect=AssertionError('Page attempted inference')), \
+                     patch('ufc_betting.UpcomingPicks.betting_pipeline.allocate_upcoming_bets', side_effect=AssertionError('Page attempted allocation')):
+                    app.selectbox[0].select(level).run()
+                record['risk_choices'].append(dict(level=level, tables=len(app.dataframe),
+                    exceptions=[str(e.message) for e in app.exception], errors=[str(e.value) for e in app.error],
+                    info=[str(e.value) for e in app.info]))
         records.append(record)
         print(json.dumps(record), flush=True)
     destination = diagnostic_path('frontend', 'page_verification.json')
     destination.write_text(json.dumps(records, indent=2), encoding='utf-8')
     print(f'Diagnostics saved to {destination}', flush=True)
     assert all(not r['exceptions'] and not r['errors'] and not r.get('comparison_exceptions')
+               and all(not choice['exceptions'] and not choice['errors'] and not choice['info']
+                       for choice in r.get('risk_choices', []))
                for r in records), 'Page failures recorded in report'
 
 
