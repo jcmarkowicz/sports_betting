@@ -12,7 +12,13 @@ chrome-win64/
 OldStuff/
 
 /models/
-/reports/
+/reports/*
+# Results Tracking publishes this live bankroll plot; other reports stay local.
+!/reports/images/
+/reports/images/*
+!/reports/images/plot_pngs/
+/reports/images/plot_pngs/*
+!/reports/images/plot_pngs/bankroll_returns_live.png
 Notebooks/
 
 Sports_betting.ipynb

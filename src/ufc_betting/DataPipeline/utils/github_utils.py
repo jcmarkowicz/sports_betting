@@ -17,7 +17,12 @@ _publication = ContextVar("publication", default=None)
 
 
 def _git(*args, check=True):
-    return subprocess.run(["git", *args], check=check, capture_output=True, text=True)
+    result = subprocess.run(["git", *args], check=False, capture_output=True, text=True)
+    if check and result.returncode:
+        # CalledProcessError's traceback does not include captured Git diagnostics.
+        print(result.stdout + result.stderr, end="", flush=True)
+        result.check_returncode()
+    return result
 
 
 def push_with_retry(branch="main", delays=(5, 15, 30)):
@@ -101,6 +106,14 @@ class PublicationBatch:
         if not self.paths:
             return
         paths = sorted(self.paths)
+        missing = [name for name in paths if not (self.root / name).exists()]
+        if missing:
+            tracked = set(_git("--literal-pathspecs", "ls-files", "-z", "--", *missing).stdout.split("\0"))
+            # A newly generated file may be removed again during computation.
+            # It has no Git change; real tracked deletions must still be staged.
+            paths = [name for name in paths if name not in missing or name in tracked]
+        if not paths:
+            return
         _git("--literal-pathspecs", "add", "-A", "--", *paths)
         diff = _git("--literal-pathspecs", "diff", "--cached", "--quiet", "--", *paths, check=False)
         if diff.returncode == 0:
@@ -132,6 +145,8 @@ class PublicationBatch:
                         "base_commit": self.base, "branch": self.branch,
                         "paths": sorted(self.paths), "deleted": deleted,
                         "error": str(exc), "computation_complete": self.computation_complete,
+                        "git_stdout": getattr(exc, "stdout", None),
+                        "git_stderr": getattr(exc, "stderr", None),
                     }, indent=2))
                 print(f"Saved publication recovery files to {target}", flush=True)
             except Exception as recovery_error:

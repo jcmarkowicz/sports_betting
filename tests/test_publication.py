@@ -1,5 +1,6 @@
 """Exercise publication with disposable Git repositories; never push to GitHub."""
 import json
+import io
 import os
 import runpy
 from pathlib import Path
@@ -9,10 +10,13 @@ from types import ModuleType
 import unittest
 from unittest.mock import patch
 import zipfile
+from contextlib import redirect_stdout
 
 import pandas as pd
 
 from ufc_betting.DataPipeline.utils import github_utils as github
+
+PROJECT_IGNORE = Path(__file__).resolve().parents[1] / '.gitignore'
 
 
 class PublicationTests(unittest.TestCase):
@@ -93,6 +97,62 @@ class PublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "clean tracked checkout.*keep.txt"):
             with github.PublicationBatch():
                 self.fail("Should not enter batch")
+
+    def test_live_bankroll_plot_is_publishable_with_repository_ignore_rules(self):
+        Path('.gitignore').write_bytes(PROJECT_IGNORE.read_bytes())
+        self.git('add', '.gitignore')
+        self.git('commit', '-m', 'ignore generated reports')
+        with github.PublicationBatch() as batch:
+            path = Path('reports/images/plot_pngs/bankroll_returns_live.png')
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b'generated live bankroll plot')
+            github.commit_figure_if_changed(path)
+            Path('reports/unrelated.csv').write_text('leave ignored')
+            batch.publish()
+        self.assertEqual(self.git('show', 'HEAD:' + path.as_posix()).stdout,
+                         'generated live bankroll plot')
+        self.git('check-ignore', 'reports/unrelated.csv')
+        self.git('check-ignore', 'reports/images/plot_pngs/another_plot.png')
+        self.assertEqual(self.remote_head(), self.git('rev-parse', 'HEAD').stdout.strip())
+
+    def test_created_then_deleted_untracked_output_is_a_noop(self):
+        with github.PublicationBatch() as batch:
+            github.commit_if_changed(pd.DataFrame({'x': [2]}), 'temporary.csv', 'new')
+            github.delete_and_commit('temporary.csv', 'remove')
+            github.commit_if_changed(pd.DataFrame({'x': [3]}), 'new.csv', 'new')
+            github.delete_and_commit('old.csv', 'remove tracked')
+            batch.publish()
+        self.assertEqual(self.git('diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD').stdout.splitlines(),
+                         ['new.csv', 'old.csv'])
+        self.assertFalse(Path('temporary.csv').exists())
+        self.assertEqual(self.remote_head(), self.git('rev-parse', 'HEAD').stdout.strip())
+
+    def test_only_created_then_deleted_outputs_skip_commit_and_push(self):
+        with patch.object(github, 'push_with_retry') as push:
+            with github.PublicationBatch() as batch:
+                github.commit_if_changed(pd.DataFrame({'x': [2]}), 'temporary.csv', 'new')
+                github.delete_and_commit('temporary.csv', 'remove')
+                batch.publish()
+            push.assert_not_called()
+        self.assertEqual(self.git('rev-parse', 'HEAD').stdout.strip(), self.base)
+
+    def test_staging_failure_logs_git_error_and_preserves_recovery(self):
+        Path('.gitignore').write_text('private/\n')
+        self.git('add', '.gitignore')
+        self.git('commit', '-m', 'ignore private outputs')
+        recovery = Path(self.temp.name) / 'recovery.zip'
+        console = io.StringIO()
+        with redirect_stdout(console), self.assertRaises(subprocess.CalledProcessError):
+            with github.PublicationBatch(recovery_path=recovery) as batch:
+                github.commit_if_changed(pd.DataFrame({'x': [2]}), 'private/output.csv', 'new')
+                batch.publish()
+        self.assertIn('ignored', console.getvalue())
+        self.assertIn('private', console.getvalue())
+        with zipfile.ZipFile(recovery) as archive:
+            manifest = json.loads(archive.read('manifest.json'))
+            self.assertIn('ignored', manifest['git_stderr'])
+            self.assertTrue(manifest['computation_complete'])
+            self.assertIn('files/private/output.csv', archive.namelist())
 
     def test_retry_transient_failure_then_success(self):
         original = github._git
