@@ -1836,7 +1836,7 @@
       "built_at": "2026-12-14T07:16:50.592175+00:00"
     },
     "upcoming": {
-      "signature": "dea127ba0877616b27244d2fac71cabad0353e71be3210906f9073ad17a7c792",
+      "signature": "95af07f1cf8561c422d885163bd65a7238d9830b39180bd6e993c94815043ffc",
       "items": [
         {
           "kind": "csv",
@@ -1943,7 +1943,7 @@
         "upcoming_bankroll": 3500.0
       },
       "filters_sha256": "954eb10eec3f5fb6af051db89d125d970d5a0c602d4533b555b5dda96b6bed02",
-      "built_at": "2026-12-17T01:44:01.963392+00:00"
+      "built_at": "2026-12-18T00:04:34.024165+00:00"
     }
   },
   "configuration": {
