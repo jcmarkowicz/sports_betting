@@ -1,11 +1,11 @@
 date,fighter_red,fighter_blue,open_red,open_blue,close1_red,close2_red,close1_blue,close2_blue,pred_name_open,pred_winner_open,choice_proba_open,fstar_open,stake_open,edge_open,ev_open,pred_name_close1,pred_winner_close1,choice_proba_close1,fstar_close1,stake_close1,edge_close1,ev_close1,pred_name_close2,pred_winner_close2,choice_proba_close2,fstar_close2,stake_close2,edge_close2,ev_close2
-2027-01-16,yair rodriguez,steve garcia,-108.0,-124.0,-108.0,124.0,-145.0,-124.0,yair rodriguez,1.0,0.5722093508201485,0.1412778132075906,494.47234622656714,0.09002041327667226,0.10203282380176748,yair rodriguez,1.0,0.5534617000150385,0.14493794456955789,507.2828059934526,0.09199356479896598,0.06592623706600009,yair rodriguez,1.0,0.539755232206786,0.13644469704624645,477.5564396618626,0.09332666077816631,0.20905172014320073
+2027-01-16,yair rodriguez,steve garcia,-108.0,-124.0,-108.0,110.0,-140.0,-124.0,yair rodriguez,1.0,0.5722093508201485,0.1412778132075906,494.47234622656714,0.09002041327667226,0.10203282380176748,yair rodriguez,1.0,0.5577237100172009,0.14548583784708774,509.2004324648071,0.09156192593359158,0.07413455262572033,yair rodriguez,1.0,0.552824437693387,0.13845396937013696,484.58889279547935,0.09205734341670802,0.1609313191561127
 2027-01-16,chidi njokuani,ignacio bahamondes,,,,,,,,,,,,,,,,,,,,,,,,,,,
 2027-01-16,geoff neal,chris curtis,,,,,,,,,,,,,,,,,,,,,,,,,,,
 2027-01-16,ryan spann,louie sutherland,,,,,,,,,,,,,,,,,,,,,,,,,,,
 2027-01-16,kennedy nzechukwu,elisha ellison,,,,,,,,,,,,,,,,,,,,,,,,,,,
 2027-01-16,gilbert urbina,robert valentin,,,,,,,,,,,,,,,,,,,,,,,,,,,
-2027-01-16,daniel rodriguez,roberto soldic,387.0,-500.0,384.0,384.0,-495.0,-495.0,roberto soldic,0.0,0.825369768261952,0.0,0.0,0.004852927677580943,-0.009556278085657677,roberto soldic,0.0,0.8246283966649459,0.0,0.0,0.005507840023682986,-0.00878000804920645,roberto soldic,0.0,0.8246283966649459,0.0,0.0,0.005507840023682986,-0.00878000804920645
+2027-01-16,daniel rodriguez,roberto soldic,387.0,-500.0,387.0,387.0,-500.0,-500.0,roberto soldic,0.0,0.825369768261952,0.0,0.0,0.004852927677580943,-0.009556278085657677,roberto soldic,0.0,0.825369768261952,0.0,0.0,0.004852927677580943,-0.009556278085657677,roberto soldic,0.0,0.825369768261952,0.0,0.0,0.004852927677580943,-0.009556278085657677
 2027-01-16,diego ferreira,marquel mederos,,,,,,,,,,,,,,,,,,,,,,,,,,,
 2027-01-16,magomed zaynukov,piero guaylupo,,,,,,,,,,,,,,,,,,,,,,,,,,,
 2027-01-16,john garza,toshiomi kazama,,,,,,,,,,,,,,,,,,,,,,,,,,,
