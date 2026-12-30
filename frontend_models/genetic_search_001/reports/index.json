@@ -1836,7 +1836,7 @@
       "built_at": "2026-12-27T21:33:51.067291+00:00"
     },
     "upcoming": {
-      "signature": "d07a35a06ea39e691ea118165098541c6bffd6ba2d8d24063a0c4e0cd99a4b21",
+      "signature": "ee1829d6c62cdf0f049b76c8b80f859b1ee7c019ff9ea5e8f68e779ea3cd4ff9",
       "items": [
         {
           "kind": "csv",
@@ -1850,7 +1850,8 @@
             "2027-01-30",
             "2027-02-06",
             "2027-02-13",
-            "2027-02-20"
+            "2027-02-20",
+            "2027-02-27"
           ],
           "group_column": "Event date",
           "risk_profiles": [
@@ -1873,7 +1874,8 @@
             "2027-01-30",
             "2027-02-06",
             "2027-02-13",
-            "2027-02-20"
+            "2027-02-20",
+            "2027-02-27"
           ],
           "group_column": "Event date",
           "risk_profiles": [
@@ -1943,7 +1945,7 @@
         "upcoming_bankroll": 3500.0
       },
       "filters_sha256": "954eb10eec3f5fb6af051db89d125d970d5a0c602d4533b555b5dda96b6bed02",
-      "built_at": "2026-12-29T17:49:02.132904+00:00"
+      "built_at": "2026-12-30T01:48:24.752238+00:00"
     }
   },
   "configuration": {
